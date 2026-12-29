@@ -531,9 +531,13 @@ function iniciar() {
       tocar(d.a);
     }
     if (d.e) {
-      alvo[d.e] = !alvo[d.e];
-      b.setAttribute("aria-pressed", alvo[d.e]);
-      if (alvo[d.e] && !cam.rostoVisto) {
+      const ligar = !alvo[d.e];
+      todos("#expressoes button").forEach((x) => {
+        const ligada = ligar && x === b;
+        alvo[x.dataset.e] = ligada;
+        x.setAttribute("aria-pressed", ligada);
+      });
+      if (ligar && !cam.rostoVisto) {
         cam.rostoVisto = true;
         vista("rosto", calmo.matches);
       }
