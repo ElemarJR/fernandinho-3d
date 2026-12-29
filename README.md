@@ -1,10 +1,12 @@
-![Fernandinho em 3D: cabelo castanho claro, camisa polo azul-marinho e tênis branco, acenando na página do projeto](docs/home.jpg)
+[![Fernandinho em 3D: cabelo castanho claro, camisa polo azul-marinho e tênis branco, acenando na página do projeto](docs/home.jpg)](https://elemarjr.github.io/fernandinho-3d/)
 
 # Fernandinho em 3D
 
 **Saiu de um desenho. Hoje anda, acena e fala.**
 
 O Fernandinho nasceu como uma [ficha de personagem](modelo/ficha.png), com frente, perfil e costas. A partir dessa imagem, o Claude criou um modelo 3D com esqueleto, expressões e quatro animações.
+
+**[Conhecer o Fernandinho ↗](https://elemarjr.github.io/fernandinho-3d/)** · [Mexer com ele](https://elemarjr.github.io/fernandinho-3d/#mexa)
 
 Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/) no [eximia FIGHT](https://elemarjr.github.io/eximia-fight/).
 
