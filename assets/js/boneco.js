@@ -45,7 +45,7 @@ const VISTAS = {
 };
 const LUTA = new Set(["Guarda", "Avancar", "Recuar", "Saltar", "Defender", "Tampada", "Empurrar", "Bicuda", "Enviar", "Janelas", "Raio", "Carregar", "Atordoado", "Cair", "Joinha", "Vencer"]);
 // Velocidade do chão em cada movimento, em m/s, medida na gravação. Com três números: só entre os dois instantes.
-const CHAO = { Andar: 1.11, Avancar: 2.62, Recuar: -2.06 };
+const CHAO = { Andar: 0.99, Avancar: 2.58, Recuar: -2.19 };
 // Movimentos que se leem melhor quase de lado
 const DE_LADO = /Avancar|Recuar|Correr|Salto|Chute|Rasteira|Voadora|Bicuda|Tampada|Empurrar/;
 // O que ele faz no capítulo "Em movimento", e por quantos segundos
@@ -217,7 +217,7 @@ function iniciar() {
     if (laptop) return;
     laptop = new THREE.Group();
     maoEsquerda.add(laptop);
-    new GLTFLoader().loadAsync("modelo/laptop.glb?v=2").then((g) => {
+    new GLTFLoader().loadAsync("modelo/laptop.glb?v=3").then((g) => {
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true;
