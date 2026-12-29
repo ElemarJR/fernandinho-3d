@@ -854,10 +854,10 @@ footer {
   aspect-ratio: 1;
   left: var(--x);
   transform: translateX(-50%);
-  background: url(img/capa.webp) center/100% 100% no-repeat;
+  background: url(img/capa.webp?v=2) center/100% 100% no-repeat;
 }
 .capa.raiox {
-  background-image: url(img/capa-raiox.webp);
+  background-image: url(img/capa-raiox.webp?v=2);
   clip-path: inset(0 0 calc(100% - var(--corte)) 0);
 }
 .capa.cor {
@@ -1009,7 +1009,7 @@ footer {
 }
 .golpes .movimentos {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: 8px;
 }
 .espera progress {
@@ -1260,6 +1260,9 @@ blockquote {
   .golpes {
     grid-row: auto;
   }
+  .golpes .movimentos {
+    grid-template-columns: repeat(4, 1fr);
+  }
   .painel {
     grid-template-columns: 1fr 1fr;
     align-content: start;
@@ -1303,10 +1306,10 @@ blockquote {
     --pe: 93%;
   }
   .capa.cor {
-    background-image: url(img/capa-alta.webp);
+    background-image: url(img/capa-alta.webp?v=2);
   }
   .capa.raiox {
-    background-image: url(img/capa-alta-raiox.webp);
+    background-image: url(img/capa-alta-raiox.webp?v=2);
   }
   .aguarde {
     left: 50%;
@@ -1342,10 +1345,12 @@ blockquote {
     grid-template-columns: 1fr;
   }
   .golpes .movimentos {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
   }
   .golpes button {
-    font-size: 14px;
+    padding: 0;
+    font-size: 13px;
   }
   .vistas button {
     padding: 0 12px;
@@ -1403,10 +1408,10 @@ blockquote {
     --pe: 87%;
   }
   .capa.cor {
-    background-image: url(img/capa.webp);
+    background-image: url(img/capa.webp?v=2);
   }
   .capa.raiox {
-    background-image: url(img/capa-raiox.webp);
+    background-image: url(img/capa-raiox.webp?v=2);
   }
   .aguarde {
     left: auto;

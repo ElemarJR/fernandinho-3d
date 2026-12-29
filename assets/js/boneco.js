@@ -26,23 +26,30 @@ const PLANOS = {
     [13, 0.9, 15.5, 3.7, 0.21],
     [22, 1.41, 5.9, 3, 0.2],
     [-10, 0.9, 15.5, 3.7, 0.21],
-    [44, 0.9, 15.5, 7, 0.21],
+    [44, 1.12, 19.5, 7, 0.21],
   ],
   empe: [
     [0, 0.93, 14.2, 3.7, 0],
     [16, 1.45, 5.4, 3, 0],
     [-14, 0.93, 14.2, 3.7, 0],
-    [36, 0.93, 14.2, 7, 0],
+    [36, 1.12, 18.5, 7, 0],
   ],
 };
 const VISTAS = {
   frente: [0, 0.83, 14.2, 3.7],
   lado: [38, 0.83, 14.2, 3.7],
+  golpe: [66, 0.83, 14.2, 3.7],
   perfil: [90, 0.83, 14.2, 1],
   costas: [180, 0.83, 14.2, 3.7],
   rosto: [0, 1.42, 5.6, 3.7],
 };
-const LUTA = new Set(["Guarda", "Carregar", "Tampada", "Empurrar", "Enviar", "Defender", "Janelas", "Raio", "Saltar", "Atordoado", "Cair", "Vencer"]);
+const LUTA = new Set(["Guarda", "Avancar", "Recuar", "Saltar", "Defender", "Tampada", "Empurrar", "Bicuda", "Enviar", "Janelas", "Raio", "Carregar", "Atordoado", "Cair", "Joinha", "Vencer"]);
+// Velocidade do chão em cada movimento, em m/s, medida na gravação. Com três números: só entre os dois instantes.
+const CHAO = { Andar: 1.11, Avancar: 2.62, Recuar: -2.06 };
+// Movimentos que se leem melhor quase de lado
+const DE_LADO = /Avancar|Recuar|Correr|Salto|Chute|Rasteira|Voadora|Bicuda|Tampada|Empurrar/;
+// O que ele faz no capítulo "Em movimento", e por quantos segundos
+const DESFILE = [["Andar", 3.4], ["Avancar", 2.5], ["Bicuda", 2.5], ["Joinha", 2.7]];
 const EXPRESSOES = {
   sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
@@ -163,7 +170,7 @@ function iniciar() {
   let mixer, atual, lugar, corpo, quadril, maoEsquerda, laptop, mixerLaptop, acoesLaptop = {}, cabeca, pescoco, olhos = [], ossos;
   const acoes = {}, materiais = [], fantasmas = [], morfos = [], peso = {}, alvo = {};
   const mouse = { x: 0, y: 0, vivo: false }, olhar = { x: 0, y: 0 };
-  const cam = { v: null }, PASSADA = 1.1; // m/s, medido no pé de apoio da animação
+  const cam = { v: null };
 
   function sombra() {
     const c = document.createElement("canvas");
@@ -210,7 +217,7 @@ function iniciar() {
     if (laptop) return;
     laptop = new THREE.Group();
     maoEsquerda.add(laptop);
-    new GLTFLoader().loadAsync("modelo/laptop.glb").then((g) => {
+    new GLTFLoader().loadAsync("modelo/laptop.glb?v=2").then((g) => {
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true;
@@ -347,7 +354,7 @@ function iniciar() {
 
   function vista(nome, ja) {
     const [az, y, d, el] = VISTAS[nome];
-    const estreito = Math.max(1, (nome === "rosto" ? 0.86 : 0.55) / cameraLab.aspect);
+    const estreito = Math.max(1, (nome === "rosto" ? 0.86 : nome === "golpe" ? 0.8 : 0.55) / cameraLab.aspect);
     const p = ponto(az, y, d * estreito, el);
     meta = { alvo: new THREE.Vector3(0, y, 0), p };
     if (ja) {
@@ -403,7 +410,14 @@ function iniciar() {
     lugar.querySelector(".retrato")?.remove();
     tela.after(c);
   }
-  const animacaoDoCapitulo = () => (estado.capitulo === 3 ? "Andar" : "Parado");
+  let desfile = 0;
+  function animacaoDoCapitulo() {
+    if (estado.capitulo !== 3) return "Parado";
+    if (calmo.matches) return "Andar";
+    pegarLaptop();
+    let t = desfile % DESFILE.reduce((s, d) => s + d[1], 0);
+    return DESFILE.find((d) => (t -= d[1]) < 0)[0];
+  }
 
   const visivel = new Map([[arte, 0], [lab, 0]]);
   const vigia = new IntersectionObserver((es) => {
@@ -439,6 +453,7 @@ function iniciar() {
       camera.setViewOffset(w, h, -dx * w, 0, w, h);
       corte = passo < 2.3 ? lerp(2.05, -0.06, smoothstep(passo, 1.6, 2.02)) : lerp(-0.06, 2.05, smoothstep(passo, 2.36, 2.8));
       if (aceno && estado.capitulo !== acenoEm) aceno = 0;
+      desfile = estado.capitulo === 3 ? desfile + dt : 0;
       if (corpo && !aceno) tocar(animacaoDoCapitulo());
       sorrisoAbertura = lerp(sorrisoAbertura, Math.abs(passo - 1) < 0.45 ? 0.85 : 0, k(5));
     } else {
@@ -497,11 +512,15 @@ function iniciar() {
       if (ossos) ossos.visible = aberto;
       if (aberto) ossos.atualizar();
       const andando = acoes.Andar?.isRunning() ? acoes.Andar.getEffectiveWeight() : 0;
-      desloca.value += dt * PASSADA * andando;
+      for (const n in CHAO) {
+        const a = acoes[n], c = CHAO[n];
+        if (a?.isRunning() && (c.length === undefined || (a.time > c[1] && a.time < c[2]))) desloca.value += dt * (c[0] ?? c) * a.getEffectiveWeight();
+      }
       let lutando = 0;
       for (const n of LUTA) if (acoes[n]?.isRunning()) lutando = Math.max(lutando, acoes[n].getEffectiveWeight());
       if (laptop) {
-        laptop.visible = lutando > 0.35 && !aberto;
+        // na joinha as duas mãos estão livres
+        laptop.visible = lutando > 0.35 && !aberto && !(acoes.Joinha?.getEffectiveWeight() > 0.5 && acoes.Joinha.isRunning());
         // o laptop tem as próprias animações, com os mesmos nomes e a mesma duração
         for (const n in acoesLaptop) {
           const a = acoes[n], b = acoesLaptop[n], ligada = !!a?.isRunning();
@@ -564,6 +583,7 @@ function iniciar() {
 
   orbita.addEventListener("start", () => {
     meta = null;
+    cam.automatica = false;
     todos("[data-v]").forEach((b) => b.setAttribute("aria-pressed", false));
   });
   const marcar = (grupo, b) => todos(`${grupo} button`).forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -571,7 +591,10 @@ function iniciar() {
     const b = e.target.closest("button");
     if (!b || !corpo) return;
     const d = b.dataset;
-    if (d.v) vista(d.v, calmo.matches);
+    if (d.v) {
+      cam.automatica = false;
+      vista(d.v, calmo.matches);
+    }
     if (d.z) {
       const v = cameraLab.position.clone().sub(orbita.target);
       v.setLength(clamp(v.length() * (d.z < 0 ? 0.76 : 1.32), 3.4, 22));
@@ -582,14 +605,16 @@ function iniciar() {
       tocar(d.a);
       if (LUTA.has(d.a)) {
         pegarLaptop();
-        if (!cam.lutaVista) {
-          cam.lutaVista = true;
-          vista("lado", calmo.matches);
-        }
-        if (/Saltar|Cair|Vencer/.test(d.a)) {
+        // o ângulo acompanha o golpe, até a pessoa girar por conta própria
+        const angulo = DE_LADO.test(d.a) ? "golpe" : "lado";
+        if (!cam.lutaVista || cam.automatica) vista(angulo, calmo.matches);
+        cam.automatica ??= true;
+        cam.lutaVista = true;
+        const alto = /Saltar/.test(d.a);
+        if (alto || /Cair|Vencer/.test(d.a)) {
           // abre o quadro, no mesmo ângulo, para caber o salto
-          const v = (meta ? meta.p.clone().sub(meta.alvo) : cameraLab.position.clone().sub(orbita.target)), a = new THREE.Vector3(0, 1.06, 0);
-          v.setLength(clamp(18.5 * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22));
+          const v = meta ? meta.p.clone().sub(meta.alvo) : cameraLab.position.clone().sub(orbita.target), a = new THREE.Vector3(0, alto ? 1.3 : 1.06, 0);
+          v.setLength(clamp((alto ? 22 : 18.5) * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22));
           meta = { alvo: a, p: v.add(a) };
         }
       }

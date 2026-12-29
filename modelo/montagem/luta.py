@@ -3,7 +3,7 @@
 O luta.json sai do eximia FIGHT, com tools/gravar-movimentos.py. Rodar de novo troca os movimentos, não duplica."""
 import json,struct,sys,os
 import numpy as np
-AQUI=os.path.dirname(os.path.abspath(__file__)); D=json.load(open(AQUI+'/luta.json')); FPS=D['fps']; MOV=D['movimentos']
+AQUI=os.path.dirname(os.path.abspath(__file__)); D=json.load(open(AQUI+'/luta.json',encoding='utf-8')); FPS=D['fps']; MOV=D['movimentos']
 def ler(path):
     b=open(path,'rb').read(); n=struct.unpack('<I',b[12:16])[0]; j=json.loads(b[20:20+n]); o=20+n+8; return j,b[o:o+struct.unpack('<I',b[20+n:24+n])[0]]
 def limpar(j,bn):

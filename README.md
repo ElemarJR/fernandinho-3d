@@ -4,7 +4,7 @@
 
 **Saiu de um desenho. Hoje anda, fala e luta.**
 
-O Fernandinho nasceu como uma [ficha de personagem](modelo/ficha.png), com frente, perfil e costas. A partir dessa imagem, o Claude criou um modelo 3D com esqueleto, expressões e 16 animações, 12 delas de luta.
+O Fernandinho nasceu como uma [ficha de personagem](modelo/ficha.png), com frente, perfil e costas. A partir dessa imagem, o Claude criou um modelo 3D com esqueleto, expressões e 20 animações, 16 delas de luta.
 
 **[Conhecer o Fernandinho ↗](https://elemarjr.github.io/fernandinho-3d/)** · [Mexer com ele](https://elemarjr.github.io/fernandinho-3d/#mexa)
 
@@ -14,15 +14,15 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,4 MB |
+| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,5 MB |
 | [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 206 mil triângulos, sem compactação | 30 MB |
 | [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 388 mil triângulos e texturas maiores | 38 MB |
-| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 23 MB |
-| [`laptop.glb`](modelo/laptop.glb) | O laptop da luta, com teclado e tampa que abre e fecha. Vai como filho do osso `mixamorig:LeftHand` e tem as próprias animações, com os mesmos nomes | 140 KB |
+| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 24 MB |
+| [`laptop.glb`](modelo/laptop.glb) | O laptop da luta, com teclado e tampa que abre e fecha. Vai como filho do osso `mixamorig:LeftHand` e tem as próprias animações, com os mesmos nomes | 162 KB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
 - **Animações do dia a dia:** `Parado`, `Acenar`, `Andar` e `Falar`.
-- **Animações de luta:** `Guarda`, `Carregar`, `Tampada`, `Empurrar`, `Enviar`, `Defender`, `Janelas`, `Raio`, `Saltar`, `Atordoado`, `Cair` e `Vencer`. O rosto acompanha cada golpe. Todas ficam no lugar: quem desloca o personagem é o jogo. As que não são ciclo começam e terminam na `Guarda`.
+- **Animações de luta:** `Guarda`, `Avancar`, `Recuar`, `Saltar`, `Defender`, `Tampada`, `Empurrar`, `Bicuda`, `Enviar`, `Janelas`, `Raio`, `Carregar`, `Atordoado`, `Cair`, `Joinha` e `Vencer`. O rosto acompanha cada golpe. Todas ficam no lugar: quem desloca o personagem é o jogo. As que não são ciclo começam e terminam na `Guarda`.
 - **Rosto:** controles com os nomes usados pelo ARKit, como `jawOpen`, `mouthSmileLeft` e `eyeBlinkRight`.
 
 Ainda não foi testado com animações do Mixamo nem com captura de rosto pelo iPhone.
@@ -53,7 +53,7 @@ O [`desenho.py`](modelo/montagem/desenho.py) aproxima o rosto do vídeo que serv
 
 ### Os movimentos de luta
 
-Eles nascem no [eximia FIGHT](https://github.com/ElemarJR/eximia-fight), onde cada golpe tem seu tempo. O `tools/gravar-movimentos.py` do jogo grava tudo em [`luta.json`](modelo/montagem/luta.json), e o [`luta.py`](modelo/montagem/luta.py) põe nos arquivos do personagem, sem tocar em malha nem textura.
+Eles nascem no [eximia FIGHT](https://github.com/ElemarJR/eximia-fight), onde cada golpe tem seu tempo e cada passo tem peso: o pé fica cravado no chão, a bacia oscila e o corpo absorve a queda. A caminhada do dia a dia também vem de lá. O `tools/gravar-movimentos.py` do jogo grava tudo em [`luta.json`](modelo/montagem/luta.json), e o [`luta.py`](modelo/montagem/luta.py) põe nos arquivos do personagem, sem tocar em malha nem textura.
 
 ```sh
 cd modelo/montagem
