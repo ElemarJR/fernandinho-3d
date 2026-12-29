@@ -1,0 +1,11 @@
+__pycache__/
+*.so
+.DS_Store
+modelo/montagem/tx/
+modelo/montagem/tex_bag.png
+modelo/montagem/tex_but.png
+modelo/montagem/tex_eye.png
+modelo/montagem/tex_laco.png
+modelo/montagem/tex_lid.png
+modelo/montagem/tex_ton.png
+modelo/montagem/tex_tooth.png
