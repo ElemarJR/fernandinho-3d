@@ -2,9 +2,9 @@
 
 # Fernandinho em 3D
 
-**Saiu de um desenho. Hoje anda, acena e fala.**
+**Saiu de um desenho. Hoje anda, fala e luta.**
 
-O Fernandinho nasceu como uma [ficha de personagem](modelo/ficha.png), com frente, perfil e costas. A partir dessa imagem, o Claude criou um modelo 3D com esqueleto, expressões e quatro animações.
+O Fernandinho nasceu como uma [ficha de personagem](modelo/ficha.png), com frente, perfil e costas. A partir dessa imagem, o Claude criou um modelo 3D com esqueleto, expressões e 16 animações, 12 delas de luta.
 
 **[Conhecer o Fernandinho ↗](https://elemarjr.github.io/fernandinho-3d/)** · [Mexer com ele](https://elemarjr.github.io/fernandinho-3d/#mexa)
 
@@ -14,13 +14,15 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,3 MB |
+| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,6 MB |
 | [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 231 mil triângulos, sem compactação | 31 MB |
-| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 415 mil triângulos e texturas maiores | 39 MB |
-| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 24 MB |
+| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 415 mil triângulos e texturas maiores | 40 MB |
+| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 25 MB |
+| [`laptop.glb`](modelo/laptop.glb) | O laptop da luta, com teclado e tampa que abre e fecha. Vai como filho do osso `mixamorig:LeftHand` e tem as próprias animações, com os mesmos nomes | 140 KB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
-- **Animações:** `Parado`, `Acenar`, `Andar` e `Falar`.
+- **Animações do dia a dia:** `Parado`, `Acenar`, `Andar` e `Falar`.
+- **Animações de luta:** `Guarda`, `Carregar`, `Tampada`, `Empurrar`, `Enviar`, `Defender`, `Janelas`, `Raio`, `Saltar`, `Atordoado`, `Cair` e `Vencer`. O rosto acompanha cada golpe. Todas ficam no lugar: quem desloca o personagem é o jogo. As que não são ciclo começam e terminam na `Guarda`.
 - **Rosto:** controles com os nomes usados pelo ARKit, como `jawOpen`, `mouthSmileLeft` e `eyeBlinkRight`.
 
 Ainda não foi testado com animações do Mixamo nem com captura de rosto pelo iPhone.
@@ -45,7 +47,18 @@ python3 montar.py
 
 Use `python3 montar.py hi` para gerar a versão em alta e o arquivo do Blender.
 
-A versão leve sai do `fernandinho_jogo.glb` com o [`leve.mjs`](modelo/montagem/leve.mjs), em Node. Para abri-la em three.js, use o `MeshoptDecoder`.
+### Os movimentos de luta
+
+Eles nascem no [eximia FIGHT](https://github.com/ElemarJR/eximia-fight), onde cada golpe tem seu tempo. O `tools/gravar-movimentos.py` do jogo grava tudo em [`luta.json`](modelo/montagem/luta.json), e o [`luta.py`](modelo/montagem/luta.py) põe nos arquivos do personagem, sem tocar em malha nem textura.
+
+```sh
+cd modelo/montagem
+python3 luta.py ../fernandinho_jogo.glb ../fernandinho_alta.glb ../fernandinho.blend
+```
+
+### A versão leve
+
+Ela sai do `fernandinho_jogo.glb` com o [`leve.mjs`](modelo/montagem/leve.mjs), em Node. Para abri-la em three.js, use o `MeshoptDecoder`.
 
 A pasta traz as malhas e as texturas já prontas. As etapas de escultura e pintura, que vieram antes, não estão aqui.
 
@@ -64,7 +77,8 @@ Depois acesse [localhost na porta 8000](http://127.0.0.1:8000/).
 - [ ] Tirar a testa franzida das expressões
 - [ ] Dar fios à franja vista de baixo
 - [ ] Reduzir o arquivo do jogo
-- [ ] Levar o modelo para o eximia FIGHT
+- [x] Criar os movimentos de luta
+- [x] Levar o modelo para o eximia FIGHT
 
 [Recursos e licenças](licencas/README.md)
 

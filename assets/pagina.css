@@ -1003,6 +1003,15 @@ footer {
   text-align: center;
   gap: 12px;
 }
+.golpes {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.golpes .movimentos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
 .espera progress {
   width: 230px;
   height: 8px;
@@ -1074,6 +1083,7 @@ legend {
 .g3 {
   grid-template-columns: repeat(3, 1fr);
 }
+.golpes button,
 .painel button {
   min-height: 46px;
   border: 1.5px solid #8fb0ff4d;
@@ -1085,10 +1095,12 @@ legend {
     background 0.15s,
     border-color 0.15s;
 }
+.golpes button:hover,
 .painel button:hover {
   border-color: #8fb0ff;
   color: #fff;
 }
+.golpes button[aria-pressed="true"],
 .painel button[aria-pressed="true"] {
   background: var(--blue);
   border-color: var(--blue);
@@ -1245,6 +1257,9 @@ blockquote {
     height: 68svh;
     min-height: 440px;
   }
+  .golpes {
+    grid-row: auto;
+  }
   .painel {
     grid-template-columns: 1fr 1fr;
     align-content: start;
@@ -1325,6 +1340,12 @@ blockquote {
   }
   .painel {
     grid-template-columns: 1fr;
+  }
+  .golpes .movimentos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .golpes button {
+    font-size: 14px;
   }
   .vistas button {
     padding: 0 12px;

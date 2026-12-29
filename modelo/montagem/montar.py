@@ -26,11 +26,11 @@ if TAG=='lo':
 reset(); O,arm=rig.full(); print('TRIS',sum(len(p.vertices)-2 for o in O.values() for p in o.data.polygons),'VERTS',sum(len(o.data.vertices) for o in O.values()),'OSSOS',len(arm.data.bones))
 bake_anims(O,arm); name=OUT+('fernandinho_alta.glb' if TAG=='hi' else 'fernandinho_jogo.glb')
 bpy.ops.export_scene.gltf(filepath=name,export_format='GLB',export_animation_mode='NLA_TRACKS',export_image_format='AUTO',export_apply=False,export_yup=True,export_morph=True,export_morph_normal=True,export_try_sparse_sk=True,export_skins=True,export_influence_nb=4,export_force_sampling=True,export_optimize_animation_size=True,export_tangents=False,export_extras=False,export_cameras=False,export_lights=False)
-fixanim.fix(name,ANIM); fixanim.check(name); print('GLB',os.path.getsize(name)/1e6)
+fixanim.fix(name,ANIM); fixanim.check(name); import luta; luta.glb(name); print('GLB',os.path.getsize(name)/1e6)
 if TAG=='hi':
     for tr in arm.animation_data.nla_tracks: tr.mute=tr.name!='Parado'
     for o in O.values():
         if o.type=='MESH' and o.data.shape_keys and o.data.shape_keys.animation_data:
             for tr in o.data.shape_keys.animation_data.nla_tracks: tr.mute=tr.name!='Parado'
     s=bpy.context.scene; s.frame_start=0; s.frame_end=150; cd=bpy.data.cameras.new('Camera'); c=bpy.data.objects.new('Camera',cd); s.collection.objects.link(c); c.location=(0,-6.2,1.0); c.rotation_euler=(np.pi/2,0,0); cd.lens=85; s.camera=c; l=bpy.data.lights.new('Sol','SUN'); l.energy=2.5; lo=bpy.data.objects.new('Sol',l); s.collection.objects.link(lo); lo.rotation_euler=(.8,.2,.5); w=bpy.data.worlds.new('Mundo'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(1,.98,.95,1); w.node_tree.nodes['Background'].inputs[1].default_value=.8
-    bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=OUT+'fernandinho.blend',compress=True); print('BLEND',os.path.getsize(OUT+'fernandinho.blend')/1e6)
+    bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=OUT+'fernandinho.blend',compress=True); luta.blend(OUT+'fernandinho.blend',name); print('BLEND',os.path.getsize(OUT+'fernandinho.blend')/1e6)

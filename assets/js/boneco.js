@@ -42,6 +42,7 @@ const VISTAS = {
   costas: [180, 0.83, 14.2, 3.7],
   rosto: [0, 1.42, 5.6, 3.7],
 };
+const LUTA = new Set(["Guarda", "Carregar", "Tampada", "Empurrar", "Enviar", "Defender", "Janelas", "Raio", "Saltar", "Atordoado", "Cair", "Vencer"]);
 const EXPRESSOES = {
   sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
@@ -150,7 +151,8 @@ function iniciar() {
     }),
   );
   chao.position.y = -0.002;
-  cena.add(chao, sombra());
+  const redonda = sombraRedonda();
+  cena.add(chao, sombra(), redonda);
 
   const camera = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
     cameraLab = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
@@ -158,7 +160,7 @@ function iniciar() {
   Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3, maxDistance: 22, maxPolarAngle: 1.6, enabled: false });
   tela.style.touchAction = "pan-y";
 
-  let mixer, atual, lugar, corpo, cabeca, pescoco, olhos = [], ossos;
+  let mixer, atual, lugar, corpo, quadril, maoEsquerda, laptop, mixerLaptop, acoesLaptop = {}, cabeca, pescoco, olhos = [], ossos;
   const acoes = {}, materiais = [], fantasmas = [], morfos = [], peso = {}, alvo = {};
   const mouse = { x: 0, y: 0, vivo: false }, olhar = { x: 0, y: 0 };
   const cam = { v: null }, PASSADA = 1.1; // m/s, medido no pé de apoio da animação
@@ -187,6 +189,38 @@ function iniciar() {
     m.position.set(0, 0.0065, 0.03);
     m.name = "sombra";
     return m;
+  }
+
+  // Na luta os pés saem do lugar: uma sombra só, embaixo do quadril, menor quanto mais alto ele estiver
+  function sombraRedonda() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const g = c.getContext("2d"), d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 0.75], [0.45, 0.5], [1, 0]].forEach(([p, a]) => d.addColorStop(p, `rgba(2,8,40,${a})`));
+    g.fillStyle = d;
+    g.fillRect(0, 0, 128, 128);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.005;
+    return m;
+  }
+
+  // O laptop vem num arquivo separado, para ser filho da mão esquerda
+  function pegarLaptop() {
+    if (laptop) return;
+    laptop = new THREE.Group();
+    maoEsquerda.add(laptop);
+    new GLTFLoader().loadAsync("modelo/laptop.glb").then((g) => {
+      g.scene.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = true;
+        o.material.wireframe = modo === "malha";
+        materiais.push(o.material);
+      });
+      laptop.add(g.scene);
+      mixerLaptop = new THREE.AnimationMixer(g.scene);
+      for (const c of g.animations) (acoesLaptop[c.name] = mixerLaptop.clipAction(c)).play();
+    }).catch(() => {});
   }
 
   // A versão leve guarda as posições compactadas. Esta matriz devolve a medida original, em metros.
@@ -349,7 +383,7 @@ function iniciar() {
     novo.prepend(tela);
     tela.style.pointerEvents = noLab ? "auto" : "none";
     tela.style.touchAction = "pan-y";
-    if (corpo) tocar(noLab ? um("#movimentos [aria-pressed=true]").dataset.a : animacaoDoCapitulo());
+    if (corpo) tocar(noLab ? um(".movimentos [aria-pressed=true]").dataset.a : animacaoDoCapitulo());
     medir();
     if (noLab && !cam.lab) {
       cam.lab = true;
@@ -464,8 +498,25 @@ function iniciar() {
       if (aberto) ossos.atualizar();
       const andando = acoes.Andar?.isRunning() ? acoes.Andar.getEffectiveWeight() : 0;
       desloca.value += dt * PASSADA * andando;
-      corpo.parent.getObjectByName("sombra").material.opacity = 1 - 0.55 * andando;
+      let lutando = 0;
+      for (const n of LUTA) if (acoes[n]?.isRunning()) lutando = Math.max(lutando, acoes[n].getEffectiveWeight());
+      if (laptop) {
+        laptop.visible = lutando > 0.35 && !aberto;
+        // o laptop tem as próprias animações, com os mesmos nomes e a mesma duração
+        for (const n in acoesLaptop) {
+          const a = acoes[n], b = acoesLaptop[n], ligada = !!a?.isRunning();
+          b.enabled = ligada;
+          if (ligada) b.setEffectiveWeight(a.getEffectiveWeight()), b.time = a.time;
+        }
+        mixerLaptop?.update(0);
+      }
+      vetor.setFromMatrixPosition(quadril.matrixWorld);
+      redonda.position.set(vetor.x, 0.005, vetor.z);
+      redonda.scale.setScalar(clamp(1.25 - Math.max(0, vetor.y - 0.6) * 0.7, 0.5, 1.25));
+      redonda.material.opacity = lutando * clamp(1.1 - Math.max(0, vetor.y - 0.6), 0.3, 1);
+      corpo.parent.getObjectByName("sombra").material.opacity = (1 - 0.55 * andando) * (1 - lutando);
     }
+    if (corte > 2.04) corte = 9; // sem raio X, nada é cortado, nem no alto do salto
     comum.uCorte.value = corte;
     comum.uFaixa.value = smoothstep(corte, -0.05, 0.1) * (1 - smoothstep(corte, 1.92, 2.04));
     desenho.render(cena, noLab ? cameraLab : camera);
@@ -527,8 +578,21 @@ function iniciar() {
       meta = { alvo: orbita.target.clone(), p: v.add(orbita.target) };
     }
     if (d.a) {
-      marcar("#movimentos", b);
+      marcar(".movimentos", b);
       tocar(d.a);
+      if (LUTA.has(d.a)) {
+        pegarLaptop();
+        if (!cam.lutaVista) {
+          cam.lutaVista = true;
+          vista("lado", calmo.matches);
+        }
+        if (/Saltar|Cair|Vencer/.test(d.a)) {
+          // abre o quadro, no mesmo ângulo, para caber o salto
+          const v = (meta ? meta.p.clone().sub(meta.alvo) : cameraLab.position.clone().sub(orbita.target)), a = new THREE.Vector3(0, 1.06, 0);
+          v.setLength(clamp(18.5 * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22));
+          meta = { alvo: a, p: v.add(a) };
+        }
+      }
     }
     if (d.e) {
       alvo[d.e] = !alvo[d.e];
@@ -575,6 +639,8 @@ function iniciar() {
         if (o.isMesh) malhas.push(o);
         if (/Head$/.test(o.name)) cabeca = o;
         if (/Neck$/.test(o.name)) pescoco = o;
+        if (/Hips$/.test(o.name)) quadril = o;
+        if (/LeftHand$/.test(o.name)) maoEsquerda = o;
         if (/(Left|Right)Eye$/.test(o.name)) olhos.push(o);
       });
       g.scene.updateMatrixWorld(true);
