@@ -14,10 +14,10 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,6 MB |
-| [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 231 mil triângulos, sem compactação | 31 MB |
-| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 415 mil triângulos e texturas maiores | 40 MB |
-| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 25 MB |
+| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,4 MB |
+| [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 206 mil triângulos, sem compactação | 30 MB |
+| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 388 mil triângulos e texturas maiores | 38 MB |
+| [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 23 MB |
 | [`laptop.glb`](modelo/laptop.glb) | O laptop da luta, com teclado e tampa que abre e fecha. Vai como filho do osso `mixamorig:LeftHand` e tem as próprias animações, com os mesmos nomes | 140 KB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
@@ -46,6 +46,10 @@ python3 montar.py
 ```
 
 Use `python3 montar.py hi` para gerar a versão em alta e o arquivo do Blender.
+
+### O rosto
+
+O [`desenho.py`](modelo/montagem/desenho.py) aproxima o rosto do vídeo que serve de referência ao jogo: dentes inteiros, olhos maiores com íris azul-escura, sobrancelha marcada, pele lisa e cabelo em mechas grandes. Ele age sobre as malhas e texturas originais na hora da montagem, sem mudar os arquivos de origem. Para montar a versão anterior, use `DESENHO=0 python3 montar.py`.
 
 ### Os movimentos de luta
 

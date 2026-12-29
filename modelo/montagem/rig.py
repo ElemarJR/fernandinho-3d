@@ -1,7 +1,7 @@
 """assemble the parts in Blender, skeleton (54 bones, mixamorig names), weights, ARKit-named expressions"""
 from rend import *; import cv2,sys,os
 from head import UL,LL,ML,CW
-import lids
+import lids,desenho
 from mathutils import Vector,Matrix,Euler
 from extra import items
 S_=S
@@ -65,7 +65,7 @@ SPEC=dict(upper=.12,sole=.12,eye=.10,tooth=.15,but=.35,ton=.2)
 _m={}
 def material(n):
     if n in _m: return _m[n]
-    os.makedirs('tx',exist_ok=True); I=cv2.imread(f'tex_{n}.png',-1); s=TS[TAG][n]; h=int(I.shape[0]*s/I.shape[1]); I=cv2.resize(I,(s,h),interpolation=cv2.INTER_AREA) if I.shape[1]>s else I; p=os.path.abspath(f'tx/{TAG}_{n}.'+('png' if I.shape[2]==4 else 'jpg')); cv2.imwrite(p,I,[] if I.shape[2]==4 else [cv2.IMWRITE_JPEG_QUALITY,93 if TAG=='hi' else 89])
+    os.makedirs('tx',exist_ok=True); I=desenho.textura(n,cv2.imread(f'tex_{n}.png',-1)); s=TS[TAG][n]; h=int(I.shape[0]*s/I.shape[1]); I=cv2.resize(I,(s,h),interpolation=cv2.INTER_AREA) if I.shape[1]>s else I; p=os.path.abspath(f'tx/{TAG}_{n}.'+('png' if I.shape[2]==4 else 'jpg')); cv2.imwrite(p,I,[] if I.shape[2]==4 else [cv2.IMWRITE_JPEG_QUALITY,93 if TAG=='hi' else 89])
     AL=I.shape[2]==4; m=bpy.data.materials.new(MN[n]); m.use_nodes=True; t=m.node_tree; b=t.nodes['Principled BSDF']; i=t.nodes.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(p); i.image.name=MN[n]; t.links.new(i.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.35 if n in('eye','tooth','but','ton') else .75; b.inputs['Specular IOR Level'].default_value=SPEC.get(n,0.);
     if AL: t.links.new(i.outputs[1],b.inputs['Alpha']); m.surface_render_method='DITHERED'
     _m[n]=m; return m
@@ -84,9 +84,9 @@ def load(n): d=np.load(n+'_fin.npz'); return d['v'].astype(float),d['f'].astype(
 def full():
     """builds everything; returns objects, armature"""
     O={}; arm=armature(); _m.clear()
-    v,f,uv,L=load('head'); O['cabeca']=o=mesh('cabeca',v,f,uv,'head'); bind(o,arm,W_head(v,f)); addkeys(o,shapes(v))
+    v,f,uv,L=load('head'); wh=W_head(v,f); k=desenho.expressoes(v,shapes(v)); v=desenho.cabeca(v); O['cabeca']=o=mesh('cabeca',v,f,uv,'head'); bind(o,arm,wh); addkeys(o,k)
     v,f,uv,L=load('hair'); O['cabelo']=o=mesh('cabelo',v,f,uv,'hair'); solid(o,arm,'Head')
-    v,f,uv,L=load('fio'); O['fios']=o=mesh('fios',v,f,uv,'fio'); solid(o,arm,'Head')
+    if not desenho.LIGADO: v,f,uv,L=load('fio'); O['fios']=o=mesh('fios',v,f,uv,'fio'); solid(o,arm,'Head')
     v,f,uv,L=load('shirt'); O['camisa']=o=mesh('camisa',v,f,uv,'shirt'); ws=W_shirt(v,f,L); bind(o,arm,ws); vs=v
     v,f,uv,L=load('collar'); O['gola']=o=mesh('gola',v,f,uv,'collar'); bind(o,arm,near(v,vs,ws))
     v,f,uv,L=load('pants'); O['calca']=o=mesh('calca',v,f,uv,'pants'); bind(o,arm,W_pants(v,f))
@@ -96,6 +96,8 @@ def full():
             if s<0: v=v*[-1,1,1]; f=f[:,::-1]; uv=uv[:,::-1]
             O[n+k]=o=mesh(n+k,v,f,uv,b); bind(o,arm,W_arm(v,f,S) if b=='arm' else W_foot(v,S))
     for n,v,f,uv,t in items():
+        if n.startswith('olho'): v=desenho.olho(v)
+        if n=='dentes': v,f,uv,_=desenho.dentes(v,f,uv,{})
         O[n]=o=mesh(n,v,f,uv,t)
         if n.startswith('olho'): solid(o,arm,('Left' if n.endswith('E') else 'Right')+'Eye')
         elif n=='botoes': bind(o,arm,near(v,vs,ws,3))
@@ -104,4 +106,4 @@ def full():
     extrakeys(O)
     return O,arm
 def extrakeys(O):
-    for o,n in(('dentes','tooth'),('gengiva','gum')): d=np.load(n+'_ict.npz'); addkeys(O[o],{str(k):q.astype(float) for k,q in zip(d['names'],d['d']) if np.abs(q).max()>.05})
+    for o,n in(('dentes','tooth'),('gengiva','gum')): d=np.load(n+'_ict.npz'); D={str(k):q.astype(float) for k,q in zip(d['names'],d['d']) if np.abs(q).max()>.05}; addkeys(O[o],desenho.dentes(d['v'].astype(float),np.zeros((0,4),int),np.zeros((0,4,2)),D)[3] if n=='tooth' else D)

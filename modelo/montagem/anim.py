@@ -9,7 +9,7 @@ REST=dict(LeftArm=(0,4,0),RightArm=(0,-4,0))
 def blink(t,at): return max([np.exp(-((t-a)/2.3)**4) for a in at]+[0])
 def idle(t,N=150):
     w=2*np.pi*t/N; br=np.sin(2*w); P_={'Spine1':(-.8*br,0,0),'Spine2':(-1.0*br,0,0),'Neck':(.9*br,0,0),'Head':(1.0*np.sin(w),1.2*np.sin(w+1),6*np.sin(w)*.9),'LeftArm':(1.2*br,1.5+.8*br,0),'RightArm':(1.2*br,-1.5-.8*br,0),'LeftForeArm':(-4-1.5*br,0,0),'RightForeArm':(-4-1.5*br,0,0),'Hips':(0,.8*np.sin(w),0),'LeftEye':(0,0,-5*np.sin(w)),'RightEye':(0,0,-5*np.sin(w))}
-    b=blink(t,(38,104)); return P_,(0,0,.4*br),dict(eyeBlinkLeft=b,eyeBlinkRight=b,browInnerUp=.12+.12*np.sin(w),mouthSmileLeft=.12+.1*np.sin(w+2),mouthSmileRight=.12+.1*np.sin(w+2))
+    b=blink(t,(38,104)); return P_,(0,0,.4*br),dict(eyeBlinkLeft=b,eyeBlinkRight=b,browInnerUp=.42+.12*np.sin(w),mouthSmileLeft=.12+.1*np.sin(w+2),mouthSmileRight=.12+.1*np.sin(w+2))
 def wave(t,N=90):
     e=float(lerp([(0,0),(16,1),(72,1),(90,0)],t)[0]); sw=np.sin((t-16)/56*2*np.pi*3.0)*float(lerp([(0,0),(18,1),(66,1),(76,0),(90,0)],t)[0])
     f=e; P_={'RightShoulder':(0,15*e,0),'RightArm':(-14*e,34*e,0),'RightForeArm':((0,0,-46*e),(-10*e,(110+13*sw)*e,0)),'RightHand':((0,0,-40*e),(0,9*sw*e,0)),'Head':(0,4*e+1.0*sw,-5*e),'Spine2':(0,-4*e,0),'LeftForeArm':(-6,0,0),'LeftArm':(0,2,0)}

@@ -3,7 +3,7 @@ import numpy as np,cv2,os
 from props import sweep,rrect
 from lids import EX,ER,EY,RG,CXO,CY,front
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-RE=18.2; IR,PR=7.3,2.65; IC={-1:(.9,.7),1:(.5,.7)}   # iris centre: outward offset, row offset
+RE=18.2; IR,PR=7.4,3.1; IC={-1:(.9,.7),1:(.5,.7)}   # iris centre: outward offset, row offset
 def ring(f): return np.array([q if len(q)==4 else (*q,q[-1]) for q in f])
 def out(v,f):
     n=np.cross(v[f[:,2]]-v[f[:,0]],v[f[:,3]]-v[f[:,1]]); return f if ((v[f].mean(1)-v.mean(0))*n).sum()>0 else f[:,::-1]
@@ -12,10 +12,10 @@ def eyetex(N=1024):
     O=[]
     for s in(-1,1):
         y,x=(np.mgrid[0:N,0:N]+.5)/N*2-1; t=np.hypot(x,y)*np.pi*.5; a=np.arctan2(y,x); X=RE*np.sin(np.minimum(t,np.pi/2))*np.cos(a)*s; R=RE*np.sin(np.minimum(t,np.pi/2))*np.sin(a)  # X outward, R down
-        c=np.array((232,223,222.))*np.ones((N,N,3)); e=ss(6,17,np.abs(X))[...,None]; c=c+(np.array((186,166,162.))-c)*.6*e; ct=ss(-10.5,-15.5,X)[...,None]; c=c+(np.array((226,138,128.))-c)*.8*ct; c=c*(1-.46*ss(-2.6,-7.8,R)[...,None]*np.array((1,1.03,1.03)))
+        c=np.array((246,244,243.))*np.ones((N,N,3)); e=ss(6,17,np.abs(X))[...,None]; c=c+(np.array((206,196,196.))-c)*.5*e; ct=ss(-10.5,-15.5,X)[...,None]; c=c+(np.array((226,138,128.))-c)*.8*ct; c=c*(1-.34*ss(-3.4,-8.6,R)[...,None]*np.array((1,1.03,1.03)))
         ix,ir=IC[s]; dx,dy=X-ix,R-ir; d=np.hypot(dx,dy); an=np.arctan2(dy,dx); rng=np.random.default_rng(5); fib=sum(np.cos(an*k+rng.uniform(0,6.28))*w for k,w in((23,.5),(41,.5),(67,.4),(97,.3)))
-        q=d/IR; I=np.array((150,158,165.))*np.ones((N,N,3)); I=I*(1+.045*fib*ss(.35,.6,q)*ss(1.,.8,q))[...,None]; I=I+(np.array((182,191,197.))-I)*(.55*np.exp(-((dy-3.2)/3.)**2-(dx/5.5)**2))[...,None]; I=I+(np.array((196,204,205.))-I)*(.35*np.exp(-((q-.52)/.10)**2))[...,None]
-        I=I+(np.array((62,68,80.))-I)*(ss(.74,.96,q)*.92)[...,None]; I=I*(1-.34*ss(-1.5,-6.5,dy))[...,None]; k=ss(1.05,.95,q)[...,None]; c=c*(1-k)+I*k
+        q=d/IR; I=np.array((70,102,128.))*np.ones((N,N,3)); I=I*(1+.045*fib*ss(.35,.6,q)*ss(1.,.8,q))[...,None]; I=I+(np.array((124,160,182.))-I)*(.55*np.exp(-((dy-3.2)/3.)**2-(dx/5.5)**2))[...,None]; I=I+(np.array((100,138,162.))-I)*(.35*np.exp(-((q-.52)/.10)**2))[...,None]
+        I=I+(np.array((16,28,52.))-I)*(ss(.74,.96,q)*.92)[...,None]; I=I*(1-.34*ss(-1.5,-6.5,dy))[...,None]; k=ss(1.05,.95,q)[...,None]; c=c*(1-k)+I*k
         px,py=(X-ix)*s-.8,R-ir+.8; p=ss(PR+.35,PR-.35,np.hypot(px,py))[...,None]; c=c*(1-p)+np.array((11,11,14.))*p
         hx=(X*s)-(ix*s)-.9; hy=R-ir+2.75; h=ss(2.5,.7,np.hypot(hx/1.05,hy/.95))[...,None]; c=c*(1-h)+np.array((255,255,255.))*h; h=.35*ss(1.3,.3,np.hypot(hx+3.6,hy-5.6))[...,None]; c=c*(1-h)+np.array((230,238,245.))*h
         O.append(c)
@@ -69,6 +69,6 @@ _c={}
 def laces():
     d=np.load('laco_fin.npz'); v,f,u=d['v'].astype(float),d['f'].astype(int),d['uv']; return [('cadarco_E',v,f,u,'laco'),('cadarco_D',v*[-1,1,1],f[:,::-1],u[:,::-1],'laco')]
 def items():
-    if not _c: _c.update(eye=eyetex(),but=buttex(),tooth=ramp((222,211,202),(58,26,25),.55),laco=np.full((16,16,3),(228,232,238),np.uint8),ton=ramp((196,98,92),(60,20,22),.8)); [cv2.imwrite(f'tex_{k}.png',i) for k,i in _c.items()]
+    if not _c: _c.update(eye=eyetex(),but=buttex(),tooth=ramp((250,247,243),(58,26,25),.80),laco=np.full((16,16,3),(228,232,238),np.uint8),ton=ramp((196,98,92),(60,20,22),.8)); [cv2.imwrite(f'tex_{k}.png',i) for k,i in _c.items()]
     return [('olho_D',*eyeball(-1),'eye'),('olho_E',*eyeball(1),'eye'),('dentes',*ict('tooth'),'tooth'),('gengiva',*ict('gum'),'ton'),('botoes',*buttons(),'but')]+laces()
 def extras(): return [(v,f,u,_c[t]) for n,v,f,u,t in items()]

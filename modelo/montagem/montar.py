@@ -20,7 +20,7 @@ if TAG=='lo':
         for lv in np.unique(np.round(k,1)): g.add(np.nonzero(np.round(k,1)==lv)[0].tolist(),float(0 if lv>=.6 else 1-lv*.92),'REPLACE')
         g.add(sv.tolist(),0.0,'REPLACE'); m.vertex_group='_d'; m.vertex_group_factor=1.0; bpy.context.view_layer.objects.active=o; o.modifiers.move(len(o.modifiers)-1,0); bpy.ops.object.modifier_apply(modifier='d'); o.data.shade_smooth(); o.vertex_groups.remove(o.vertex_groups['_d'])
     def addkeys(o,D):
-        if o.name=='cabeca': D=shapes(Pinv(np.array([q.co[:] for q in o.data.vertices])))
+        if o.name=='cabeca': assert len(o.data.vertices)==len(next(iter(D.values())))   # a cabeça não é reduzida aqui: as expressões de rig.py valem
         ok(o,D)
     rig.bind,rig.addkeys=bind,addkeys
 reset(); O,arm=rig.full(); print('TRIS',sum(len(p.vertices)-2 for o in O.values() for p in o.data.polygons),'VERTS',sum(len(o.data.vertices) for o in O.values()),'OSSOS',len(arm.data.bones))
