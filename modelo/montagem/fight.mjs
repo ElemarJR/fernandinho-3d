@@ -72,13 +72,20 @@ for (const tipo of ['jogo', 'alta']) {
   const face = novo.listMeshes().find((m) => m.getName() === 'cabeca');
   const p = face.listPrimitives()[0];
   assert.equal(p.listTargets().length, 26);
-  assert.equal(p.getAttribute('COLOR_0').getCount(), p.getAttribute('POSITION').getCount());
-  for (const a of [
-    p.getAttribute('POSITION'),
-    p.getAttribute('NORMAL'),
-    ...p.listTargets().map((t) => t.getAttribute('POSITION')),
-  ]) {
-    assert.ok(a.getArray().every(Number.isFinite));
+  for (const nomeMalha of ['cabeca', 'cabelo']) {
+    const malha = novo.listMeshes().find((m) => m.getName() === nomeMalha);
+    for (const parte of malha.listPrimitives()) {
+      const n = parte.getAttribute('POSITION').getCount();
+      const canais = ['POSITION', 'NORMAL', 'COLOR_0'];
+      if (nomeMalha === 'cabelo') canais.push('TEXCOORD_0');
+      for (const atributo of [
+        ...canais.map((canal) => parte.getAttribute(canal)),
+        ...parte.listTargets().map((alvo) => alvo.getAttribute('POSITION')),
+      ]) {
+        assert.equal(atributo.getCount(), n, nomeMalha);
+        assert.ok(atributo.getArray().every(Number.isFinite), nomeMalha);
+      }
+    }
   }
   assert.deepEqual(
     p.listTargets().map((t) => t.getName()),

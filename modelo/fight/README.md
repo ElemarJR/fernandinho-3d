@@ -22,9 +22,11 @@ A geração substitui os GLBs Fight. O último comando recria o arquivo de ediç
 
 [Comparar os rostos](comparacao.png) · [Comparar as poses](comparacao-poses.png) · [Seis vistas e expressões](rosto.png)
 
-Em cada linha, a primeira coluna traz um recorte do vídeo. A segunda mostra a versão Fight anterior (V28, commit 4338ac9). A terceira mostra a revisão da mesma ação. A V28 é diferente da variante Original, que permanece disponível na página do personagem.
+[Conferir a malha reduzida do jogo](comparacao-jogo.png)
 
-O visualizador usa o GLB de jogo e o acessório da respectiva revisão, com a expressão gravada no clipe. A câmera é ortográfica. A escala é uniforme, definida pela altura projetada entre a parte superior e a inferior da malha da cabeça com cabelo, sem o pescoço. O enquadramento do vídeo é aproximado. Em Carregar, a nuca chega abaixo do queixo.
+Nas duas primeiras pranchas, cada linha compara o vídeo, a revisão Fight anterior (d388669) e a revisão atual. A variante Original continua disponível na mesma página. Na terceira prancha, a coluna central mostra o GLB Fight e a da direita mostra a geometria reduzida para a arena. As duas usam os mesmos clipes para isolar o efeito da redução.
+
+O visualizador usa câmera ortográfica e escala uniforme. O enquadramento do vídeo é aproximado. A régua de 280 px vai do topo do cabelo até o queixo, excluindo o pescoço. Em Carregar, o cabelo na nuca desce abaixo do queixo.
 
 | Quadro | Ação | Fase do clipe | Azimute e elevação em radianos | O que conferir |
 | --- | --- | ---: | --- | --- |
@@ -34,17 +36,35 @@ O visualizador usa o GLB de jogo e o acessório da respectiva revisão, com a ex
 
 ### Conferência independente
 
-Estimativas visuais da prancha de rostos com a altura da cabeça normalizada em 280 px. A incerteza é de cerca de 3 a 5 px, chegando a 7 px no último quadro.
+As medidas abaixo são estimativas sobre as imagens, em pixels na escala indicada. A margem de leitura é de 3 a 5 px e chega a 7 px no quadro 589.
 
-| Quadro e marco | Vídeo | V28 | Revisão |
-| --- | ---: | ---: | ---: |
-| 216 · Distância entre pupilas | 77 | 65 | 76 |
-| 216 · Largura do sorriso | 94 | 88 | 92 |
-| 315 · Altura do olho desde o topo | 142 | 171 | 143 |
-| 315 · Distância horizontal entre nariz e orelha | 194 | 144 | 204 |
-| 589 · Abertura ocular, largura × altura | 36 × 51 | 39 × 43 | 35 × 51 |
-| 589 · Distância horizontal entre nariz e orelha | 208 | 152 | 190 |
+| Quadro e dimensão | Vídeo | Fight R31 |
+| --- | ---: | ---: |
+| 216 · Largura da cabeça | 202 | 201 |
+| 216 · Distância entre pupilas | 77 | 76 |
+| 216 · Queda da franja | 101 | 103 |
+| 216 · Deslocamento da risca | 41 | 40 |
+| 216 · Largura do sorriso | 94 | 92 |
+| 216 · Altura central dos dentes | 10 | 10 |
+| 315 · Largura do nariz até a parte de trás do cabelo | 298 | 306 |
+| 315 · Recuo da franja | 9 | 6 |
+| 315 · Avanço da costeleta em relação ao centro da orelha | 50 | 53 |
+| 315 · Extensão lateral do sorriso | 69 | 70 |
+| 315 · Elevação do canto da boca | 24 | 25 |
+| 589 · Largura do nariz até a parte de trás do cabelo | ≈ 340 | ≈ 334 |
+| 589 · Avanço da costeleta em relação ao centro da orelha | 55 | 50 |
+| 589 · Nuca abaixo do queixo | 25 | 20 |
 
-O vídeo tem mais irregularidade na franja e menos branco visível nos olhos. A diferença de profundidade muda de sentido nos dois perfis. No 315, o sorriso ainda tem o canto mais anguloso. No 216, os dedos ficam mais juntos. No 315, o notebook parece mais curto e a mão envolve menos a borda. Em Carregar, o teclado fica menos visível.
+Cada índice tem 60 pontos de medidas e 40 de inspeção visual. No cabelo entram a direção das mechas, a assimetria, a textura e a continuidade. No sorriso entram bochechas, lábios, material dos dentes e a expressão de susto. As notas são avaliações visuais destas poses. Não representam uma porcentagem de semelhança de toda a cabeça ou da animação.
+
+| Componente | R31 | Malha da arena |
+| --- | ---: | ---: |
+| Cabelo | 87,5 | 85 |
+| Sorriso | 87,5 | 87,5 |
+
+Na têmpora ainda se percebem sulcos mais regulares que no vídeo. O canto do sorriso termina mais abruptamente no perfil e o olho distante se projeta demais no susto em três quartos. A redução da arena conserva a silhueta, mas ainda altera alguns reflexos.
+
+As mechas são projetadas numa superfície comum. A coroa e a franja usam regiões distintas da textura. No jogo, o simplificador considera as normais e a cor do cabelo e preserva vértices da íris e da arcada. A prancha da arena usa a mesma malha reduzida do jogo com as animações do personagem para manter a pose constante.
+
 
 Para regravar a partir do repositório eximia-fight, execute `python3 tools/gravar-movimentos.py fernandinho ../fernandinho-3d/modelo/fight` com os dois repositórios lado a lado. Depois refaça a geração da variante Fight. O clipe Carregar mantém o deslocamento dos ossos do braço mesmo quando esse deslocamento é constante no ciclo. O jogo usa o sistema de poses em tempo real e o modelo reduzido. A câmera da arena e a reação ao oponente podem alterar o enquadramento.
