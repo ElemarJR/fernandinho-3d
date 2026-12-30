@@ -18,19 +18,33 @@ python3 ../fight/editar.py
 
 A geração substitui os GLBs Fight. O último comando recria o arquivo de edição a partir da versão alta. Guarde à parte qualquer edição manual antes de executar. A verificação compara os arquivos originais com original.sha256 e confere ossos, expressões e nomes das ações. Os recursos de origem mantêm suas licenças.
 
-## Revisão visual da cabeça
+## Revisão por pose
 
-[Quadros do vídeo e modelo](comparacao.png) · [Seis ângulos e expressões](rosto.png)
+[Comparar os rostos](comparacao.png) · [Comparar as poses](comparacao-poses.png) · [Seis vistas e expressões](rosto.png)
 
-O avaliador visual independente comparou o modelo com os quadros 216, 315 e 589 e com as fichas de estudo. Na mesma escala subjetiva, a primeira cabeça Fight recebeu 51/100 e a revisão 28 recebeu 87/100. A avaliação cobre apenas a cabeça. Os ângulos e a iluminação são aproximados.
+Em cada linha, a primeira coluna traz um recorte do vídeo. A segunda mostra a versão Fight anterior (V28, commit 4338ac9). A terceira mostra a revisão da mesma ação. A V28 é diferente da variante Original, que permanece disponível na página do personagem.
 
-| Aspecto | Inicial | Revisão 28 |
-| --- | ---: | ---: |
-| Silhueta, proporções e perfil | 16/20 | 17/20 |
-| Cabelo, franja e nuca | 9/15 | 14/15 |
-| Olhos, pálpebras e sobrancelhas | 7/20 | 16/20 |
-| Boca, dentes e bochechas | 8/15 | 14/15 |
-| Desafio e susto | 6/20 | 18/20 |
-| Acabamento e coerência entre vistas | 5/10 | 8/10 |
+O visualizador usa o GLB de jogo e o acessório da respectiva revisão, com a expressão gravada no clipe. A câmera é ortográfica. A escala é uniforme, definida pela altura projetada entre a parte superior e a inferior da malha da cabeça com cabelo, sem o pescoço. O enquadramento do vídeo é aproximado. Em Carregar, a nuca chega abaixo do queixo.
 
-No quadro 216, o modelo mostra mais branco abaixo das íris. No perfil do 315, o lábio inferior termina em ponta. No susto do 589, a abertura do olho é mais triangular. A franja ainda tem sulcos mais regulares que os da ficha.
+| Quadro | Ação | Fase do clipe | Azimute e elevação em radianos | O que conferir |
+| --- | --- | ---: | --- | --- |
+| 216 | Janelas | 37% | 0,13 e 0,065 | Pupilas, sobrancelhas, queixo, palmas e tampa |
+| 315 | Defender | 23% | 1,31 e 0 | Perfil, canto do sorriso, inclinação e pegada |
+| 589 | Carregar | 18% | 1,49 e 0,015 | Olho, mandíbula, dobradiça, base e cotovelos |
+
+### Conferência independente
+
+Estimativas visuais da prancha de rostos com a altura da cabeça normalizada em 280 px. A incerteza é de cerca de 3 a 5 px, chegando a 7 px no último quadro.
+
+| Quadro e marco | Vídeo | V28 | Revisão |
+| --- | ---: | ---: | ---: |
+| 216 · Distância entre pupilas | 77 | 65 | 76 |
+| 216 · Largura do sorriso | 94 | 88 | 92 |
+| 315 · Altura do olho desde o topo | 142 | 171 | 143 |
+| 315 · Distância horizontal entre nariz e orelha | 194 | 144 | 204 |
+| 589 · Abertura ocular, largura × altura | 36 × 51 | 39 × 43 | 35 × 51 |
+| 589 · Distância horizontal entre nariz e orelha | 208 | 152 | 190 |
+
+O vídeo tem mais irregularidade na franja e menos branco visível nos olhos. A diferença de profundidade muda de sentido nos dois perfis. No 315, o sorriso ainda tem o canto mais anguloso. No 216, os dedos ficam mais juntos. No 315, o notebook parece mais curto e a mão envolve menos a borda. Em Carregar, o teclado fica menos visível.
+
+Para regravar a partir do repositório eximia-fight, execute `python3 tools/gravar-movimentos.py fernandinho ../fernandinho-3d/modelo/fight` com os dois repositórios lado a lado. Depois refaça a geração da variante Fight. O clipe Carregar mantém o deslocamento dos ossos do braço mesmo quando esse deslocamento é constante no ciclo. O jogo usa o sistema de poses em tempo real e o modelo reduzido. A câmera da arena e a reação ao oponente podem alterar o enquadramento.
