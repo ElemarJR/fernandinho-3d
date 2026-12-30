@@ -37,7 +37,9 @@ function esculpir([x,y,z]) {
     const sorriso = face*gauss((lado-.078)/.057,(y-1.266)/.045);
     const nariz = smooth(.243,.296,z)*gauss(x/.05,(y-1.344)/.046);
     X=x*(1.40+.10*maca+.08*sorriso);
-    Y=base+(y-base)*1.34+.009*sorriso;
+    // Arco do sorriso e volume acima dos cantos da boca (quadros 216 e 315).
+    const labio=face*gauss(x/.035,(y-1.264)/.030);
+    Y=base+(y-base)*1.34+.006*sorriso+.008*labio+.005*maca;
     Z=z*1.18+.017*maca-.016*nariz;
   } else {
     const testa = smooth(1.48,1.62,y);

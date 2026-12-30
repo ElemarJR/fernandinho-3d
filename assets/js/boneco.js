@@ -57,7 +57,7 @@ const DE_LADO = /Avancar|Recuar|Correr|Salto|Chute|Rasteira|Voadora|Bicuda|Tampa
 // O que ele faz no capítulo "Em movimento", e por quantos segundos
 const DESFILE = [["Andar", 3.4], ["Avancar", 2.5], ["Bicuda", 2.5], ["Joinha", 2.7]];
 const EXPRESSOES = {
-  sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
+  sorriso: window.versaoFight ? { mouthSmileLeft:.76, mouthSmileRight:.76, browDownLeft:.8, browDownRight:.8, eyeSquintLeft:.16, eyeSquintRight:.16 } : { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
   surpresa: { browInnerUp: 1, browOuterUpLeft: 0.6, browOuterUpRight: 0.6, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.42, mouthFunnel: 0.35 },
   bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.6, eyeSquintRight: 0.6, mouthClose: 1, mouthFrownLeft: 0.8, mouthFrownRight: 0.8 },
@@ -211,7 +211,7 @@ function iniciar() {
     }));
     for (const n in desenhos) desenhos[n].tem.value = 1;
     // fios da borda do cabelo: um cartão por vista, escondido dentro da cabeça; só aparece o que passa do contorno
-    const t = await L.loadAsync("modelo/v_fios.webp?v=0612");
+    const t = await L.loadAsync(window.pastaModelo + "v_fios.webp?v=0612");
     t.colorSpace = THREE.SRGBColorSpace;
     const p = [0, 1, 2];
     for (const i of p) {
@@ -301,7 +301,7 @@ function iniciar() {
     if (laptop) return;
     laptop = new THREE.Group();
     maoEsquerda.add(laptop);
-    new GLTFLoader().loadAsync("modelo/laptop.glb?v=3").then((g) => {
+    new GLTFLoader().loadAsync(window.pastaModelo + "laptop.glb?v=3").then((g) => {
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true;
@@ -316,6 +316,7 @@ function iniciar() {
 
   // A versão leve guarda as posições compactadas. Esta matriz devolve a medida original, em metros.
   function preparar(m, repouso) {
+    if (window.versaoFight && /^dente/.test(m.name)) m.emissive.setRGB(.23,.21,.19);
     const lente = m.name === "oculos_lente";
     if (/metal|olho|dente|lingua|botao/.test(m.name)) Object.assign(m, { envMap: reflexo, envMapIntensity: m.name === "metal" ? 0.8 : /olho/.test(m.name) ? 0.1 : 0.3 });
     if (lente) Object.assign(m, { depthWrite: false, opacity: 0.07, roughness: 0.02, forceSinglePass: true });
@@ -337,7 +338,7 @@ function iniciar() {
           outgoingLight += vec3(.4,.8,1.) * uFaixa * step(.001, uForca) * exp(-abs(vMundoY-uCorte)*70.); }
         #include <opaque_fragment>`,
       );
-      if (tv === undefined) return;
+      if (window.versaoFight || tv === undefined) return;
       s.fragmentShader = "uniform vec3 uVista; uniform float uOlho, uBoca, uPisca, uTem; uniform sampler2D uDesenho;\n" + s.fragmentShader;
       if (tv === "rosto") {
         // olhos e dentes: o recorte da ficha entra já iluminado, pela posição no repouso
@@ -463,7 +464,7 @@ function iniciar() {
   }
 
   function vista(nome, ja) {
-    const [az, y, d, el] = VISTAS[nome];
+    const [az, y, d, el] = window.versaoFight && nome === "rosto" ? [0, 1.34, 6.8, 3.7] : VISTAS[nome];
     const estreito = Math.max(1, (/^rosto/.test(nome) ? 0.86 : nome === "golpe" ? 0.8 : 0.55) / cameraLab.aspect);
     const p = ponto(az, y, d * estreito, el);
     meta = { alvo: new THREE.Vector3(0, y, 0), p };
@@ -596,7 +597,7 @@ function iniciar() {
         const v = e === "sorriso" ? Math.max(peso[e], sorrisoAbertura) : peso[e];
         for (const n in EXPRESSOES[e]) quer[n] = Math.max(quer[n] || 0, v * EXPRESSOES[e][n]);
       }
-      quer.jawOpen = Math.max(quer.jawOpen, sorrisoAbertura * 0.42);
+      quer.jawOpen = Math.max(quer.jawOpen, sorrisoAbertura * (window.versaoFight ? 0.05 : 0.42));
       for (const m of morfos) {
         m.base = m.morphTargetInfluences.slice();
         for (const n in quer) {
@@ -782,6 +783,7 @@ function iniciar() {
   window.modelo
     .then((b) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b, ""))
     .then(async (g) => {
+      if (window.versaoFight) g.scene.scale.setScalar(0.90);
       const malhas = [], vistos = new Set();
       g.scene.traverse((o) => {
         if (o.isMesh) malhas.push(o);
@@ -825,7 +827,7 @@ function iniciar() {
       tela.classList.add("pronto");
       capa.classList.add("fora");
       setTimeout(() => capa.remove(), 900);
-      const vistasProntas = carregarVistas().catch(() => {}); // chega depois, sem segurar a abertura
+      const vistasProntas = window.versaoFight ? Promise.resolve() : carregarVistas().catch(() => {}); // chega depois, sem segurar a abertura
       setTimeout(() => prepararRaioX(malhas, g.scene), 700);
       if (lugar === arte && estado.passo < 0.4 && !calmo.matches) setTimeout(acenar, 900);
       const raiox = (liga) => {
