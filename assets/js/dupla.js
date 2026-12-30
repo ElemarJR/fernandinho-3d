@@ -21,11 +21,16 @@ async function carregar(fight) {
     fight===window.versaoFight ? window.modelo.then(b=>gltf.parseAsync(b.slice(0),'')) : gltf.loadAsync(pasta+nome+'_leve.glb'),
     gltf.loadAsync(pasta+(f?'laptop':'marcador')+'.glb')
   ]);
-  const cena=new T.Scene(), luz=new T.DirectionalLight(0xfff0dc,fight&&f?1.87:1.55);
-  luz.position.set(-2,4,4);
+  const cena=new T.Scene(), luz=new T.DirectionalLight(0xfff0dc,fight&&f?1.986:1.55);
+  luz.position.set(fight&&f?-2.3:-2,4,4);
   const recorte=new T.DirectionalLight(0xa6cfff,2.1);
   recorte.position.set(2,3,-3);
-  cena.add(g.scene,luz,recorte,new T.AmbientLight(0xffffff,fight&&f?2.11:2.28));
+  cena.add(g.scene,luz,recorte,new T.AmbientLight(0xffffff,fight&&f?1.73:2.28));
+  if(fight && f) {
+    const lateral=new T.DirectionalLight(0xffdec2,.916);
+    lateral.position.set(4,1.2,1.8);
+    cena.add(lateral);
+  }
   const rostos=[];
   let mao;
   g.scene.traverse(o=>{
@@ -39,10 +44,13 @@ async function carregar(fight) {
   });
   mao.add(arma.scene);
   const corpo=new T.AnimationMixer(g.scene), acessorio=new T.AnimationMixer(arma.scene);
+  const repouso=rostos.map(o=>o.morphTargetInfluences.slice());
   let acao,objeto;
   function pose() {
     const n=controle('gesto').value;
     corpo.stopAllAction(); acessorio.stopAllAction();
+    // Os clipes sem curvas faciais também precisam descartar a expressão anterior.
+    rostos.forEach((o,i)=>repouso[i].forEach((peso,j)=>{o.morphTargetInfluences[j]=peso;}));
     acao=corpo.clipAction(T.AnimationClip.findByName(g.animations,n)).reset().play();
     const clipe=T.AnimationClip.findByName(arma.animations,n);
     objeto=clipe && acessorio.clipAction(clipe).reset().play();
@@ -59,22 +67,28 @@ async function carregar(fight) {
     acao.time=fase*acao.getClip().duration; corpo.update(0);
     if(objeto){objeto.time=fase*objeto.getClip().duration; acessorio.update(0);}
     const expr=controle('humor').value;
-    if(cabeca && fight && f && expr==='susto' && controle('gesto').value==='Parado'){
+    if(cabeca && fight && f && (expr==='susto'||expr==='choque') && controle('gesto').value==='Parado'){
       baseCabeca.copy(cabeca.quaternion);
-      cabeca.rotateX(-.135);
+      cabeca.rotateX(expr==='choque'?-.556:-.166);
       inclinada=true;
     }
     for(const o of rostos) for(const [key,i] of Object.entries(o.morphTargetDictionary)) {
+      if(key==='arrepio'){o.morphTargetInfluences[i]=expr==='choque'?1:0;continue;}
+      if(expr==='neutra'||expr==='choque'){
+        const k=key.replace(/(Left|Right)$/,'');
+        const pose=expr==='neutra'?{browDown:.216,mouthClose:.633,eyeWide:0,eyeSquint:.416}: {eyeBlink:.842, jawOpen:1.054,mouthSmile:1.01,mouthUpperUp:.516,mouthLowerDown:.11,browOuterUp:.53,browInnerUp:.65};
+        o.morphTargetInfluences[i]=pose[k]||0;
+      }
       if(expr==='sorriso'){
         const k=key.replace(/(Left|Right)$/,'');
         const sorriso = fight && f
-          ? {mouthSmile:.83, mouthUpperUp:.21, mouthLowerDown:.08, jawOpen:0, browDown:.88, eyeSquint:.19}
+          ? {mouthSmile:.838, mouthUpperUp:.189, mouthLowerDown:.062, jawOpen:0, browDown:1.05, eyeSquint:.223}
           : {mouthSmile:1, mouthUpperUp:.62, jawOpen:.15, browDown:.7};
         if(fight && f || k in sorriso) o.morphTargetInfluences[i]=sorriso[k] ?? 0;
       }
       if(expr==='susto' && fight && f){
         const k=key.replace(/(Left|Right)$/,'');
-        o.morphTargetInfluences[i]=({eyeWide:.83,browOuterUp:.02,browInnerUp:1.27,jawOpen:.805,mouthFrown:.58})[k]||0;
+        o.morphTargetInfluences[i]=({eyeWide:.922,browOuterUp:.08,browInnerUp:1.41,jawOpen:.817,mouthFrown:.7})[k]||0;
       } else if(expr==='susto' && /^(eyeWide|browOuterUp|browInnerUp|jawOpen)/.test(key)) o.morphTargetInfluences[i]=.8;
     }
   }
@@ -104,7 +118,9 @@ function pintar(agora) {
     const k=d.altura/2, centro=close ? d.centro() : new T.Vector3(0,k,0);
     const salta=/Saltar|SaltoLongo|Mergulho|Voadora/.test(controle('gesto').value);
     if(salta && !close) centro.y+=.44;
-    const v=close ? Math.max(.55,.54*h/w) : Math.max(salta?1.78:1.16,.78*h/w);
+    const choque=f&&controle('humor').value==='choque';
+    if(choque) centro.y+=.07;
+    const v=close ? Math.max(.55,.54*h/w)*(choque?1.21:1) : Math.max(salta?1.78:1.16,.78*h/w);
     camera.top=v*k;camera.bottom=-camera.top;camera.right=camera.top*w/h;camera.left=-camera.right;
     camera.position.set(4*Math.sin(angulo),0,4*Math.cos(angulo)).add(centro);camera.lookAt(centro);camera.updateProjectionMatrix();
     renderer.setViewport(i*w,0,w,h);renderer.setScissor(i*w,0,w,h);renderer.render(d.cena,camera);

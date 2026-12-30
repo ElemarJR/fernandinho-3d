@@ -1,11 +1,11 @@
+import { pigmentos, pintar } from './pigmento.mjs';
 // Unidades locais da prancha frontal. Y cresce do topo até o queixo, Z para a frente.
-import sharp from 'sharp';
 import { Quaternion, Vector3, CatmullRomCurve3, BufferGeometry, Float32BufferAttribute } from 'three';
 const { sin, cos, PI, abs, exp, sqrt, max, min } = Math;
 const sat = (t) => min(1, max(0, t)),
   mix = (a, b, t) => a + (b - a) * t;
 const G = (x, y = 0) => exp(-x * x - y * y),
-  skin = [1, 0.4, 0.236];
+  skin = [1, 0.414, 0.241];
 const cor = (c, l) => c.map((v) => sat(v * l));
 const tom = (c, d, t) => c.map((v, i) => mix(v, d[i], sat(t)));
 function perfil(rows, y) {
@@ -35,12 +35,12 @@ const crânio = [
   [103, 55, 67, -62],
   [120, 54, 70, -57],
   [137, 53, 72, -54],
-  [150, 49, 70, -35],
-  [161, 40, 79, -8],
-  [171, 32, 84, 17],
-  [178, 25, 82, 29],
-  [182, 15, 74, 39],
-  [184, 0.1, 56, 55],
+  [150, 48, 70, -34],
+  [161, 41, 79, -7],
+  [171, 33, 83, 13],
+  [178, 25, 82, 28],
+  [182, 15, 77, 40],
+  [184, 0.1, 61, 60],
 ];
 function relevo(x, y) {
   const a = abs(x);
@@ -59,11 +59,11 @@ function relevo(x, y) {
   // União suave da ponte, ponta e asas do nariz, na mesma superfície da face.
   const unir = (p, q, k) => max(p, q) + k * sat(1 - abs(p - q) / k) ** 2 * 0.25;
   const ponta =
-    17 +
-    7.4 * sqrt(max(0, 1 - (x / 14.3) ** 2 - ((y - 130) / 10.5) ** 2)) -
-    15 * max(0, (x / 14.3) ** 2 + ((y - 130) / 10.5) ** 2 - 1);
-  const asa = 19.5 - 6 * (((a - 10) / 6) ** 2 + ((y - 132) / 5) ** 2);
-  return unir(unir(pele, ponta, 7), asa, 7);
+    16.5 +
+    8.78 * sqrt(max(0, 1 - (x / 12.1) ** 2 - ((y - 130) / 10.5) ** 2)) -
+    15 * max(0, (x / 11.8) ** 2 + ((y - 130) / 10.5) ** 2 - 1);
+  const asa = 21.06 - 5 * (((a - 10.82) / 6.63) ** 2 + ((y - 129.5) / 5.8) ** 2);
+  return unir(unir(pele, ponta, 6), asa, 5) - 3.3 * G((a - 10) / 3.47, (y - 133) / 2.03);
 }
 function zface(x, y) {
   const [w, f, b] = perfil(crânio, y);
@@ -92,26 +92,6 @@ function expressão(key, s) {
 // A metade superior do atlas recebe os traços das mechas projetados na coroa.
 // A metade inferior acompanha a curva das pontas livres da franja.
 const larguraAtlas = 512;
-async function fios(doc, mapa) {
-  const width = larguraAtlas,
-    height = larguraAtlas,
-    data = Buffer.alloc(width * height * 3);
-  for (let i = 0; i < width; i++)
-    for (let j = 0; j < height; j++) {
-      const u = i / width,
-        t = (4 * PI * j) / height + 0.028 * sin(6 * u + (4 * PI * j) / height) + 0.06 * u;
-      const f = cos(54 * t) + 0.7 * cos(102 * t + u * 3) + 0.42 * cos(147 * t) + 0.6 * cos(21 * t - 4 * u);
-      const k =
-        j < height / 2
-          ? min(255, 222 + 43 * (mapa[i + j * width] || 0))
-          : min(255, 220 + f * 16 + 4 * sin(7 * t + u * 4));
-      data.fill(Math.round(k), 3 * (j * width + i), 3 * (j * width + i + 1));
-    }
-  const png = await sharp(data, { raw: { width, height, channels: 3 } })
-    .png()
-    .toBuffer();
-  return doc.createTexture('fight_hair').setImage(png).setMimeType('image/png');
-}
 export async function reconstruir(doc, tipo) {
   const root = doc.getRoot(),
     skinRig = root.listSkins()[0],
@@ -128,8 +108,8 @@ export async function reconstruir(doc, tipo) {
       n.dispose();
     }
   // A escala é comum a face, cabelo, orelhas e deslocamentos das expressões.
-  const unidade = 0.00431,
-    topo = 1.122 + 180 * unidade;
+  const unidade = 0.0043,
+    topo = 1.148 + 180 * unidade;
   function perfilFight([x, y, z, cor], cabelo) {
     const frente = sat((z + 16) / 58);
     // Preservar a largura frontal e recuperar o volume da nuca visto de perfil.
@@ -137,29 +117,20 @@ export async function reconstruir(doc, tipo) {
     const temporal = sat((122 - y) / 58) * sat(-z / 38);
     const maxilar = G((y - 147) / 26) * G((z + 6) / 35);
     return [
-      x * (1.042 + 0.063 * G((y - 128) / 30) * frente - (cabelo ? 0 : 0.075 * maxilar)),
+      x * (1.051 + 0.066 * G((y - 128) / 30) * frente - (cabelo ? 0 : 0.065 * maxilar)),
       y -
         (cabelo
           ? 3 * G((x - 22) / 27, (y - 25) / 22) +
             3 * G((x + 13) / 25, (y - 22) / 20) -
             2 * G((x + 38) / 18, (y - 21) / 26)
-          : 7 * maxilar) -
-        4.9 * G((y - 100) / 32) * frente +
-        (cabelo ? 7.8 * sat((y - 89) / 56) * sat((-z + 3) / 38) + 2 * temporal : 0),
-      (z + 8 * frente - 3 * maxilar + 3.8 * G(x / 19, (y - 129) / 12) * frente) * 0.964 - 10 * nuca,
+          : 4.6 * maxilar) -
+        4.54 * G((y - 101) / 34) * frente -
+        3.14 * G((y - 128) / 16) * sat((z - 70) / 25) +
+        (cabelo ? -0.8 * sat((y - 89) / 56) * sat((-z + 3) / 38) + 2 * temporal : 0),
+      (z + 8 * frente - 3 * maxilar + 4.58 * G(x / 17, (y - 127) / 12) * frente) * 0.951 - 4.87 * nuca,
       cor,
     ];
   }
-  for (const m of root.listMeshes())
-    if (m.getName().startsWith('orelha')) {
-      for (const p of m.listPrimitives()) {
-        const a = p.getAttribute('POSITION');
-        for (let i = 0; i < a.getCount(); i++) {
-          const [x, y, z] = a.getElement(i, []);
-          a.setElement(i, [x * 1.372, topo - 122.8 * unidade + (y - 1.36) * 1.24, z * 1.57 + 0.052]);
-        }
-      }
-    }
   // Reforço suave da palma e do punho em torno do eixo do antebraço.
   for (const m of root.listMeshes()) {
     if (m.getName() === 'camisa') {
@@ -221,7 +192,7 @@ export async function reconstruir(doc, tipo) {
   }
   for (const m of root.listMeshes()) {
     const nome = m.getName();
-    if (!/^(camisa|gola|calca|tenis|sola|cadarco)/.test(nome)) continue;
+    if (!/^(camisa|botoes|gola|calca|tenis|sola|cadarco)/.test(nome)) continue;
     for (const parte of m.listPrimitives()) {
       const a = parte.getAttribute('POSITION');
       for (let i = 0; i < a.getCount(); i++) {
@@ -234,8 +205,10 @@ export async function reconstruir(doc, tipo) {
             y - 0.026 * sat((1 - y) / 0.235) + 0.013 * sat((y - 1.06) / 0.064),
             z * (1.103 - 0.108 * sat((0.695 - y) / 0.115)),
           ]);
+        } else if (nome === 'botoes') {
+          a.setElement(i, [x * 1.21, y + 0.007, z * 1.122]);
         } else if (nome === 'gola') {
-          a.setElement(i, [x * 1.15, 1.177 + (y - 1.173) * 1.36, z * 1.13]);
+          a.setElement(i, [x * 1.21, 1.222 + (y - 1.173) * 1.67, z * 1.22]);
         } else if (nome === 'calca') {
           a.setElement(i, [
             x * (1.07 - 0.2 * sat((y - 0.59) / 0.09)),
@@ -246,11 +219,13 @@ export async function reconstruir(doc, tipo) {
       }
     }
   }
-  function montar(nome, desenhar) {
+  const fonte = await pigmentos();
+  async function montar(nome, desenhar) {
+    const partes = [];
     const mesh = root.listMeshes().find((m) => m.getName() === nome),
-      keys = mesh.getExtras().targetNames || [];
+      keys = nome === 'cabelo' ? ['arrepio'] : mesh.getExtras().targetNames || [];
+    if (nome === 'cabelo') mesh.setExtras({ ...mesh.getExtras(), targetNames: keys }).setWeights([0]);
     const normais = [],
-      uv = [],
       indices = [],
       pos = [],
       rgb = [],
@@ -259,20 +234,58 @@ export async function reconstruir(doc, tipo) {
       deltas = keys.map(() => []);
     function grade(N, M, fn, invert = false, j = head, regiao = '') {
       const base = pos.length / 3;
+      const pontos = [];
+      const tipo = partes.length;
+      const ilha = nome.startsWith('orelha')
+        ? [4, 4, 123, 123]
+        : nome === 'cabeca'
+          ? [
+              [4, 4, 180, 90],
+              [4, 104, 1019, 525],
+              [4, 540, 1019, 696],
+              [195, 4, 627, 90],
+              [4, 710, 201, 851],
+              [212, 710, 402, 770],
+              [212, 783, 402, 850],
+              [414, 710, 758, 851],
+              [4, 862, 201, 1018],
+              [212, 862, 402, 932],
+              [212, 945, 402, 1018],
+              [414, 862, 758, 1018],
+            ][tipo]
+          : M === 138
+            ? [4, 4, 1019, 689]
+            : tipo > 5
+              ? [4, 956, 1019, 1019]
+              : [4, 700 + 64 * tipo, 1019, 753 + 64 * tipo];
+      partes.push({ pontos, N, M, ilha, tipo, base });
       for (let b = 0; b <= M; b++)
         for (let a = 0; a <= N; a++) {
           const u = a / N,
             v = b / M,
             [x, y, z, c] = perfilFight(fn(u, v, ''), nome === 'cabelo');
+          pontos.push(x, y, z);
           if (c.normal) normais.push([pos.length, c.normal]);
           pos.push(unidade * x, topo - unidade * y, unidade * z);
           rgb.push(...c);
-          uv.push(...(c.uv || [u, v]));
           const peso = j === neck ? sat((y - 154) / 38) : 1;
           joints.push(j, head, 0, 0);
           weights.push(peso, 1 - peso, 0, 0);
           keys.forEach((k, i) => {
-            const [X, Y, Z] = perfilFight(fn(u, v, k), nome === 'cabelo');
+            let [X, Y, Z] = perfilFight(fn(u, v, k), nome === 'cabelo');
+            if (k === 'arrepio' && tipo < 5) {
+              X *= 0.57;
+              Z *= 0.48;
+              Y = 54 + Y * 0.55;
+            }
+            if (k === 'arrepio' && tipo === 5) {
+              const base = sat((Y - 95) / 41) * sat((-Z + 2) / 35);
+              Y -= 12 * base;
+              Z += 6 * base;
+              const f = sat((86 - Y) / 44) * sat((Z + 10) / 42);
+              Z -= 20 * f;
+              Y -= 11 * f;
+            }
             deltas[i].push((X - x) * unidade, (y - Y) * unidade, (Z - z) * unidade);
           });
           if (a < N && b < M) {
@@ -310,6 +323,32 @@ export async function reconstruir(doc, tipo) {
       }
     }
     desenhar(grade);
+    if (nome === 'cabelo') {
+      arrepiar(grade);
+      acabamentos(grade);
+    }
+    if (nome === 'cabeca') {
+      // Avaliar a posição da pele com os controles da pose usada na ficha.
+      for (const { pontos, base, tipo } of partes)
+        if (tipo === 1 || tipo === 2) {
+          const pesos = keys.map(
+            (k) =>
+              ({
+                mouthSmile: 0.83,
+                mouthUpperUp: 0.21,
+                mouthLowerDown: 0.08,
+                browDown: 0.88,
+                eyeSquint: 0.19,
+              })[k.replace(/(Left|Right)$/, '')] || 0,
+          );
+          for (let i = 0; i < pontos.length; i++) {
+            const j = 3 * base + i;
+            let x = pos[j];
+            for (let l = 0; l < keys.length; l++) if (pesos[l]) x += pesos[l] * deltas[l][j];
+            pontos[i] = (i % 3 === 1 ? topo - x : x) / unidade;
+          }
+        }
+    }
     const geo = new BufferGeometry()
       .setAttribute('position', new Float32BufferAttribute(pos, 3))
       .setIndex(indices);
@@ -331,21 +370,120 @@ export async function reconstruir(doc, tipo) {
           .setDoubleSided(true),
       );
     if (nome === 'cabeca') p.setExtras({ retrato: { topo, unidade } });
-    if (nome === 'cabelo') p.setAttribute('TEXCOORD_0', acc('VEC2', uv));
+    if (nome === 'cabeca') {
+      const { uv, tex } = await pintar(doc, partes, [1024, 1024], fonte.rosto, 'fight_head');
+      p.setAttribute('TEXCOORD_0', acc('VEC2', uv));
+      p.getMaterial().setBaseColorTexture(tex).setRoughnessFactor(0.89);
+      const a = p.getAttribute('COLOR_0').getArray();
+      for (const { tipo, base, pontos } of partes) {
+        for (let i = base * 3; i < base * 3 + pontos.length; i += 3) {
+          const olho = tipo === 4 || tipo === 8,
+            sobrancelha = tipo === 7 || tipo === 11;
+          let s = 0.83 + 0.17 * a[i];
+          if (tipo === 3) {
+            const faixa = Math.floor((i / 3 - base) / (partes[tipo].N + 1)) / 64;
+            s = faixa > 0.5 && faixa < 0.625 ? 0.128 : 0.998;
+          } else if (olho) {
+            const v = Math.floor((i / 3 - base) / 57) / 36;
+            const x = ((i / 3 - base) % 57) / 28 - 1;
+            s = 1.14 - 0.806 * G(v / 0.46) - 0.33 * x * x - 0.22 * G((v - 1) / 0.24);
+          } else if (sobrancelha) s = 1.083;
+          else if (tipo === 1 || tipo === 2) {
+            const x = pontos[i - 3 * base],
+              y = pontos[i - 3 * base + 1];
+            const k = 0.902 - 0.57 * G((y - 126) / 15) * G(x / 23);
+            const z = pontos[i - 3 * base + 2];
+            const sombraQueixo =
+              0.64 * G((y - 183) / 10) * sat((92 - z) / 38) + 0.24 * G((y - 158) / 18) * sat((45 - z) / 41);
+            const costeleta = 0.41 * G((abs(x) - 51) / 12, (y - 77) / 37);
+            const queixo = 0.318 * G((y - 179) / 10) * sat((z - 22) / 35);
+            s = (1 + k * (a[i] - 1)) * (1 - sombraQueixo) * (1 - costeleta) * (1 - queixo);
+            // Meia-luz no contorno da bochecha e na dobra acima da boca.
+            const dobra = G((abs(x) - 30) / 12, (y - 137) / 11);
+            s *= 1 - 0.133 * dobra * sat(z / 42) - 0.16 * G((y - 165) / 13) * sat((69 - z) / 55);
+          } else {
+            const t = Math.floor((i / 3 - base) / 57) / 8;
+            s = (tipo === 0 ? 0.912 : 0.989) * a[i];
+            if (tipo === 5 || tipo === 9) s *= 1 - 0.97 * G(t / 0.203);
+            else if (tipo === 6 || tipo === 10) s *= 0.86 + 0.08 * t;
+          }
+          a[i] = s;
+          a[i + 1] = s * 1.035;
+          a[i + 2] = s * 1.09;
+        }
+      }
+    }
+    if (nome.startsWith('orelha')) {
+      const { uv, tex } = await pintar(
+        doc,
+        partes,
+        [128, 128],
+        (x, y, z) => {
+          const dy = clampY(y - 117);
+          function clampY(t) {
+            return min(20, max(-20, t));
+          }
+          const h = dy / 22;
+          const sx =
+            1307 - 10 * h + min(1, max(-1, (-z + 0.3 + 5 * h) / 19)) * 35 * sqrt(max(0.04, 1 - h * h));
+          const sy = 235 + dy * 1.81;
+          return [0, 1, 2].map((c) => fonte.f(sx, sy, c));
+        },
+        nome + '_orelha',
+      );
+      p.setAttribute('TEXCOORD_0', acc('VEC2', uv));
+      p.getMaterial().setBaseColorTexture(tex).setRoughnessFactor(0.9);
+    }
+    if (nome === 'cabelo') {
+      const { uv, tex } = await pintar(doc, partes, [1024, 1024], fonte.cabelo, 'fight_hair');
+      p.setAttribute('TEXCOORD_0', acc('VEC2', uv));
+      p.getMaterial().setBaseColorTexture(tex).setRoughnessFactor(0.96);
+      const a = p.getAttribute('COLOR_0').getArray();
+      for (let i = 0; i < a.length; i += 3) {
+        const v = i / 3 >= partes[6].base ? 0.727 + 0.156 * a[i] : 0.493 + 0.432 * Math.min(1, a[i] * 2.56);
+        a[i] = v * 1.194;
+        a[i + 1] = v * 1.085;
+        a[i + 2] = v * 0.986;
+      }
+    }
     for (const [i, d] of deltas.entries())
       p.addTarget(doc.createPrimitiveTarget(keys[i]).setAttribute('POSITION', acc('VEC3', d)));
     for (const old of mesh.listPrimitives()) mesh.removePrimitive(old);
     mesh.addPrimitive(p);
   }
-  montar('cabeca', (grade) => {
+  for (const lado of [-1, 1])
+    await montar(lado > 0 ? 'orelha_E' : 'orelha_D', (grade) => {
+      // Hélice, concha e lóbulo. O dorso fecha dentro da cabeça.
+      grade(
+        72,
+        48,
+        (u, v) => {
+          const ang = 2 * PI * u,
+            a = PI * (v - 0.5),
+            t = sin(a),
+            q = cos(a) * cos(ang),
+            r = cos(a) * sin(ang);
+          const casca =
+            6.32 * r +
+            1.42 * G((r - 0.46) / 0.22) -
+            5.7 * G((q + 0.16) / 0.43, (t + 0.11) / 0.56) * sat(3 * r);
+          const x = 57.4 + casca + 5.2 * q - 1.86 * t;
+          const y = 121.73 + 23.35 * t;
+          const z = 0.73 - 20.17 * q + 5.1 * t + 2.4 * r;
+          return [lado * x, y, z, [1, 1.01, 1.04]];
+        },
+        lado < 0,
+      );
+    });
+  await montar('cabeca', (grade) => {
     grade(
       36,
       6,
       (u, v) => [
-        (27 - 6 * v) * sin(2 * PI * u),
-        143 + (61 - 6 * cos(2 * PI * u)) * v,
-        (32 - 10 * v) * cos(2 * PI * u) + 5 * v,
-        cor(skin, 0.32 + 0.35 * v),
+        (32 - 10 * v - 13 * sat((v - 0.54) / 0.45) ** 2) * sin(2 * PI * u),
+        143 + (85 + 3 * cos(2 * PI * u)) * v,
+        (40 - 21 * v - 12 * sat((v - 0.5) / 0.48) ** 2) * cos(2 * PI * u) + 5 * v,
+        cor(skin, 0.28 + 0.31 * v - 0.23 * sat((v - 0.5) / 0.36)),
       ],
       false,
       neck,
@@ -359,24 +497,35 @@ export async function reconstruir(doc, tipo) {
         r = (1 - p ** 4.4) ** 1.02;
       // O canto mais alto é o esquerdo do personagem. O arco inferior
       // acompanha a bochecha, conservando a altura dos dentes no perfil.
-      const sorriso = e.smile * (1 + 0.158 * t);
-      const x = sin(t * PI * 0.2) * (40.45 + 9.65 * e.smile - 9 * e.puck);
+      const sorriso = e.smile * (1 + 0.144 * t);
+      const x = sin(t * PI * 0.2) * (43.34 + 10.56 * e.smile + 5.21 * e.upper - 9 * e.puck);
       const centro =
-        147.8 +
-        e.wide * (1 + 1.65 * p) -
-        p * (0.8 + 0.2 * p) * (1 + 16.5 * sorriso - 9.5 * e.frown - 5.5 * e.jaw) -
-        8 * e.jaw;
-      const abertura = 1.15 + 8.61 * e.smile + 6.25 * e.upper + 5 * e.lower - 0.85 * e.close;
+        148.79 +
+        e.wide * (-1.95 + 1.23 * p) -
+        p * (0.845 + 0.155 * p) * (2.16 + 16.61 * sorriso - 8.13 * e.frown - 3.75 * e.jaw) -
+        2.85 * e.jaw;
+      const abertura = 1.07 + 6.14 * e.smile + 6.96 * e.upper + 5 * e.lower - 0.93 * e.close;
       const arco = v - 0.5 - 0.034 * sat((v - 0.565) / 0.034);
       const y =
         centro +
-        (0.6 - v * 3.9) * e.wide * p * r +
+        (1.1 - v * 5.3) * e.wide * p * r +
         r *
           (arco * abertura +
-            6.2 * e.smile * (arco + 0.5) * p +
+            5.81 * e.smile * (arco + 0.5) * p +
             e.jaw *
-              (v < 0.565 ? -7 + 10 * v : v > 0.599 ? 13.5 + 9 * v : (20.241 * (v - 0.565)) / 0.034 - 1.35));
-      const z = 80.2 - 34.5 * p - 2.65 * p * p + 3 * e.puck - 2 * e.jaw * v * r - 5.93 * sin(v * PI) * r * p;
+              (v < 0.565
+                ? -4.4 + 8 * v
+                : v > 0.599
+                  ? 17.82 + 0.81 * v
+                  : (18.18519 * (v - 0.565)) / 0.034 + 0.12));
+      const z =
+        82.37 -
+        20.44 * p -
+        1.33 * p * p -
+        9.2 * e.smile * p +
+        3 * e.puck -
+        2 * e.jaw * v * r -
+        3.18 * sin(v * PI) * r * p;
       return [x, y, z];
     }
     for (const baixo of [0, 1])
@@ -402,7 +551,7 @@ export async function reconstruir(doc, tipo) {
             c,
             1 -
               front *
-                (0.389 * socket +
+                (0.6 * socket +
                   0.19 * G((a - 31) / 9, (y - 136) / 8) +
                   0.3 * G(x / 16, (y - 136) / 3) +
                   0.19 * G(x / 22, (y - 160) / 5) +
@@ -412,7 +561,7 @@ export async function reconstruir(doc, tipo) {
             c,
             1 -
               0.42 * front * G((a - 13) / 5, (y - 120) / 14) -
-              0.64 * front * G((a - 9) / 3.2, (y - 136) / 2.1),
+              0.76 * front * G((a - 10) / 3.2, (y - 133) / 1.87),
           );
           c = cor(
             c,
@@ -420,9 +569,9 @@ export async function reconstruir(doc, tipo) {
               front *
                 (0.2 * G((a - 32) / 12, (y - 120) / 6) -
                   0.22 * G((a - 24) / 19, (y - 112) / 5) -
-                  0.26 * G((a - 11) / 13, (y - 97) / 11) -
-                  0.34 * G((a - 4) / 2, (y - 95) / 7) -
-                  0.39 * G((x - 13) / 27, (y - 60) / 12) -
+                  0.32 * G((a - 11) / 13, (y - 97) / 11) -
+                  0.48 * G((a - 4) / 2.5, (y - 96) / 8) -
+                  0.66 * G((x - 13) / 29, (y - 61) / 13) -
                   0.35 * G((a - 48) / 9, (y - 81) / 30)),
           );
           c = cor(
@@ -430,7 +579,7 @@ export async function reconstruir(doc, tipo) {
             1 +
               front *
                 (0.33 * G((a - 31) / 14, (y - 120) / 6) -
-                  0.12 * G((a - 30) / 11, (y - 132) / 5) -
+                  0.2 * G((a - 30) / 11, (y - 132) / 6) -
                   0.265 * G((a - 16) / 5, (y - 132) / 4) -
                   0.14 * G((a - 27) / 9, (y - 113) / 4)),
           );
@@ -442,7 +591,7 @@ export async function reconstruir(doc, tipo) {
               front *
                 (0.22 * G(x / 7, (y - 121) / 18) +
                   0.33 * G(x / 9, (y - 127) / 4) -
-                  0.68 * G(x / 17, (y - baseNariz) / 2.6) -
+                  0.41 * G(x / 17, (y - baseNariz) / 2.4) -
                   0.23 * G((a - 9) / 4, (y - 117) / 10) -
                   0.31 * G((a - 16) / 2.9, (y - 130) / 4.9)),
           );
@@ -457,16 +606,16 @@ export async function reconstruir(doc, tipo) {
           c = tom(c, [0.91, 0.27, 0.2], (baixo ? 0.75 : 0.55) * lip);
           c = cor(
             c,
-            (1 - 0.33 * abs(sin(t)) ** 4 - 0.23 * G((y - 168) / 11) * sat((38 - z) / 42)) *
-              (1 - (baixo ? 0.06 : 0.38) * G(d / 2.3) * k - 0.72 * G((abs(h) - 0.99) / 0.184, d / 7.7)),
+            (1 - 0.19 * abs(sin(t)) ** 4 - 0.65 * G((y - 164) / 19) * sat((52 - z) / 44)) *
+              (1 - (baixo ? 0.265 : 0.713) * G(d / 2.3) * k - 0.485 * G((abs(h) - 1.006) / 0.154, d / 4.9)),
           );
           return [
             mix(x + Math.sign(x) * cheek * e.puff * 5, X, k * G(d / 16)),
             mix(
               y +
-                9 * chin * e.jaw -
-                2 * e.frown * chin * sat((z + 10) / 40) -
-                5 * cheek * e.smile -
+                11.8 * chin * e.jaw -
+                1.2 * e.frown * chin * sat((z + 10) / 40) -
+                5.3 * cheek * e.smile -
                 3 * cheek * e.wide -
                 2 * nose * e.sneer,
               Y + y - 146,
@@ -481,9 +630,9 @@ export async function reconstruir(doc, tipo) {
               l,
             ) +
               (1 - exp(-d / 2.4)) *
-                (((baixo ? 2.45 : 1.6) + e.jaw) * lip * G(h / 0.82) +
+                (((baixo ? 3.46 : 2.1) + e.jaw) * lip * G(h / 0.82) +
                   front * (baixo ? 2.25 * G(x / 22, (y - 152) / 8.1) : 0) -
-                  2.9 * e.smile * G((abs(h) - 0.99) / 0.14, d / 6)),
+                  2.23 * e.smile * G((abs(h) - 0.99) / 0.172, d / 6)),
             c,
           ];
         },
@@ -503,23 +652,11 @@ export async function reconstruir(doc, tipo) {
         [x, y, z] = boca(a, v, key);
       // Borda arredondada da arcada, sombra sob o lábio e recesso nos cantos.
       const p = a * a;
-      const superior = 0.049 + 0.042 * p;
-      const inferior = 0.973 - 0.05 * p;
-      const limiar = (v - superior) / (inferior - superior);
-      const borda = (p / 0.728) ** 3.2 + (0.97 * (2 * limiar - 1)) ** 4;
-      const esmalte = sat((1.17 - borda) * 1.63) * sat(1 - 4 * abs(limiar - 0.5) + 1.12);
-      const oclusao =
-        0.54 + 0.31 * G((abs(a) - 0.62) / 0.32) - 0.11 * G((v - superior) / 0.082) - 0.27 * a ** 6;
-      const divisao = 0.098 * G((v - 0.58) / 0.053) + 0.08 * G(sin(PI * a * 4.7) / 0.37);
-      const c = tom(
-        [0.033, 0.0035, 0.003],
-        cor([1, 0.96, 0.89], oclusao - divisao),
-        esmalte * (v > 0.565 && v < 0.599 ? 0.035 : 1),
-      );
+      const c = [1, 1, 1];
       // No susto, a boca entreaberta mostra sobretudo o interior.
       const e = expressão(key, a);
       const ocultar = e.wide * (1 - p ** 4.4) ** 1.02;
-      const recuo = 0.85 * sin(PI * v) ** 0.65 + ocultar * 2.3 * sin(PI * v);
+      const recuo = 0.58 * sin(PI * v) ** 0.65 + ocultar * 2.3 * sin(PI * v);
       return [x, y + ocultar * (v < 0.565 ? -0.22 * v : 0.25 * (1 - v)), z - (1 - p) * recuo, c];
     });
     for (const s of [-1, 1]) {
@@ -529,30 +666,40 @@ export async function reconstruir(doc, tipo) {
           a = 2 * u - 1,
           // Redistribuição vertical para manter a íris redonda no susto.
           t = 2 * v - 1,
-          b = t + e.wide * (0.34 * G((t + 0.82) / 0.53) - 0.26 * G((t - 0.54) / 0.4)) * (1 - t * t),
-          r = max(0, 1 - a * a) ** 0.47,
-          x = s * (24.4 + a * 12.52 + 1.29 * e.wide * r - 1.65 * e.wide * (1 - b * b) * r);
+          b =
+            t +
+            e.wide *
+              (-0.134 -
+                0.47 * t +
+                0.604 * max(0, (t - 0.76) / 0.24) ** 2 -
+                0.336 * max(0, (-t - 0.88) / 0.12) ** 2),
+          r = max(0, 1 - a * a) ** 0.485,
+          x = s * (24.92 + a * 12.57 - e.wide * (4.43 + 1.88 * a) * r * r);
         const y =
-          104.8 -
-          e.wide * 1.65 -
-          e.sq * 9.2 +
+          102.34 -
+          e.wide * 0.92 -
+          e.sq * 4.3 +
           1.5 * e.upper +
-          r * (b * (9.24 - 9.18 * e.blink - 2 * e.sq) + e.wide * (3.24 * b - 0.06 * (1 - b * b))) +
-          r * (e.down * (1 - a) * 2.1 * (1 - v) - e.sq * v * 4.4 - e.smile * v * 4.5);
+          r * (b * (9.22 - 8.74 * e.blink - 2 * e.sq) + e.wide * (2.95 * b - 0.06 * (1 - b * b))) +
+          r *
+            (-3.1 * e.blink * r +
+              (e.down * (1.13 - a) * 2.68 + 1.04) * (1 - v) -
+              e.sq * v * 3.52 -
+              e.smile * v * 2.84);
         if (e.wide)
           return [
             x,
             y,
             max(
-              zface(x, y) + 0.74,
-              66.2 - 8.45 * a + 4.8 * sqrt(max(0, 1 - a * a)) * sqrt(max(0, 1 - b * b)) - 1.25 * b * b,
+              zface(x, y) + 0.98,
+              67.4 - 6.43 * a + 3.64 * sqrt(max(0, 1 - a * a)) * sqrt(max(0, 1 - b * b)) - 1.25 * b * b,
             ),
           ];
         const z = e.blink
-          ? zface(x, y) - 0.4
+          ? zface(x, y) + 1.48
           : max(
               zface(x, y) + 0.8,
-              68.5 - 10 * a * a - 7 * a - 3 * b * b + 2.7 * G((a + 0.12) / 0.45, (b + 0.32) / 0.72),
+              68.1 - 7 * a * a - 6.7 * a - 3 * b * b + 2.7 * G((a + 0.12) / 0.45, (b + 0.32) / 0.72),
             );
         return [x, y, z];
       }
@@ -562,11 +709,7 @@ export async function reconstruir(doc, tipo) {
         (u, v, key) => {
           const a = 2 * u - 1,
             b = 2 * v - 1;
-          const d = Math.hypot(13.35 * a + 1.33, 8.04 * b + 2.12);
-          let c = tom([1, 0.96, 0.93], [0.12, 0.129, 0.14], 6.65 - d);
-          c = tom(c, [0.013, 0.009, 0.008], 5.12 - d);
-          c = tom(c, [1, 1, 1], 1.33 - Math.hypot(13.35 * a + 1.33 + s * 1.6, 8.04 * b + 3.73));
-          const matiz = cor(c, 0.89 - 0.53 * G(v / 0.235) - 0.29 * a * a - 0.17 * G((v - 1) / 0.25));
+          const matiz = [1, 1, 1];
           matiz.normal = new Vector3(s * (a + 0.17), -0.55 * b, 1);
           return [...olho(u, v, key), matiz];
         },
@@ -595,19 +738,19 @@ export async function reconstruir(doc, tipo) {
         (u, v, key) => {
           const e = expressão(key, s),
             a = 2 * PI * v,
-            x = s * (4.5 + 37 * u),
-            r = (0.06 + 0.94 * sin(PI * u) ** 0.37) * (4.61 - 1.97 * u);
+            x = s * (3.87 + 39.45 * u),
+            r = (0.12 + 0.88 * sin(PI * u) ** 0.45) * (5.41 - 2.34 * u);
           const y =
-            96.9 -
-            6.3 * sin(u * 2.66) +
-            e.down * (6.1 - 8 * u + 0.62 * cos(PI * u)) -
+            96.64 -
+            6.92 * sin(u * 2.64) +
+            e.down * (5.62 - 6.89 * u + 0.62 * cos(PI * u)) -
             18 * e.up * (1 - u) -
             13 * e.out * u +
             cos(a) * r;
           return [
             x,
             y,
-            zface(x, y) + 1.64 + sin(a) * r * 0.6,
+            zface(x, y) + 1.25 + sin(a) * r * 0.411,
             cor([0.225, 0.077, 0.025], 0.91 + 0.18 * cos(a * 4)),
           ];
         },
@@ -615,19 +758,12 @@ export async function reconstruir(doc, tipo) {
       );
     }
   });
-  const mapa = new Float32Array(larguraAtlas ** 2 / 2);
-  montar('cabelo', (grade) => cabelo(grade, mapa));
-  root
-    .listMeshes()
-    .find((m) => m.getName() === 'cabelo')
-    .listPrimitives()[0]
-    .getMaterial()
-    .setBaseColorTexture(await fios(doc, mapa));
+  await montar('cabelo', cabelo);
   sombrear(root);
 }
 // Projetar as mechas sobre um único volume radial, para não deixar bordas
 // de interseção nas têmporas nem mudanças bruscas de normal entre as mechas.
-function cabelo(grade, mapa) {
+function cabelo(grade) {
   const N = larguraAtlas,
     M = N / 2 + 4,
     passo = (2 * PI) / N,
@@ -640,7 +776,7 @@ function cabelo(grade, mapa) {
       Y = (85 - y) / 80,
       Z = (z + 3) / 77;
     const r = Math.hypot(X, Y, Z);
-    return [Math.atan2(X, Z) / passo, Math.acos(max(-1, min(1, Y / r))) / passo, r, c[0], c.risco || 0];
+    return [Math.atan2(X, Z) / passo, Math.acos(max(-1, min(1, Y / r))) / passo, r, c[0]];
   }
   function triangulo(a, b, c) {
     const [x, y] = a;
@@ -660,9 +796,6 @@ function cabelo(grade, mapa) {
         if (r > raio[k]) {
           raio[k] = r;
           valor[k] = (1 - u - v) * a[3] + u * b[3] + v * c[3];
-          mapa[k] =
-            ((1 - u - v) * a[4] + u * b[4] + v * c[4]) *
-            (1 - 0.82 * G((j - 72) / 17, Math.min(k % N, N - (k % N)) / 35));
         }
       }
     }
@@ -750,7 +883,7 @@ function cabelo(grade, mapa) {
     const z = -3 + 77 * r * sin(a) * cos(t) + 1.8 * G((y - 118) / 10, (cos(t) - 0.31) / 0.15);
     const testa = G((x - 6) / 24, (y - 32) / 11) * sat(z / 42);
     const l =
-      mix(mix(0.27, mix(valor[k], valor[k + N], f), sat(j / 6)), 0.33, 0.21 * testa) * (1 - 0.63 * ponta);
+      mix(mix(0.27, mix(valor[k], valor[k + N], f), sat(j / 6)), 0.33, 0.17 * testa) * (1 - 0.63 * ponta);
     const onda = y - 0.27 * x - 0.0027 * x * x + 3.2 * sin(t * 5 + a) + 2 * sin(a * 8 + t);
     const fios =
       (0.14 * sin(onda * 1.06) + 0.08 * sin(onda * 1.82 + t * 2) + 0.09 * cos(onda * 0.69 - t * 2)) *
@@ -772,7 +905,6 @@ function cabelo(grade, mapa) {
         (1 + 0.8 * fios + 0.24 * sulco + 0.093 * sin(4.7 * t + 1.15 * cos(11 * a + 2 * t))) *
         (0.65 + 0.23 * G((y - 29) / 44) + 0.85 * reflexo),
     );
-    c.uv = [u, (j + 0.5) / larguraAtlas];
     const fundo = sat((-z - 18) / 46);
     const lateral = G((abs(x) - 54) / 18, (y - 66) / 35);
     const curva = lateral * (2.85 * sin(y * 0.11 + t * 3) + 1.4 * cos(t * 7 + y * 0.13));
@@ -780,12 +912,15 @@ function cabelo(grade, mapa) {
       x +
         12 * sin((y - 87) / 32) * fundo * fundo +
         x *
-          (0.048 * G((y - 113) / 13, (cos(t) - 0.32) / 0.14) +
+          (0.039 * G((y - 113) / 13, (cos(t) - 0.32) / 0.14) +
             0.14 * G((y - 140) / 21) * sat((-z + 2) / 28) -
             0.152 * G((y - 120) / 17, (z + 1) / 16) -
             0.029 * G((y - 88) / 26) +
             0.062 * G((y - 45) / 25)),
-      y + 11.8 * G((y - 149) / 31) * sat((-z + 14) / 29) + curva,
+      y +
+        4.35 * G((abs(x) - 46) / 10, (y - 55) / 19) * sin(t * 9 + 1.11) +
+        11.8 * G((y - 149) / 31) * sat((-z + 14) / 29) +
+        curva,
       z +
         8 * fundo +
         20 * G((y - 147) / 22, (z + 23) / 22) -
@@ -814,7 +949,6 @@ function pentear(grade, solta) {
       y = 85 - 76 * cos(a) * r,
       z = -3 + 77 * q * sin(a) * r;
     const c = cor(castanho, (0.64 + 0.17 * onda + 0.11 * sin(3 * w)) * (0.265 + 1.18 * G((y - 42) / 49)));
-    c.uv = [v, w / PI];
     return [x, y, z, c];
   });
 
@@ -858,9 +992,6 @@ function pentear(grade, solta) {
           (0.69 + 0.074 * fios + 0.082 * sin(3 * w + sin(5 * u)) + reflexo + detalhe) *
           (0.71 + 0.67 * sat(h + 0.1));
         const c = cor(castanho, luz * brilho * tom * (0.44 + 0.74 * f));
-        c.risco =
-          0.56 * sin(21 * w + fase + 0.4 * cos(5 * u)) + 0.32 * sin(14 * w - fase) + 0.19 * cos(9 * w + fase);
-        c.uv = [u, 0.505 + 0.49 * v];
         return [P.x, P.y, P.z, c];
       },
       true,
@@ -1110,7 +1241,7 @@ function pentear(grade, solta) {
   grade = solta;
   mecha(
     [
-      [-27, 41, 52],
+      [-27, 40, 55],
       [-19, 34, 67],
       [-9, 35, 72],
       [6, 42, 77],
@@ -1124,7 +1255,7 @@ function pentear(grade, solta) {
   mecha(
     [
       [-23, 40, 53],
-      [-17, 35, 68],
+      [-18, 35, 67],
       [-7, 44, 77],
       [9, 53, 78],
       [21, 55, 74],
@@ -1148,26 +1279,26 @@ function pentear(grade, solta) {
   );
   mecha(
     [
-      [-30, 43, 50],
-      [-18, 33, 66],
-      [-2, 45, 75],
-      [16, 52, 73],
-      [32, 49, 61],
-      [40, 41, 46],
+      [-30, 43, 49],
+      [-18, 35, 67],
+      [-2, 45, 73],
+      [14, 51, 73],
+      [32, 47, 61],
+      [42, 32, 35],
     ],
-    11.4,
-    7.6,
+    10.65,
+    6.03,
     1.22,
   );
   mecha(
     [
-      [-26, 44, 51],
-      [-13, 45, 67],
-      [4, 55, 74],
-      [21, 59, 71],
-      [36, 45, 49],
+      [-26, 44, 55],
+      [-13, 44, 69],
+      [4, 54, 73],
+      [20, 57, 68],
+      [35, 42, 48],
     ],
-    3.3,
+    2.6,
     2.15,
     1.32,
   );
@@ -1223,9 +1354,153 @@ function sombrear(root) {
     const c = parte.getAttribute('COLOR_0').getArray();
     for (let i = 0; i < c.length; i += 3, j++) {
       const t = sat((oclusao[j] / (total[j] || 1)) * 1.0);
-      c[i] *= 1 - (ehCabelo ? 0.56 : 0.55) * t;
-      c[i + 1] *= 1 - (ehCabelo ? 0.66 : 0.68) * t;
-      c[i + 2] *= 1 - (ehCabelo ? 0.72 : 0.76) * t;
+      c[i] *= 1 - (ehCabelo ? 0.21 : 0.27) * t;
+      c[i + 1] *= 1 - (ehCabelo ? 0.22 : 0.34) * t;
+      c[i + 2] *= 1 - (ehCabelo ? 0.26 : 0.4) * t;
+    }
+  }
+}
+
+// Cada cacho usa seções perpendiculares à curva central. A origem fica
+// dentro da coroa nas duas posições e a ponta muda de direção ao se soltar.
+function arrepiar(grade) {
+  const cima = new Vector3(0, -1, 0);
+  for (let f = 0; f < 2; f++) {
+    const n = f ? 13 : 23;
+    for (let i = 0; i < n; i++) {
+      const a = (2 * PI * (i + f * 0.42)) / n;
+      const dir = new Vector3(sin(a), 0, cos(a)),
+        tan = new Vector3(cos(a), 0, -sin(a));
+      const fase = i * 2.4 + f;
+      const b = f ? 0.61 : 1.14 + 0.44 * sin(a * 0.5) - 0.19 * cos(3 * a);
+      const ang = b - 1.06 * max(0, cos(a)) - 0.06;
+      const d = dir.clone().multiplyScalar(sin(ang)).addScaledVector(cima, cos(ang));
+      const p = dir.clone().multiplyScalar(cos(ang)).addScaledVector(cima, -sin(ang));
+      const h = (f ? 89 : 81) * (1 + 0.12 * sin(5 * a + fase));
+      const raio = (f ? 13.51 : 13.92) * (1 + 0.25 * cos(fase));
+      const largura = i % 3 ? 1 : -1;
+      const inicio = dir.clone().multiplyScalar(f ? 16 : 37);
+      inicio.y = f ? 38 : 58 + 7 * sin(a / 2);
+      const pontos = [
+        [0, 0, 0],
+        [0.26, -7, 1],
+        [0.52, 4, 7],
+        [0.77, -1, 11],
+        [0.94, 4, 13],
+        [1.017, 14, 15],
+      ];
+      const linha = new CatmullRomCurve3(
+        pontos.map(([u, x, z]) =>
+          inicio
+            .clone()
+            .addScaledVector(d, u * h)
+            .addScaledVector(p, x * largura)
+            .addScaledVector(tan, z * cos(fase) + 10 * u),
+        ),
+      );
+      const N = 32;
+      const secoes = Array.from({ length: N + 1 }, (_, j) => {
+        const t = linha.getTangentAt(j / N),
+          r = new Vector3().crossVectors(t, tan).normalize();
+        return [linha.getPointAt(j / N), r, new Vector3().crossVectors(r, t)];
+      });
+      grade(
+        N,
+        28,
+        (u, v, key) => {
+          const t = 2 * PI * v;
+          const [centro, r, s] = secoes[Math.round(u * N)];
+          const size =
+            raio *
+            (0.025 + 0.975 * sat(u / 0.245) ** 0.73) *
+            (1 - 0.997 * u ** 1.6) *
+            (0.985 + 0.033 * sin(6 * t + fase + u * 4) + 0.02 * sin(10 * t - 3 * u));
+          const pt = centro
+            .clone()
+            .addScaledVector(r, size * sin(t))
+            .addScaledVector(s, size * cos(t));
+          const k = key === 'arrepio' ? 1 : 0.31;
+          const luz = 0.67 + 0.14 * sin(5 * t + fase) + 0.06 * cos(9 * t - 2 * u);
+          return [pt.x * k, 82 + (pt.y - 82) * k, (pt.z - 29 * u) * k, [luz, luz, luz]];
+        },
+        true,
+      );
+    }
+  }
+}
+
+// Pequenas mechas acompanham as curvas principais e quebram a borda da franja.
+function acabamentos(grade) {
+  const grupos = [
+    [
+      [-25, 42, 51],
+      [-16, 38, 68],
+      [-7, 46, 77],
+      [13, 57, 78],
+      [27, 54, 70],
+      [36, 42, 53],
+    ],
+    [
+      [-27, 44, 50],
+      [-21, 39, 65],
+      [-6, 44, 78],
+      [6, 50, 81],
+      [23, 50, 74],
+      [35, 44, 54],
+    ],
+    [
+      [-29, 44, 51],
+      [-24, 42, 64],
+      [-27, 49, 70],
+      [-31, 56, 68],
+      [-34, 62, 62],
+    ],
+    [
+      [-21, 41, 53],
+      [-36, 39, 58],
+      [-50, 53, 53],
+      [-51, 62, 46],
+      [-46, 68, 36],
+    ],
+    [
+      [-24, 35, 49],
+      [-9, 22, 61],
+      [17, 28, 66],
+      [38, 34, 58],
+      [55, 48, 36],
+      [62, 68, 16],
+    ],
+    [
+      [-23, 45, 47],
+      [-15, 47, 66],
+      [1, 56, 73],
+      [16, 62, 73],
+      [29, 55, 65],
+      [35, 43, 52],
+    ],
+  ];
+  for (const [j, ps] of grupos.entries()) {
+    for (let k = -1; k <= 1; k++) {
+      const curva = new CatmullRomCurve3(
+        ps.map(
+          ([x, y, z], h) =>
+            new Vector3(x + k * 0.4, y + k * (1 + 0.39 * cos(h * 2 + j)), z + 0.5 * cos(k + h)),
+        ),
+      );
+      const quadros = curva.computeFrenetFrames(32, false);
+      const pontos = curva.getSpacedPoints(32);
+      grade(32, 6, (u, v, alvo) => {
+        const i = Math.round(u * 32),
+          a = 2 * PI * v;
+        const r = (0.016 + 0.32 * sin(u * PI) ** 0.82) * (k === 0 ? 1 : 0.53);
+        const p = pontos[i]
+          .clone()
+          .addScaledVector(quadros.normals[i], r * sin(a))
+          .addScaledVector(quadros.binormals[i], r * cos(a));
+        if (alvo === 'arrepio') p.lerp(new Vector3(0, 50, 0), 0.64);
+        const tom = 0.6 + 0.32 * sin(j + 2 * k);
+        return [p.x, p.y, p.z, [tom, tom, tom]];
+      });
     }
   }
 }

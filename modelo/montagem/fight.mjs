@@ -64,10 +64,12 @@ for (const tipo of ['jogo', 'alta']) {
   for (const m of novo.listMeshes())
     assert.deepEqual(
       m.getExtras().targetNames,
-      orig
-        .listMeshes()
-        .find((o) => o.getName() === m.getName())
-        .getExtras().targetNames,
+      m.getName() === 'cabelo'
+        ? ['arrepio']
+        : orig
+            .listMeshes()
+            .find((o) => o.getName() === m.getName())
+            .getExtras().targetNames,
     );
   // A extensão pode ser constante durante todo o clipe. Perdê-la separa as mãos do laptop.
   for (const nomeAcao of ['Defender', 'Carregar', 'Janelas']) {
@@ -89,7 +91,26 @@ for (const tipo of ['jogo', 'alta']) {
     for (const parte of malha.listPrimitives()) {
       const n = parte.getAttribute('POSITION').getCount();
       const canais = ['POSITION', 'NORMAL', 'COLOR_0'];
-      if (nomeMalha === 'cabelo') canais.push('TEXCOORD_0');
+      canais.push('TEXCOORD_0');
+      assert.ok(parte.getMaterial().getBaseColorTexture(), nomeMalha);
+      assert.ok(
+        parte
+          .getAttribute('TEXCOORD_0')
+          .getArray()
+          .every((k) => k >= 0 && k <= 1),
+        nomeMalha,
+      );
+      if (nomeMalha === 'cabelo') {
+        assert.equal(parte.listTargets().length, 1);
+        assert.ok(
+          parte
+            .listTargets()[0]
+            .getAttribute('POSITION')
+            .getArray()
+            .some((v) => Math.abs(v) > 0.1),
+          'arrepio',
+        );
+      }
       for (const atributo of [
         ...canais.map((canal) => parte.getAttribute(canal)),
         ...parte.listTargets().map((alvo) => alvo.getAttribute('POSITION')),
