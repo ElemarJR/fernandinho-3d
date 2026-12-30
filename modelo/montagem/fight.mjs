@@ -69,6 +69,18 @@ for (const tipo of ['jogo', 'alta']) {
         .find((o) => o.getName() === m.getName())
         .getExtras().targetNames,
     );
+  // A extensão pode ser constante durante todo o clipe. Perdê-la separa as mãos do laptop.
+  for (const nomeAcao of ['Defender', 'Carregar', 'Janelas']) {
+    const acao = novo.listAnimations().find((a) => a.getName() === nomeAcao);
+    const membros = ['LeftHand', 'RightHand', 'LeftForeArm', 'RightForeArm'];
+    if (nomeAcao !== 'Janelas') membros.push('LeftLeg', 'LeftFoot');
+    const posicoes = acao.listChannels().filter((c) => c.getTargetPath() === 'translation');
+    for (const membro of membros) {
+      const canal = posicoes.find((c) => c.getTargetNode().getName() === 'mixamorig:' + membro);
+      assert.ok(canal, nomeAcao + ' / ' + membro);
+      assert.ok(canal.getSampler().getOutput().getArray().every(Number.isFinite), membro);
+    }
+  }
   const face = novo.listMeshes().find((m) => m.getName() === 'cabeca');
   const p = face.listPrimitives()[0];
   assert.equal(p.listTargets().length, 26);

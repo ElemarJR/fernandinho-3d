@@ -21,11 +21,11 @@ async function carregar(fight) {
     fight===window.versaoFight ? window.modelo.then(b=>gltf.parseAsync(b.slice(0),'')) : gltf.loadAsync(pasta+nome+'_leve.glb'),
     gltf.loadAsync(pasta+(f?'laptop':'marcador')+'.glb')
   ]);
-  const cena=new T.Scene(), luz=new T.DirectionalLight(0xfff0dc,1.55);
+  const cena=new T.Scene(), luz=new T.DirectionalLight(0xfff0dc,fight&&f?1.87:1.55);
   luz.position.set(-2,4,4);
   const recorte=new T.DirectionalLight(0xa6cfff,2.1);
   recorte.position.set(2,3,-3);
-  cena.add(g.scene,luz,recorte,new T.AmbientLight(0xffffff,2.28));
+  cena.add(g.scene,luz,recorte,new T.AmbientLight(0xffffff,fight&&f?2.11:2.28));
   const rostos=[];
   let mao;
   g.scene.traverse(o=>{
@@ -61,20 +61,20 @@ async function carregar(fight) {
     const expr=controle('humor').value;
     if(cabeca && fight && f && expr==='susto' && controle('gesto').value==='Parado'){
       baseCabeca.copy(cabeca.quaternion);
-      cabeca.rotateX(-.16);
+      cabeca.rotateX(-.135);
       inclinada=true;
     }
     for(const o of rostos) for(const [key,i] of Object.entries(o.morphTargetDictionary)) {
       if(expr==='sorriso'){
         const k=key.replace(/(Left|Right)$/,'');
         const sorriso = fight && f
-          ? {mouthSmile:.76, mouthUpperUp:.34, mouthLowerDown:.18, jawOpen:.015, browDown:.8, eyeSquint:.18}
+          ? {mouthSmile:.83, mouthUpperUp:.21, mouthLowerDown:.08, jawOpen:0, browDown:.88, eyeSquint:.19}
           : {mouthSmile:1, mouthUpperUp:.62, jawOpen:.15, browDown:.7};
-        if(k in sorriso) o.morphTargetInfluences[i]=sorriso[k];
+        if(fight && f || k in sorriso) o.morphTargetInfluences[i]=sorriso[k] ?? 0;
       }
       if(expr==='susto' && fight && f){
         const k=key.replace(/(Left|Right)$/,'');
-        o.morphTargetInfluences[i]=({eyeWide:.71,browOuterUp:.55,browInnerUp:.94,jawOpen:.77,mouthFrown:.68})[k]||0;
+        o.morphTargetInfluences[i]=({eyeWide:.83,browOuterUp:.02,browInnerUp:1.27,jawOpen:.805,mouthFrown:.58})[k]||0;
       } else if(expr==='susto' && /^(eyeWide|browOuterUp|browInnerUp|jawOpen)/.test(key)) o.morphTargetInfluences[i]=.8;
     }
   }
@@ -83,7 +83,7 @@ async function carregar(fight) {
     if (!cabeca) return new T.Vector3(0,fight?1.48:1.43,0);
     return cabeca.localToWorld(new T.Vector3(0, fight ? .31 : .225, 0));
   }
-  return {cena,pose,quadro,centro, duracao:()=>acao.getClip().duration,altura:fight?1.92:1.73};
+  return {cena,pose,quadro,centro, duracao:()=>acao.getClip().duration,altura:fight?(f?2.055:1.92):1.73};
 }
 let renderer;
 function pedir() {
