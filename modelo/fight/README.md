@@ -18,23 +18,35 @@ python3 ../fight/editar.py
 
 A geração substitui os GLBs Fight. O último comando recria o arquivo de edição a partir da versão alta. Guarde à parte qualquer edição manual antes de executar. A verificação compara os arquivos originais com original.sha256 e confere ossos, expressões e nomes das ações. Os recursos de origem mantêm suas licenças.
 
-## Conferência da revisão R33
+## Conferência da revisão R34
 
-A [R32](https://github.com/ElemarJR/fernandinho-3d/tree/be21844/modelo/fight) continua no histórico. Original e Fight podem ser comparadas lado a lado na mesma página.
+A [R33](https://github.com/ElemarJR/fernandinho-3d/tree/85c81d1/modelo/fight) continua no histórico. Original e Fight podem ser comparadas lado a lado na mesma página.
 
 O [gerador de pigmentos](../montagem/pigmento.mjs) usa regiões das fichas de [expressões](expressoes.png) e de [corpo](ficha.png) para criar texturas UV. As coordenadas de amostragem correspondem a essas pranchas. Ao substituir uma delas, confira o recorte dos olhos, da pele, das orelhas e do cabelo. A malha da cabeça tem 26 controles faciais. A do cabelo tem um controle independente chamado `arrepio`. A opção Choque do visualizador aciona esse controle. Na arena, ele acompanha o dano e o nocaute.
 
+Nesta revisão, a curva da franja e as mechas do choque seguem trajetórias em 3D. As pálpebras acompanham a superfície dos olhos, e a arcada compartilha as bordas da abertura dos lábios. A largura do sorriso e a profundidade dos dentes variam ao longo da curva da boca.
+
 ### Comparação com as fichas
+
+[Detalhes da franja, dos olhos e do sorriso na ficha, na R33 e na R34](detalhes.png)
 
 [Seis vistas do rosto](conferencia-expressoes.png) · [Quatro vistas do corpo](conferencia-ficha.png) · [Três poses de combate](conferencia-poses.png)
 
 Cada linha compara um recorte da ficha com uma captura do GLB de jogo. A escala é uniforme pela altura da cabeça nos retratos e pela altura do corpo nas demais vistas. Os ângulos da câmera ortográfica são aproximados. Na prancha de combate, a elevação é de 8° em Janelas e 5° em Carregar. Sorriso, surpresa, expressão neutra e choque usam as opções do visualizador.
 
+Para conferir o sorriso, normalize a altura da cabeça para 378 px, do topo do cabelo ao queixo. Estas são leituras aproximadas das imagens em projeção ortográfica. A distância entre as pupilas muda nas outras expressões.
+
+| Medida no sorriso | Ficha | R34 |
+|---|---:|---:|
+| Distância entre pupilas de frente | 103 px | 102 px |
+| Ponta do nariz à nuca de perfil | 367 px | 369 px |
+| Largura visível do olho de perfil | 36 px | 38 px |
+
 ### Comparação com o vídeo
 
 [Rostos](comparacao.png) · [Poses](comparacao-poses.png) · [Malha reduzida](comparacao-jogo.png) · [Vistas do modelo](rosto.png)
 
-As duas primeiras pranchas mostram o vídeo, a R32 e a R33. A terceira compara o GLB de jogo com a malha reduzida no mesmo enquadramento e iluminação. A arena tem luz e câmera próprias. Ainda há diferenças na curva da franja, no sorriso, nas pálpebras e no volume do cabelo em choque.
+As duas primeiras pranchas mostram o vídeo, a R33 e a R34. Em Defender e Carregar, o olhar do modelo fica mais alto que no vídeo. A terceira compara o GLB de jogo com a malha reduzida no mesmo enquadramento e iluminação. A arena tem luz e câmera próprias. Ainda há diferenças na curva da franja, no sorriso, nas pálpebras e no volume do cabelo em choque.
 
 | Quadro | Clipe | Instante relativo | Azimute e elevação em radianos | Pontos de comparação |
 |---|---|---:|---|---|

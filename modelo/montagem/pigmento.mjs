@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 // Transferência para o espaço UV do personagem. A textura fica presa à malha e não depende da câmera.
 import sharp from 'sharp';
-const { min, max, abs, sin, cos, exp, PI, sqrt, floor } = Math;
+const { min, max, abs, sin, cos, exp, PI, floor } = Math;
 const clamp = (x, a = 0, b = 1) => min(b, max(a, x)),
   mix = (a, b, t) => a + (b - a) * t;
 const smooth = (x) => ((x = clamp(x)), x * x * (3 - 2 * x));
@@ -145,90 +145,185 @@ export async function pigmentos() {
     if (tipo > 5) {
       const ang = v * 2 * PI;
       const luz =
-        0.45 +
+        0.52 +
         0.41 * sin(ang * 5 + u * 3 + sin(5 * u)) +
         0.258 * sin(ang * 11 + u * 8) +
         0.14 * sin(ang * 17 + sin(u * 7) * 2) +
-        0.109 * sin(ang * 21 + u * 8);
-      return [161, 103, 69].map((c, i) => c * (0.517 + 0.175 * u + 0.455 * luz + 0.12 * cos(u * 10 + 2 * v)));
+        0.187 * sin(ang * 21 + u * 8) +
+        0.116 * cos(ang * 37 - 5 * u);
+      return [161, 103, 69].map((c, i) => c * (0.352 + 0.481 * u + 0.59 * luz + 0.12 * cos(u * 10 + 2 * v)));
     }
-    if (tipo < 5 && tipo !== 2) {
-      const w = sin(2 * PI * v),
-        t = sin(PI * u);
-      const sx = 246 + 136 * u + 2 * sin(6 * u) * w;
-      const guia = scan(
+    if (tipo === 2) {
+      const sx = scan(
         [
-          [246, 90],
-          [257, 93],
-          [273, 103],
-          [296, 120],
-          [315, 135],
-          [335, 142],
-          [350, 143],
-          [365, 139],
-          [383, 127],
+          [0, 257],
+          [0.25, 231],
+          [0.61, 195],
+          [0.79, 189],
+          [1, 201],
+        ],
+        u,
+      );
+      const sy = scan(
+        [
+          [0, 87],
+          [0.25, 82],
+          [0.61, 102],
+          [0.79, 125],
+          [1, 137],
+        ],
+        u,
+      );
+      const fio = sin(2 * PI * v);
+      return raiz(sx + 9 * fio * u, sy - 9 * fio * (1 - u)).map(
+        (c) => c * (1 + 0.097 * sin(39 * fio + 3 * u) + 0.054 * cos(72 * fio - 2 * u)),
+      );
+    }
+    if (tipo < 5) {
+      // A franja ocupa um leque. O sentido longitudinal permanece contínuo
+      // na superfície de cada onda, inclusive no retorno sobre a têmpora.
+      const sx = clamp(310 + 1.944 * x, 242, 388);
+      const baixo = scan(
+        [
+          [240, 101],
+          [250, 111],
+          [274, 145],
+          [300, 165],
+          [323, 173],
+          [346, 171],
+          [367, 160],
+          [384, 139],
+          [390, 116],
         ],
         sx,
       );
-      const faixa = tipo === 0 ? -18 : tipo === 1 ? 1 : tipo === 3 ? -6 : 3;
-      const sy = guia + (faixa - w * (tipo === 3 ? 20 : 6) + 1.8 * cos(7 * u + 2 * v)) * t;
-      const fibra =
-        1 +
-        0.19 * sin(15 * w + 2.3 * u + sin(6 * u)) +
-        0.126 * cos(28 * w + 5 * u) +
-        0.071 * sin(43 * w + 6 * u);
-      return [0, 1, 2].map((c) => f(sx, sy, c) * fibra * (0.902 + 0.147 * sin(u * PI * 3)));
+      const alto = scan(
+        [
+          [240, 70],
+          [258, 72],
+          [289, 75],
+          [312, 80],
+          [339, 95],
+          [366, 100],
+          [390, 94],
+        ],
+        sx,
+      );
+      const sy = clamp(9.3 + 1.916 * y + 0.37 * z, alto, baixo - 5);
+      const fio = sin(PI * 2 * v);
+      const ruge =
+        1 + 0.078 * sin(35 * fio + 3 * u) + 0.052 * cos(66 * fio + 7 * u) + 0.07 * sin(98 * fio + 5 * u);
+      const ref = scan(
+        [
+          [242, 94],
+          [255, 96],
+          [274, 106],
+          [296, 126],
+          [315, 138],
+          [335, 143],
+          [352, 142],
+          [375, 132],
+          [387, 123],
+        ],
+        sx,
+      );
+      const ondulada = clamp(
+        ref - (tipo === 0 ? 16 : tipo === 3 ? 5 : 0) - fio * (tipo === 3 ? 18 : 4) * sin(u * PI),
+        alto,
+        baixo - 4,
+      );
+      const tom =
+        tipo === 3
+          ? clamp(ref - 1 - 25 * fio * sin(PI * u) ** 0.52, alto, baixo - 3)
+          : mix(sy, ondulada, 0.21);
+      const raiz = 1 - 0.192 * smooth((0.35 - u) / 0.23) - 0.13 * smooth((u - 0.83) / 0.17);
+      return [0, 1, 2].map((i) => (f(sx, tom, i) * 1.19 - [145, 100, 60][i] * 0.19) * ruge * raiz);
     }
     const ax = abs(x);
-    const front = smooth((z - 26) / 33) * smooth((58 - ax) / 17);
-    const back = smooth((-z - 16) / 46);
-    const tx = 313 + 1.84 * x - 0.02 * y - 0.028 * z,
-      ty = 17 + 1.65 * y + 0.225 * z;
-    const margem = scan(
+    // Cada região é amostrada da vista que mais mostra a direção dos fios.
+    // Combinar gradualmente as vistas evita esticar a risca sobre a costeleta.
+    const frente = smooth((z - 18) / 24) * smooth((63 - ax) / 18);
+    const costas = smooth((-z - 45) / 26);
+    const tx = 314 + 1.934 * x - 0.034 * y - 0.052 * z,
+      ty = 19 + 1.87 * y + 0.318 * z;
+    const faixa = scan(
       [
-        [180, 126],
-        [210, 102],
-        [241, 91],
-        [260, 109],
-        [284, 139],
-        [321, 154],
-        [349, 152],
-        [382, 122],
-        [396, 101],
-        [417, 117],
-        [444, 140],
+        [174, 145],
+        [202, 109],
+        [242, 94],
+        [266, 130],
+        [292, 155],
+        [333, 165],
+        [357, 153],
+        [383, 124],
+        [403, 110],
+        [425, 148],
+        [444, 159],
       ],
       tx,
     );
-    const yy = min(ty, margem - 4) + 3 * clamp((ty - margem + 4) / 13);
-    const a = tx < 244 && ty > 92 ? raiz(tx, yy) : testa(tx, yy);
-    const faixa = smooth((z - 38) / 20) * smooth((47 - ax) / 13);
-    const brilho = 1 - 0.13 * faixa * smooth((ty - 103) / 47);
-    const zx = 1266 + 0.54 * ax - 1.87 * z;
-    const zy = 18 + 1.83 * y;
-    const inicio = scan(
+    const a = tx < 241 && ty > 82 ? raiz(tx, min(ty, faixa)) : testa(tx, min(ty, faixa));
+    const zx = 1254 + 0.49 * ax - 1.806 * z;
+    const zy = 22 + 1.84 * y - 0.059 * ax;
+    const limite = scan(
       [
-        [10, 1247],
-        [44, 1208],
-        [66, 1202],
-        [86, 1229],
-        [100, 1259],
-        [118, 1270],
-        [180, 1266],
-        [217, 1278],
-        [269, 1352],
-        [320, 1323],
+        [16, 1205],
+        [48, 1171],
+        [72, 1201],
+        [88, 1244],
+        [102, 1259],
+        [134, 1261],
+        [160, 1266],
+        [185, 1269],
+        [203, 1268],
+        [223, 1274],
+        [251, 1348],
+        [325, 1318],
       ],
       zy,
     );
-    const b = lado(max(inicio, zx + 6 + 47 * smooth((1305 - zx) / 120) * smooth((zy - 30) / 58)), zy);
+    const raizLateral = smooth((zy - 67) / 45) * smooth((242 - zy) / 50);
+    const xa = max(limite, zx + 38 * smooth((1301 - zx) / 105) * raizLateral);
+    const curvaOrelha = smooth((zy - 166) / 36) * smooth((282 - zy) / 27) * smooth((xa - 1285) / 29);
+    const b = lado(mix(xa, max(xa, 1355 + 0.19 * (xa - 1350)), curvaOrelha), zy);
     const c = tras(778 - 0.681 * x, 8 + 0.685 * y);
-    return a.map(
-      (q, i) =>
-        brilho *
-        mix(mix(b[i], q, front), c[i], back) *
-        (1 + 0.023 * sin(1.14 * y - 0.53 * x + 2 * sin(0.15 * z + 0.05 * y))),
+    const angulo = smooth((z - 5) / 21) * smooth((76 - z) / 31) * smooth((ax - 19) / 22);
+    const sx = 766 + 1.54 * ax - 1.076 * z;
+    const sy = 25 + 1.796 * y;
+    const contorno = scan(
+      [
+        [20, 738],
+        [39, 693],
+        [72, 673],
+        [85, 740],
+        [95, 802],
+        [124, 814],
+        [162, 824],
+        [206, 826],
+        [221, 832],
+      ],
+      sy,
     );
+    const lat = smooth((212 - sy) / 37) * angulo * smooth((875 - sx) / 21);
+    const topo = scan(
+      [
+        [670, 64],
+        [701, 43],
+        [742, 28],
+        [792, 33],
+        [838, 53],
+        [866, 80],
+        [884, 114],
+      ],
+      sx,
+    );
+    const xx = clamp(max(contorno + 8, sx), 660, 881);
+    const meia = [0, 1, 2].map((i) => f(xx, clamp(max(topo, sy), 28, 175), i));
+    const fibra = 1 + 0.048 * sin(0.93 * y - 0.53 * x + 2 * sin(0.15 * z + 0.05 * y));
+    return a.map((q, i) => {
+      const tom = mix(mix(mix(b[i], q, frente), meia[i], lat), c[i], costas);
+      return fibra * (1.132 * tom - 0.132 * [169, 117, 81][i]);
+    });
   }
   // Referência frontal. Só pigmentamos pele com pele. Lábios, dentes, pálpebras
   // e sobrancelhas ocupam ilhas próprias para continuar acompanhando as expressões.
@@ -236,49 +331,118 @@ export async function pigmentos() {
     const a = abs(x);
     const g = (x, y = 0) => exp(-x * x - y * y);
     const ruido = sin(x * 134.33 + y * 27.71 + z * 47.33) * 4937.53;
-    const grao = (ruido - floor(ruido) - 0.5) * 12;
+    const grao = (ruido - floor(ruido) - 0.5) * 17;
     if (tipo === 1 || tipo === 2) {
       const inferior = tipo === 2;
-      const fx = 311 + 1.89 * x - 0.023 * y - 0.046 * z;
-      const fy = 23.8 + 0.046 * x + 1.87 * y + 0.346 * z;
-      // Restringir o mapeamento ao interior das bochechas e às asas do nariz.
+      // Projeção calibrada pela distância entre os olhos e a ponta do nariz.
+      const fx = 314 + 1.931 * x - 0.031 * y - 0.059 * z;
+      const fy = 16.9 + 1.881 * y + 0.38 * z - 0.042 * x;
       const h = abs(fx - 309);
-      const alto = 242 + 11 * g((h - 49) / 20) - 53 * g(h / 14);
-      const limite = 317 - 31 * (h / 64) ** 2;
-      const op = smooth((z - 18) / 33) * smooth((86 - h) / 24) * smooth((377 - fy - 0.011 * h * h) / 22);
-      const p = op * smooth((fy - alto) / 13) * smooth((inferior ? 381 - fy : limite - fy) / 8);
-      const q = op * smooth((fy - 179) / 27) * smooth((199 - fy) / 10);
-      const k =
-        (inferior ? p * smooth((fy - (339 - 39 * (h / 60) ** 2)) / 12) : max(p, q)) *
-        smooth((78 - h) / 23 + 0.21) *
-        smooth((61 + abs(fy - 291) * 0.16 - h) / 24);
-      const textura = [0, 1, 2].map((c) => f(clamp(fx, 217, 405), clamp(fy, 154, 381), c));
-      const natural = [254, 174, 134];
-      const dobra = g((a - 32) / 10, (y - 134) / 7);
-      const labio = g((y - 155 + 0.012 * x * x) / 4, x / 23);
-      const maca = g((a - 31) / 12, (y - 119) / 7);
-      // Pigmentação das asas e narinas da vista neutra, sem incluir boca ou olhos.
-      const nu = 746 + x * 1.84,
-        nv = 502 + 1.805 * y + 0.075 * z;
-      const limitePele = 766 - 0.0016 * (nu - 746) ** 2;
-      const mascara =
-        smooth((nv - 693) / 14) *
-        smooth((limitePele - nv) / 9) *
-        smooth((49 - a) / 15) *
-        smooth((z - 36) / 25) *
-        (inferior ? 0 : 1);
-      return natural.map(
-        (base, c) =>
-          mix(
-            mix(base, textura[c], k * 0.63),
-            f(clamp(nu, 651, 837), clamp(nv, 635, 766), c),
-            mascara * 0.6,
-          ) +
-          grao +
-          4 * maca -
-          (c === 0 ? 8 : 19) * dobra -
-          (c === 0 ? 1 : 31) * labio,
+      const emFrente = smooth((z - 13) / 32);
+      const natural = [252, 171, 132];
+      const dobra = g((a - 33) / 9, (y - 132) / 6);
+      const inferiorOlho = scan(
+        [
+          [0, 206],
+          [12, 225],
+          [21, 239],
+          [37, 246],
+          [61, 245],
+          [72, 236],
+          [89, 226],
+          [105, 245],
+        ],
+        h,
       );
+      const linhaBoca = scan(
+        [
+          [0, 321],
+          [16, 317],
+          [28, 313],
+          [49, 303],
+          [66, 285],
+          [89, 281],
+        ],
+        h,
+      );
+      const limite = scan(
+        [
+          [0, 383],
+          [32, 379],
+          [60, 352],
+          [91, 316],
+          [112, 268],
+        ],
+        h,
+      );
+      const acima = scan(
+        [
+          [0, 176],
+          [28, 178],
+          [50, 168],
+          [79, 138],
+          [90, 175],
+        ],
+        h,
+      );
+      const debaixo = smooth((fy - inferiorOlho) / 10) * smooth((limite - fy) / 17);
+      const testa = smooth((fy - acima) / 17) * smooth((209 - fy) / 12);
+      const ponte = smooth((18 - h) / 7) * smooth((fy - 182) / 25) * smooth((310 - fy) / 17);
+      const zona = max(
+        testa,
+        ponte,
+        debaixo * smooth((inferior ? fy - linhaBoca - 15 : linhaBoca - fy - 2) / 8),
+      );
+      const forca = emFrente * smooth((89 - h) / 32) * zona;
+      const textura = [0, 1, 2].map((c) => f(clamp(fx, 212, 411), clamp(fy, 156, 382), c));
+      const centro = abs(u - 0.5);
+      const arco = centro / 0.1;
+      const distancia = inferior ? 38 * v : 134 * (1 - v);
+      const labios = g((distancia - 2.41) / (inferior ? 2.55 : 2), arco / 1.01);
+      // A cor dos lábios segue a borda da boca, acima e abaixo dos dentes.
+      const bocaX = clamp(311 + (u - 0.5) * 640, 234, 389);
+      const bocaY = scan(
+        inferior
+          ? [
+              [234, 290],
+              [250, 290],
+              [271, 310],
+              [289, 331],
+              [311, 336],
+              [334, 331],
+              [351, 317],
+              [376, 286],
+              [389, 284],
+            ]
+          : [
+              [234, 290],
+              [250, 290],
+              [271, 306],
+              [289, 318],
+              [311, 321],
+              [334, 316],
+              [351, 307],
+              [376, 283],
+              [389, 284],
+            ],
+        bocaX,
+      );
+      const yM = bocaY + (inferior ? 1 : -1) * (3 + 1.73 * distancia);
+      const perto = smooth((1.2 - arco) / 0.28) * smooth(((inferior ? 15 : 9.6) - distancia) / 7);
+      return natural.map((base, i) => {
+        // Separar a pele permanente da dobra que acompanha o sorriso.
+        const boca = smooth((h - 24) / 27) * smooth((fy - 253) / 19);
+        const k = inferior ? 0.23 * smooth((fy - 342) / 14) : 0.554 - 0.3 * boca;
+        const ponte =
+          smooth((y - 109) / 11) * smooth((140 - y) / 9) * smooth((22 - a) / 7) * smooth((z - 51) / 24);
+        const nariz = f(746 + 1.75 * x, 738 + 1.85 * (y - 124) - 0.004 * x * x, i);
+        const vinco = g((a - 25) / 11, (y - 110.4 + 0.022 * (a - 24) ** 2) / 1.69) * emFrente;
+        const pele = mix(mix(base, textura[i], k * forca), nariz, ponte * 0.66) * (1 - 0.115 * vinco);
+        const borda = f(bocaX, clamp(yM, 241, 375), i);
+        const tom = mix(pele, borda, perto * (0.406 + 0.125 * smooth((arco - 0.27) / 0.43)));
+        const contorno = g(distancia / 1.19) * smooth((1.11 - arco) / 0.18);
+        return tom * (1 - 0.258 * contorno) + grao - (i === 0 ? 3 : 11) * dobra - (i === 0 ? 1 : 23) * labios;
+      });
     }
     if (tipo === 3) {
       const t = 2 * u - 1;
@@ -289,44 +453,77 @@ export async function pigmentos() {
             ? 0.565 + (0.034 * (v - 0.5)) / 0.125
             : 0.599 + (0.401 * (v - 0.625)) / 0.375;
       const b = faixa < 0.58 ? faixa / 0.58 : (1 - faixa) / 0.42;
-      const ang = (t + 0.03) * 4.9;
-      const fracao = ang - floor(ang);
-      const j = min(fracao, 1 - fracao);
-      const dentes =
-        (v > 0.502 && v < 0.622 ? 0 : 1) *
-        clamp((0.865 - abs(t) - 0.24 * abs(2 * faixa - 1) ** 4) * 12) *
-        smooth((b - 0.016 - 0.053 * g(j / 0.15)) / 0.079) *
-        smooth((1 - b + 0.075) / 0.108);
-      const div = 0.196 * g(j / 0.038) + 0.081 * g(j / 0.08) * b;
-      const val = 0.872 - 0.072 * faixa - 0.27 * g(faixa / 0.22) - div * 0.46 - 0.074 * t * t;
-      return [255, 248, 240].map((c, i) => mix([68, 15, 11][i], c * val, dentes));
+      // Incisivos mais largos no centro, com bordas arredondadas independentes.
+      const a = abs(t + 0.006);
+      const n = a * (4.05 + 1.22 * a * a);
+      const j = abs(n - Math.round(n));
+      const canto = 1 - smooth((abs(t) - 0.791 + 0.117 * abs(2 * faixa - 1) ** 4) / 0.123);
+      const perto = clamp((v - 0.5) / 0.125);
+      const dentro = v > 0.5 && v < 0.625;
+      const interior = [46, 12, 7].map(
+        (base, i) =>
+          base * (1 - 0.77 * t * t) + [233, 98, 95][i] * g((perto - 0.865) / 0.267, (t - 0.08) / 0.523),
+      );
+      const esmalte = canto * smooth((b - 0.014) / 0.048) * smooth((1.078 - b - 0.127 * g(j / 0.09)) / 0.046);
+      const divisao = 0.047 * g(j / 0.04) + 0.051 * g(j / 0.09) * b;
+      const luz =
+        0.843 -
+        0.079 * g(faixa / 0.132) -
+        divisao -
+        0.042 * faixa +
+        0.017 * t * t +
+        0.021 * cos(6.28 * (j - 0.5));
+      return [255, 242, 230].map((base, i) => mix(interior[i], base * luz, dentro ? 0 : esmalte));
     }
     if (tipo === 4 || tipo === 8) {
-      const a = (u * 2 - 1) * 12.9 + 1.02,
-        b = (v * 2 - 1) * 7.32 + 1.39;
-      const d = Math.hypot(a, b),
-        ang = Math.atan2(b, a);
-      const pr = max(clamp((d - 5.62) * 2.9), smooth((0.095 - v) / 0.055));
-      const iris = clamp((d - 3.26) * 3);
-      const brilho = clamp((1.02 - Math.hypot(a + (tipo === 4 ? -1 : 1) * 1.6, b + 1.71)) * 2);
-      return [247, 236, 230].map((base, i) => {
-        const col = mix(
-          [28, 19, 17][i],
-          [104, 94, 91][i] + 8 * sin(45 * ang) - 36 * g((d - 5.2) / 0.56),
-          iris,
-        );
-        return mix(mix(col, base, pr), 254, brilho);
-      });
+      const a = (u * 2 - 1) * 12.52 + 0.31;
+      const b = (v * 2 - 1) * 5.4 + 2.23 + min(0, v - 0.21) * 21.7 - 0.099 * a;
+      const d = Math.hypot(a, b);
+      const iris = smooth((d - 5.94) / 0.384);
+      const px = 705 + (tipo === 4 ? -1 : 1) * a * 1.85,
+        py = 676 + b * 1.78;
+      const brilho = 0.263 * g((a + (tipo === 4 ? -1 : 1) * 1.73) / 0.94, (b + 1.41) / 0.88);
+      return [249, 237, 229].map((base, i) =>
+        mix(mix(f(px, py, i), base - (13 * a * a) / 155, iris), 253, brilho),
+      );
     }
     if (tipo === 7 || tipo === 11) {
       const ang = 2 * PI * v;
-      const fio = sin(26 * cos(ang) + u * 9 + 3 * cos(6 * u)) * 0.55 + sin(48 * cos(ang) + 16 * u) * 0.45;
-      const borda = smooth((abs(cos(ang)) - 0.36) / 0.61);
-      const raiz = smooth((0.19 - u) / 0.23);
-      return [85, 42, 27].map((b, i) =>
-        mix(b + fio * 37, [247, 164, 125][i], clamp(0.04 + raiz * 0.16 + 0.48 * borda + 0.44 * u * u)),
+      // Os fios acompanham a curva da sobrancelha, inclusive ao franzir a testa.
+      const x = 320 + 76 * u;
+      const cy = scan(
+        [
+          [320, 230],
+          [332, 226],
+          [355, 216],
+          [374, 207],
+          [385, 205],
+          [396, 208],
+        ],
+        x,
+      );
+      const q = cos(ang);
+      const y = cy + q * (5.74 - 1.14 * u) + 0.34 * sin(u * 93 + q * 4.9);
+      const borda = 0.49 * smooth((abs(q) - 0.21) / 0.79);
+      return [241, 158, 119].map((base, i) =>
+        mix(f(x, y, i), base, clamp(borda + 0.176 * u * u + 0.043 * cos(u * PI * 2))),
       );
     }
+    if (tipo === 6 || tipo === 10) {
+      const h = scan(
+        [
+          [0, 239],
+          [0.37, 243],
+          [0.68, 241],
+          [1, 223],
+        ],
+        u,
+      );
+      return [0, 1, 2].map((i) =>
+        mix(f(334 + 48 * u, h + 2.4 + 9.6 * v, i), [243, 156, 125][i], 0.22 + 0.72 * v),
+      );
+    }
+    if (tipo === 5 || tipo === 9) return [184, 104, 72].map((b, i) => b + grao);
     return [251, 170, 135].map((b) => b + grao);
   }
   return { cabelo, rosto, f };

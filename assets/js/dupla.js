@@ -76,19 +76,19 @@ async function carregar(fight) {
       if(key==='arrepio'){o.morphTargetInfluences[i]=expr==='choque'?1:0;continue;}
       if(expr==='neutra'||expr==='choque'){
         const k=key.replace(/(Left|Right)$/,'');
-        const pose=expr==='neutra'?{browDown:.216,mouthClose:.633,eyeWide:0,eyeSquint:.416}: {eyeBlink:.842, jawOpen:1.054,mouthSmile:1.01,mouthUpperUp:.516,mouthLowerDown:.11,browOuterUp:.53,browInnerUp:.65};
+        const pose=expr==='neutra'?{browDown:.084,mouthClose:1.047,eyeWide:0,eyeSquint:.329}: {eyeBlink:.958, jawOpen:1.054,mouthSmile:.93,mouthUpperUp:.64,mouthLowerDown:.11,browOuterUp:.53,browInnerUp:.65};
         o.morphTargetInfluences[i]=pose[k]||0;
       }
       if(expr==='sorriso'){
         const k=key.replace(/(Left|Right)$/,'');
         const sorriso = fight && f
-          ? {mouthSmile:.838, mouthUpperUp:.189, mouthLowerDown:.062, jawOpen:0, browDown:1.05, eyeSquint:.223}
+          ? {mouthSmile:.838, mouthUpperUp:.189, mouthLowerDown:.062, jawOpen:0, browDown:.945, eyeSquint:.186}
           : {mouthSmile:1, mouthUpperUp:.62, jawOpen:.15, browDown:.7};
         if(fight && f || k in sorriso) o.morphTargetInfluences[i]=sorriso[k] ?? 0;
       }
       if(expr==='susto' && fight && f){
         const k=key.replace(/(Left|Right)$/,'');
-        o.morphTargetInfluences[i]=({eyeWide:.922,browOuterUp:.08,browInnerUp:1.41,jawOpen:.817,mouthFrown:.7})[k]||0;
+        o.morphTargetInfluences[i]=({eyeWide:.983,browOuterUp:.08,browInnerUp:1.49,jawOpen:.972,mouthFrown:.94})[k]||0;
       } else if(expr==='susto' && /^(eyeWide|browOuterUp|browInnerUp|jawOpen)/.test(key)) o.morphTargetInfluences[i]=.8;
     }
   }
