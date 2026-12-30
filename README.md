@@ -79,6 +79,8 @@ Depois acesse [localhost na porta 8000](http://127.0.0.1:8000/).
 
 ## O que falta
 
+A página mostra a ficha e a [lista do que ainda não bate com ela](https://elemarjr.github.io/fernandinho-3d/#problemas).
+
 - [ ] Afinar as orelhas vistas de costas e arredondar o lóbulo
 - [ ] Dar dobra e volume à pálpebra fechada
 - [ ] Dar mais volume à bochecha no ângulo de três quartos
