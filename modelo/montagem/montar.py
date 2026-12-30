@@ -8,7 +8,7 @@ from anim import *
 import fixanim
 OUT=SAIDA; os.makedirs(OUT,exist_ok=True)
 if TAG=='lo':
-    R_={'cabelo':.44,'camisa':.32,'gola':.8,'calca':.36,'braco_E':.34,'braco_D':.34,'tenis_E':.4,'tenis_D':.4,'sola_E':.5,'sola_D':.5,'olho_E':.8,'olho_D':.8,'botoes':.5}
+    R_={'camisa':.32,'gola':.8,'calca':.36,'braco_E':.34,'braco_D':.34,'tenis_E':.4,'tenis_D':.4,'sola_E':.5,'sola_D':.5,'olho_E':.8,'olho_D':.8,'botoes':.5}
     ob,ok=rig.bind,rig.addkeys
     def seamverts(o):
         me=o.data; u=np.zeros(len(me.loops)*2); me.uv_layers.active.data.foreach_get('uv',u); u=u.reshape(-1,2); vi=np.zeros(len(me.loops),int); me.loops.foreach_get('vertex_index',vi); lo=np.full((len(me.vertices),2),9.); hi=-lo; np.minimum.at(lo,vi,u); np.maximum.at(hi,vi,u); return np.nonzero((hi-lo).max(1)>2e-4)[0]

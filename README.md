@@ -14,10 +14,11 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 | Arquivo | Para que serve | Tamanho |
 | --- | --- | --- |
-| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,5 MB |
-| [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 206 mil triângulos, sem compactação | 30 MB |
-| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 388 mil triângulos e texturas maiores | 38 MB |
+| [`fernandinho_leve.glb`](modelo/fernandinho_leve.glb) | O que a página carrega. Malha e texturas compactadas | 3,8 MB |
+| [`fernandinho_jogo.glb`](modelo/fernandinho_jogo.glb) | Jogos e outros programas. 245 mil triângulos, sem compactação | 26 MB |
+| [`fernandinho_alta.glb`](modelo/fernandinho_alta.glb) | Vídeo e imagem. 376 mil triângulos e texturas maiores | 31 MB |
 | [`fernandinho.blend`](modelo/fernandinho.blend) | Abrir e editar no Blender | 24 MB |
+| [`v_*.webp`](modelo/) | A pintura de cada vista, usada só pela página | 1,4 MB |
 | [`laptop.glb`](modelo/laptop.glb) | O laptop da luta, com teclado e tampa que abre e fecha. Vai como filho do osso `mixamorig:LeftHand` e tem as próprias animações, com os mesmos nomes | 162 KB |
 
 - **Esqueleto:** 54 ossos, com os nomes usados pelo Mixamo. Inclui todos os dedos e os olhos.
@@ -47,9 +48,11 @@ python3 montar.py
 
 Use `python3 montar.py hi` para gerar a versão em alta e o arquivo do Blender.
 
-### O rosto
+### A pintura de cada vista
 
-O [`desenho.py`](modelo/montagem/desenho.py) aproxima o rosto do vídeo que serve de referência ao jogo: dentes inteiros, olhos maiores com íris azul-escura, sobrancelha marcada, pele lisa e cabelo em mechas grandes. Ele age sobre as malhas e texturas originais na hora da montagem, sem mudar os arquivos de origem. Para montar a versão anterior, use `DESENHO=0 python3 montar.py`.
+O modelo tem uma pintura só, costurada a partir das três vistas da ficha. Ela vale em qualquer ângulo e em qualquer programa.
+
+Na página há mais um passo. Quando a câmera está de frente, de lado ou de costas, o [`boneco.js`](assets/js/boneco.js) troca essa pintura pela da própria ficha, guardada nos arquivos `v_*.webp`. Ao girar, uma passa para a outra aos poucos. Quem abre o `.glb` em outro programa vê a pintura costurada.
 
 ### Os movimentos de luta
 
@@ -76,10 +79,11 @@ Depois acesse [localhost na porta 8000](http://127.0.0.1:8000/).
 
 ## O que falta
 
-- [ ] Aumentar o olho e a boca vistos de perfil
-- [ ] Suavizar a passagem do nariz para a bochecha, de perfil
-- [ ] Tirar a testa franzida das expressões
-- [ ] Dar fios à franja vista de baixo
+- [ ] Afinar as orelhas vistas de costas e arredondar o lóbulo
+- [ ] Dar dobra e volume à pálpebra fechada
+- [ ] Dar mais volume à bochecha no ângulo de três quartos
+- [ ] Arredondar a boca no “ô” e na surpresa
+- [ ] Acertar a barra da calça e a camisa quando ele se senta
 - [ ] Reduzir o arquivo do jogo
 - [x] Criar os movimentos de luta
 - [x] Levar o modelo para o eximia FIGHT

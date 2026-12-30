@@ -35,6 +35,8 @@ const PLANOS = {
     [36, 1.12, 18.5, 7, 0],
   ],
 };
+// Lente longa: quase sem perspectiva, como a ficha foi desenhada. As distâncias acima valem para 9 graus.
+const LENTE = 2.4, ABERTURA = (2 * Math.atan(Math.tan((4.5 * Math.PI) / 180) / LENTE) * 180) / Math.PI;
 const VISTAS = {
   frente: [0, 0.83, 14.2, 3.7],
   lado: [38, 0.83, 14.2, 3.7],
@@ -53,7 +55,7 @@ const DESFILE = [["Andar", 3.4], ["Avancar", 2.5], ["Bicuda", 2.5], ["Joinha", 2
 const EXPRESSOES = {
   sorriso: { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
-  surpresa: { browInnerUp: 1, browOuterUpLeft: 1, browOuterUpRight: 1, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.42, mouthFunnel: 0.35 },
+  surpresa: { browInnerUp: 1, browOuterUpLeft: 0.6, browOuterUpRight: 0.6, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.42, mouthFunnel: 0.35 },
   bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.6, eyeSquintRight: 0.6, mouthClose: 1, mouthFrownLeft: 0.8, mouthFrownRight: 0.8 },
   o: { mouthFunnel: 1, jawOpen: 0.2 },
   piscar: { eyeBlinkLeft: 1, eyeBlinkRight: 1 },
@@ -77,22 +79,22 @@ function iniciar() {
 
   const cena = new THREE.Scene();
   const pm = new THREE.PMREMGenerator(desenho);
-  cena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  cena.environmentIntensity = 0.12;
-  const luz = new THREE.DirectionalLight(0xfffaf5, 0.17);
-  luz.position.set(-1.4, 3.7, 4.2);
+  const reflexo = pm.fromScene(new RoomEnvironment(), 0.04).texture; // só para óculos, olhos, dentes e metal
+  // A pintura já desconta esta luz: de frente, de lado e de costas a cor é a da ficha.
+  // Por isso a luz acompanha a câmera, como no desenho.
+  const luzes = new THREE.Group();
+  const luz = new THREE.DirectionalLight(0xffffff, 0.33 * Math.PI);
+  luz.position.set(-1.65, 4.21, 4.4);
   luz.castShadow = true;
   luz.shadow.mapSize.set(2048, 2048);
-  luz.shadow.radius = 9;
+  luz.shadow.radius = 10;
+  luz.shadow.intensity = 0.45;
   luz.shadow.normalBias = 0.035;
   luz.shadow.bias = -0.0004;
   Object.assign(luz.shadow.camera, { left: -1.3, right: 1.3, top: 2, bottom: -0.4, near: 1, far: 9 });
   luz.target.position.set(0, 0.8, 0);
-  const frente = new THREE.DirectionalLight(0xe8eeff, 0.12);
-  frente.position.set(3, 1.6, 2.2);
-  const tras = new THREE.DirectionalLight(0xffffff, 0.1);
-  tras.position.set(1.2, 3, -3.4);
-  cena.add(luz, luz.target, frente, tras, new THREE.AmbientLight(0xffffff, 2.5));
+  luzes.add(luz, luz.target);
+  cena.add(luzes, new THREE.AmbientLight(0xffffff, 0.74 * Math.PI));
 
   // Raio X: a pele existe abaixo do corte, o fantasma acima dele.
   // O recorte é feito nos próprios efeitos: os planos de corte do three.js obrigam a compilar tudo duas vezes.
@@ -161,16 +163,94 @@ function iniciar() {
   const redonda = sombraRedonda();
   cena.add(chao, sombra(), redonda);
 
-  const camera = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
-    cameraLab = new THREE.PerspectiveCamera(9, 1, 0.5, 60),
+  const camera = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
+    cameraLab = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
     orbita = new OrbitControls(cameraLab, tela);
-  Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3, maxDistance: 22, maxPolarAngle: 1.6, enabled: false });
+  Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3 * LENTE, maxDistance: 22 * LENTE, maxPolarAngle: 1.6, enabled: false });
   tela.style.touchAction = "pan-y";
 
   let mixer, atual, lugar, corpo, quadril, maoEsquerda, laptop, mixerLaptop, acoesLaptop = {}, cabeca, pescoco, olhos = [], ossos;
   const acoes = {}, materiais = [], fantasmas = [], morfos = [], peso = {}, alvo = {};
   const mouse = { x: 0, y: 0, vivo: false }, olhar = { x: 0, y: 0 };
   const cam = { v: null };
+
+  // De frente, de lado e de costas o boneco mostra o próprio desenho; entre elas vale a pintura costurada.
+  // Tudo é projetado no repouso, então acompanha a pele quando ele se mexe.
+  const VISTA = { pele_cabeca: "head", cabelo: "hair", pele_orelha: "orelha", olho: "rosto", dentes: "rosto", lingua: "rosto", palpebra: "", fios: "", camisa: "shirt", gola: "collar", calca: "pants", pele_bracos: "arm", tenis: "upper", sola: "sole" };
+  const uVista = { value: new THREE.Vector3() }, uCorpo = { value: new THREE.Vector3() }, uOlho = { value: 0 }, uBoca = { value: 0 }, uPisca = { value: 0 }, desenhos = {}, cartoes = [], repousoInverso = new THREE.Matrix4();
+  const repousoCabeca = new THREE.Quaternion(), repousoQuadril = new THREE.Quaternion(), giro = new THREE.Quaternion(), dir = new THREE.Vector3();
+  // olho fechado: a pálpebra de cima estica muito, então ganha um tom próprio, liso, com um vinco leve
+  const PALPEBRA = `
+          { float r = 944. - vP.y*500., x = abs(vP.x*500. - .6) - 39.;
+            float m = uPisca * step(.12, vP.z) * (1. - smoothstep(.7, 1.05, length(vec2((x+1.)/30., (r - 222.)/9.5)))) * (1. - smoothstep(230., 233.5, r));
+            vec3 c = mix(vec3(.66,.285,.15), vec3(.89,.41,.245), smoothstep(212., 226., r));
+            c *= 1. - .16*exp(-pow((r - 216. - x*x*.006)/1.1, 2.));
+            diffuseColor.rgb = mix(diffuseColor.rgb, c, m); }`;
+  function desenhoDe(n) {
+    return (desenhos[n] ||= { tem: { value: 0 }, mapa: { value: null } });
+  }
+  async function carregarVistas() {
+    const L = new THREE.TextureLoader();
+    await Promise.all(["head", "hair", "orelha", "orelha_D", "rosto", "shirt", "collar", "pants", "arm", "upper", "sole"].map(async (n) => {
+      const t = await L.loadAsync(`modelo/v_${n}.webp?v=0612`);
+      if (Math.min(screen.width, screen.height) < 700 && t.image.width > 1024) {
+        // no celular, metade da medida: a tela não mostra mais que isso
+        const c = document.createElement("canvas");
+        c.width = t.image.width / 2;
+        c.height = t.image.height / 2;
+        c.getContext("2d").drawImage(t.image, 0, 0, c.width, c.height);
+        t.image = c;
+      }
+      Object.assign(t, { colorSpace: THREE.SRGBColorSpace, anisotropy: 8, flipY: false });
+      desenho.initTexture(t);
+      desenhoDe(n).mapa.value = t;
+    }));
+    for (const n in desenhos) desenhos[n].tem.value = 1;
+    // fios da borda do cabelo: um cartão por vista, escondido dentro da cabeça; só aparece o que passa do contorno
+    const t = await L.loadAsync("modelo/v_fios.webp?v=0612");
+    t.colorSpace = THREE.SRGBColorSpace;
+    const p = [0, 1, 2];
+    for (const i of p) {
+      const g = new THREE.PlaneGeometry(0.57, 0.57), uv = g.attributes.uv;
+      for (let k = 0; k < uv.count; k++) uv.setX(k, (uv.getX(k) + i) / 3);
+      const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
+      m.position.set(0, 1.479, i === 1 ? -0.015 : i ? -0.04 : -0.06);
+      m.rotation.y = i === 1 ? Math.PI / 2 : i ? Math.PI : 0;
+      if (i === 1) m.position.z = (765 - 772.5) * 0.002;
+      if (i === 2) m.position.x = (1225 - 1225.5) * 0.002;
+      cartoes.push(m);
+      const suporte = new THREE.Group();
+      suporte.applyMatrix4(repousoInverso);
+      suporte.add(m);
+      cabeca.add(suporte);
+    }
+  }
+  const degrau = (a, b, x) => ((x = Math.min(1, Math.max(0, (x - a) / (b - a)))), x * x * (3 - 2 * x));
+  function olhando(osso, repouso, c, u) {
+    dir.setFromMatrixPosition(osso.matrixWorld).sub(c.position).negate().normalize();
+    osso.getWorldQuaternion(giro);
+    dir.applyQuaternion(giro.invert()).applyQuaternion(repouso);
+    const plano = degrau(0.93, 0.985, Math.sqrt(1 - dir.y * dir.y)), h = Math.hypot(dir.x, dir.z) || 1, x = dir.x / h, z = dir.z / h;
+    u.value.set(degrau(0.93, 0.992, z), degrau(0.93, 0.992, Math.abs(x)), degrau(0.93, 0.992, -z)).multiplyScalar(plano);
+  }
+  function vistas(c) {
+    if (!cabeca) return;
+    olhando(cabeca, repousoCabeca, c, uVista);
+    olhando(quadril, repousoQuadril, c, uCorpo);
+    cartoes.forEach((m, i) => ((m.material.opacity = degrau(0.75, 1, uVista.value.getComponent(i))), (m.visible = m.material.opacity > 0.01 && comum.uCorte.value > 2)));
+    let o = 0, b = 0, p = 0;
+    for (const m of morfos)
+      if (m.name === "cabeca" || m.parent?.name === "cabeca")
+        for (const n in m.morphTargetDictionary) {
+          const v = Math.abs(m.morphTargetInfluences[m.morphTargetDictionary[n]]);
+          if (/^eyeBlink/.test(n)) p = Math.max(p, v);
+          if (/^eye|browDown/.test(n)) o = Math.max(o, v);
+          else if (/^(jaw|mouth)/.test(n)) b = Math.max(b, v);
+        }
+    uPisca.value = degrau(0.25, 0.8, p);
+    uOlho.value = degrau(0.02, 0.22, o);
+    uBoca.value = degrau(0.02, 0.2, b);
+  }
 
   function sombra() {
     const c = document.createElement("canvas");
@@ -180,7 +260,7 @@ function iniciar() {
     const sola = [[63,672],[72,663],[92,660],[113,666],[121,680],[120,700],[113,725],[103,750],[92,780],[80,805],[62,816],[44,814],[33,800],[32,780],[38,755],[45,730],[54,700]];
     for (const [borrao, a] of [[26, 0.6], [6, 0.9]]) {
       g.filter = `blur(${borrao}px)`;
-      g.fillStyle = `rgba(2,8,40,${a})`;
+      g.fillStyle = `rgba(58,40,32,${a})`;
       for (const s of [-1, 1]) {
         g.beginPath();
         sola.forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](256 + s * x * 0.002 * px, 256 + ((765 - y) * 0.002 - 0.03) * pz));
@@ -203,7 +283,7 @@ function iniciar() {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d"), d = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-    [[0, 0.75], [0.45, 0.5], [1, 0]].forEach(([p, a]) => d.addColorStop(p, `rgba(2,8,40,${a})`));
+    [[0, 0.75], [0.45, 0.5], [1, 0]].forEach(([p, a]) => d.addColorStop(p, `rgba(58,40,32,${a})`));
     g.fillStyle = d;
     g.fillRect(0, 0, 128, 128);
     const m = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
@@ -232,32 +312,58 @@ function iniciar() {
 
   // A versão leve guarda as posições compactadas. Esta matriz devolve a medida original, em metros.
   function preparar(m, repouso) {
-    const lente = m.name === "oculos_lente", haste = m.name === "oculos_haste";
-    if (m.name === "metal") m.envMapIntensity = 3.5;
+    const lente = m.name === "oculos_lente";
+    if (/metal|olho|dente|lingua|botao/.test(m.name)) Object.assign(m, { envMap: reflexo, envMapIntensity: m.name === "metal" ? 0.8 : /olho/.test(m.name) ? 0.1 : 0.3 });
     if (lente) Object.assign(m, { depthWrite: false, opacity: 0.07, roughness: 0.02, forceSinglePass: true });
     if (m.map) m.map.anisotropy = 8;
     if (m.normalMap) m.normalMap.anisotropy = 8;
     materiais.push(m);
-    if (m.name === "cabelo") Object.assign(m, { transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide });
+    if (m.name === "cabelo") Object.assign(m, { transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3000 });
     const forca = lente ? 0 : /pele/.test(m.name) ? 0.24 : /cabelo|fios/.test(m.name) ? 0.2 : /oculos|metal/.test(m.name) ? 0.1 : /olho|dente|lingua|palpebra|botao/.test(m.name) ? 0 : /tenis/.test(m.name) ? 0.12 : 0.42;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, comum, { uRepouso: { value: repouso }, uForca: { value: forca } });
+      const tv = VISTA[m.name], dv = desenhoDe((tv || "rosto") + (tv === "orelha" ? m.userData.lado || "" : "")), doCorpo = /^(shirt|collar|pants|arm|upper|sole)$/.test(tv);
+      Object.assign(s.uniforms, { uVista: doCorpo ? uCorpo : uVista, uOlho, uBoca, uPisca, uTem: dv.tem, uDesenho: dv.mapa }, comum, { uRepouso: { value: repouso }, uForca: { value: forca } });
       s.vertexShader = "varying vec3 vP; varying float vMundoY; uniform mat4 uRepouso;\n" + s.vertexShader
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = (uRepouso * vec4(position,1.)).xyz;")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvMundoY = (modelMatrix*vec4(transformed,1.)).y;");
-      const luzHaste = haste
-        ? "outgoingLight += vec3(.27,.185,.16)*smoothstep(.40,.80,1.-abs(dot(normal,normalize(vViewPosition))))*smoothstep(.03,.075,vP.z)*(1.-smoothstep(.166,.174,vP.z))*smoothstep(-.003,.003,vP.y-mix(1.497,1.464,clamp((abs(vP.x)-.180)/.0125,0.,1.)));"
-        : "";
       s.fragmentShader = "varying vec3 vP; varying float vMundoY; uniform float uCorte, uFaixa, uContorno, uForca;\n" + s.fragmentShader.replace("void main() {", "void main() {\nif (vMundoY > uCorte) discard;").replace(
         "#include <opaque_fragment>",
-        `${luzHaste}
-        { float f = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
+        `{ float f = 1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.);
           outgoingLight += vec3(.16,.42,1.) * uContorno * uForca * smoothstep(.015,.12,diffuseColor.g+diffuseColor.b) * pow(f, 3.2) * smoothstep(-.35,.9, abs(normal.x) + normal.y*.6);
           outgoingLight += vec3(.4,.8,1.) * uFaixa * step(.001, uForca) * exp(-abs(vMundoY-uCorte)*70.); }
         #include <opaque_fragment>`,
       );
+      if (tv === undefined) return;
+      s.fragmentShader = "uniform vec3 uVista; uniform float uOlho, uBoca, uPisca, uTem; uniform sampler2D uDesenho;\n" + s.fragmentShader;
+      if (tv === "rosto") {
+        // olhos e dentes: o recorte da ficha entra já iluminado, pela posição no repouso
+        const fica = m.name === "olho" ? "uOlho" : "uBoca";
+        s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `{ vec2 r = vec2(0., (944. - vP.y*500. - 195.)/145.);
+          vec2 f = vec2((305.5 + vP.x*500. - 235.)/145., r.y), l = vec2((765. - vP.z*500. - 615.)/145., r.y);
+          float w = uTem*(1.-${fica});
+          outgoingLight = mix(outgoingLight, texture2D(uDesenho, clamp(f,.004,.996)*vec2(.5,1.)).rgb, w*uVista.x);
+          outgoingLight = mix(outgoingLight, texture2D(uDesenho, clamp(l,.004,.996)*vec2(.5,1.)+vec2(.5,0.)).rgb, w*uVista.y); }
+        #include <opaque_fragment>`);
+      } else if (tv === "") {
+        // o cílio já está no desenho
+        s.fragmentShader = s.fragmentShader.replace("void main() {", `void main() {\nif (uTem*${m.name === "fios" ? "max(uVista.z,max(uVista.x,uVista.y))" : "(1.-uOlho)*max(uVista.x,uVista.y)"} > .5) discard;`);
+      } else {
+        // a pintura de cada vista já traz a luz do desenho: entra no fim, no lugar da cor iluminada
+        const olho = tv === "head" ? "(1.-(vP.y > 1.36 ? uOlho : uBoca)*(1.-c.a)/.7)" : "1.";
+        // no cabelo a transparência das duas pinturas entra na conta, para a borda não manchar a testa no meio do giro
+        const SOMA = tv === "hair" ? "pintado += vec4(c.rgb*c.a*k, k); opaco += c.a*k;" : "pintado += vec4(c.rgb*k, k);";
+        s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+          float base = diffuseColor.a, opaco = 0.;
+          vec4 pintado = vec4(0.);
+          if (uTem > .5) { vec2 q = vMapUv*.5; vec4 c; float k;
+            c = texture2D(uDesenho, q); k = uVista.x*${olho}; ${SOMA} 
+            c = texture2D(uDesenho, q+vec2(.5,0.)); k = uVista.y*${olho}; ${SOMA} 
+            c = texture2D(uDesenho, q+vec2(0.,.5)); k = uVista.z*${olho}; ${SOMA}  }${tv === "head" ? PALPEBRA : tv === "hair" ? "opaco += base*(1.-pintado.a); diffuseColor.a = opaco;" : ""}`)
+          .replace("#include <opaque_fragment>", `outgoingLight = ${tv === "hair" ? "(outgoingLight*base*(1.-pintado.a) + pintado.rgb)/max(opaco, .001)" : "outgoingLight*(1.-pintado.a) + pintado.rgb"};
+        #include <opaque_fragment>`);
+      }
     };
-    m.customProgramCacheKey = () => "fernand" + haste;
+    m.customProgramCacheKey = () => "fernand" + (VISTA[m.name] ?? "-") + (m.name === "fios" ? "f" : "") + (/olho/.test(m.name) ? "o" : "");
   }
 
   // Esqueleto em octaedros, com uma esfera em cada junta.
@@ -365,6 +471,7 @@ function iniciar() {
     todos("[data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === nome));
   }
   function ponto(az, y, d, el) {
+    d *= LENTE;
     az *= Math.PI / 180;
     el *= Math.PI / 180;
     return new THREE.Vector3(Math.sin(az) * Math.cos(el) * d, y + Math.sin(el) * d, Math.cos(az) * Math.cos(el) * d);
@@ -464,7 +571,7 @@ function iniciar() {
       if (meta) {
         orbita.target.lerp(meta.alvo, k(7));
         cameraLab.position.lerp(meta.p, k(7));
-        if (cameraLab.position.distanceTo(meta.p) < 0.004) meta = null;
+        if (cameraLab.position.distanceTo(meta.p) < 0.01) meta = null;
       }
       orbita.update();
     }
@@ -538,7 +645,10 @@ function iniciar() {
     if (corte > 2.04) corte = 9; // sem raio X, nada é cortado, nem no alto do salto
     comum.uCorte.value = corte;
     comum.uFaixa.value = smoothstep(corte, -0.05, 0.1) * (1 - smoothstep(corte, 1.92, 2.04));
-    desenho.render(cena, noLab ? cameraLab : camera);
+    const olho = noLab ? cameraLab : camera;
+    luzes.rotation.y = Math.atan2(olho.position.x, olho.position.z);
+    vistas(olho);
+    desenho.render(cena, olho);
   }
 
   const relogio = new THREE.Clock();
@@ -597,7 +707,7 @@ function iniciar() {
     }
     if (d.z) {
       const v = cameraLab.position.clone().sub(orbita.target);
-      v.setLength(clamp(v.length() * (d.z < 0 ? 0.76 : 1.32), 3.4, 22));
+      v.setLength(clamp(v.length() * (d.z < 0 ? 0.76 : 1.32), 3.4 * LENTE, 22 * LENTE));
       meta = { alvo: orbita.target.clone(), p: v.add(orbita.target) };
     }
     if (d.a) {
@@ -614,7 +724,7 @@ function iniciar() {
         if (alto || /Cair|Vencer/.test(d.a)) {
           // abre o quadro, no mesmo ângulo, para caber o salto
           const v = meta ? meta.p.clone().sub(meta.alvo) : cameraLab.position.clone().sub(orbita.target), a = new THREE.Vector3(0, alto ? 1.3 : 1.06, 0);
-          v.setLength(clamp((alto ? 22 : 18.5) * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22));
+          v.setLength(clamp((alto ? 22 : 18.5) * LENTE * Math.max(1, 0.55 / cameraLab.aspect), v.length(), 22 * LENTE));
           meta = { alvo: a, p: v.add(a) };
         }
       }
@@ -669,7 +779,11 @@ function iniciar() {
         if (/(Left|Right)Eye$/.test(o.name)) olhos.push(o);
       });
       g.scene.updateMatrixWorld(true);
+      cabeca.getWorldQuaternion(repousoCabeca);
+      quadril.getWorldQuaternion(repousoQuadril);
+      repousoInverso.copy(cabeca.matrixWorld).invert();
       for (const o of malhas) {
+        if (/^(olho_E|orelha_D)$/.test(o.name) || /^(olho_E|orelha_D)$/.test(o.parent.name)) (o.material = o.material.clone()).userData.lado = "_D"; // cada lado tem o seu desenho
         const m = o.material, vidro = m.name === "oculos_lente";
         o.frustumCulled = false;
         o.castShadow = !/oculos|metal/.test(m.name);
@@ -698,6 +812,7 @@ function iniciar() {
       tela.classList.add("pronto");
       capa.classList.add("fora");
       setTimeout(() => capa.remove(), 900);
+      const vistasProntas = carregarVistas().catch(() => {}); // chega depois, sem segurar a abertura
       setTimeout(() => prepararRaioX(malhas, g.scene), 700);
       if (lugar === arte && estado.passo < 0.4 && !calmo.matches) setTimeout(acenar, 900);
       const raiox = (liga) => {
@@ -707,7 +822,7 @@ function iniciar() {
         if (liga) ossos.atualizar();
         comum.uCorte.value = liga ? -1 : 3;
       };
-      window.boneco = { raiox, corpo, get raioPronto() { return raioPronto; }, THREE, cena, camera, cameraLab, desenho, mixer, acoes, quadro, tocar, vista, orbita, cam, estado, comum, chao, acenar };
+      window.boneco = { vistaZero: () => (uVista.value.set(0, 0, 0), uCorpo.value.set(0, 0, 0)), vistas, vistasProntas, luzes, LENTE, ABERTURA, raiox, corpo, get raioPronto() { return raioPronto; }, THREE, cena, camera, cameraLab, desenho, mixer, acoes, quadro, tocar, vista, orbita, cam, estado, comum, chao, acenar };
     })
     .catch((e) => {
       console.error(e);
