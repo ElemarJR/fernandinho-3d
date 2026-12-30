@@ -19,7 +19,7 @@
 <script>
 window.versaoFight = new URLSearchParams(location.search).get("versao") === "fight";
 window.pastaModelo = window.versaoFight ? "modelo/fight/" : "modelo/";
-window.pedido = fetch(window.pastaModelo + "fernandinho_leve.glb?v=dupla2");
+window.pedido = fetch(window.pastaModelo + "fernandinho_leve.glb?v=dupla3");
 </script>
 <script type="importmap">{"imports":{"three":"./assets/js/three.module.min.js"}}</script>
 <link rel="modulepreload" href="assets/js/three.module.min.js">
@@ -77,7 +77,7 @@ window.pedido = fetch(window.pastaModelo + "fernandinho_leve.glb?v=dupla2");
 <label>Expressão <select id="humor"><option value="">Da pose</option><option value="sorriso">Sorriso</option><option value="susto">Surpresa</option></select></label>
 <label>Girar <input id="giro" type="range" min="-180" max="180" value="0"></label>
 <label><input type="checkbox" id="detalhe">Ver rosto</label></fieldset>
-<div class="versoes"><article><h3>Original</h3><p>A franja desce sobre a testa. A polo azul-marinho e a calça cáqui acompanham o desenho da ficha.</p><div><a href="?versao=original#mexa">Explorar em 3D ↓</a><a href="modelo/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fernandinho.blend" download>Blender</a></div></article><article><h3>Fight</h3><p>As bochechas ganham volume e o sorriso fica mais largo. A cabeça passa de cerca de 34% para 41% da altura, contando a franja.</p><div><a href="?versao=fight#mexa">Explorar em 3D ↓</a><a href="modelo/fight/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fight/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fight/fernandinho.blend" download>Blender</a></div></article></div>
+<div class="versoes"><article><h3>Original</h3><p>A franja desce sobre a testa. A polo azul-marinho e a calça cáqui acompanham o desenho da ficha.</p><div><a href="?versao=original#mexa">Explorar em 3D ↓</a><a href="modelo/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fernandinho.blend" download>Blender</a></div></article><article><h3>Fight</h3><p>A nova cabeça tem franja em ondas, sobrancelhas móveis e um sorriso que levanta as bochechas. A cabeça passa de cerca de 34% para 41% da altura, contando a franja.</p><div><a href="?versao=fight#mexa">Explorar em 3D ↓</a><a href="modelo/fight/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fight/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fight/fernandinho.blend" download>Blender</a></div></article></div>
 </section>
 
 <section id="mexa" aria-labelledby="t-mexa">
@@ -113,7 +113,7 @@ window.pedido = fetch(window.pastaModelo + "fernandinho_leve.glb?v=dupla2");
 <p>Tudo começou com esta imagem. O contorno das três vistas deu as medidas do corpo, e as cores do desenho viraram a pintura do modelo.</p>
 </div>
 <a class="ficha" href="modelo/ficha.png" target="_blank" rel="noopener" aria-label="Abrir a ficha em tamanho original"><img src="assets/img/ficha.webp" width="1536" height="1024" alt="Ficha do Fernandinho em três vistas, frente, perfil e costas: cabelo castanho, olhos azuis, camisa polo azul-marinho, calça bege e tênis brancos" loading="lazy"></a>
-<div class="texto"><div><small>Fight</small><h2>O rosto <em>em ação.</em></h2></div><p>No quadro 216, o olhar sobe enquanto o queixo baixa. No 315, o perfil revela a distância entre nariz e queixo. A prancha interpreta o vídeo. Veja o modelo em movimento na comparação acima.</p></div>
+<div class="texto"><div><small>Fight</small><h2>O rosto <em>em ação.</em></h2></div><p>No quadro 216, o olhar sobe enquanto o queixo baixa. No 315, o perfil revela a distância entre nariz e queixo. A prancha interpreta o vídeo. Compare os <a href="modelo/fight/comparacao.png">quadros do vídeo com o modelo</a> e explore <a href="modelo/fight/rosto.png">seis vistas e expressões em 3D</a>.</p></div>
 <a href="modelo/fight/ficha.png"><img class="estudio" src="modelo/fight/ficha.png" loading="lazy" alt="Estudo de Fernandinho Fight em quatro vistas"></a>
 <div class="estudos"><a href="modelo/fight/poses.png">Poses de combate</a><a href="modelo/fight/expressoes.png">Expressões</a><a href="modelo/fight/bancada.jpg">Modelo no motor do jogo</a><a href="https://elemarjr.github.io/eximia-fight/assets/video/referencia.mp4">Vídeo de referência ↗</a></div>
 </section>
@@ -149,7 +149,7 @@ window.pedido = fetch(window.pastaModelo + "fernandinho_leve.glb?v=dupla2");
 </div>
 </main>
 <script src="assets/js/pagina.js?v=0720"></script>
-<script type="module" src="assets/js/boneco.js?v=dupla2"></script>
+<script type="module" src="assets/js/boneco.js?v=dupla3"></script>
 <script type="module" src="assets/js/dupla.js"></script>
 </body>
 </html>

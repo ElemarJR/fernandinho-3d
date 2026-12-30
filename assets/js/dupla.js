@@ -50,11 +50,20 @@ async function carregar(fight) {
   }
   pose();
   // A mesma fase de movimento nos dois lados, mesmo se a duração dos clipes mudar.
+  const baseCabeca = new T.Quaternion();
+  let inclinada=false;
   function quadro(t) {
+    if(inclinada) cabeca.quaternion.copy(baseCabeca);
+    inclinada=false;
     const fase=t%1;
     acao.time=fase*acao.getClip().duration; corpo.update(0);
     if(objeto){objeto.time=fase*objeto.getClip().duration; acessorio.update(0);}
     const expr=controle('humor').value;
+    if(cabeca && fight && f && expr==='susto' && controle('gesto').value==='Parado'){
+      baseCabeca.copy(cabeca.quaternion);
+      cabeca.rotateX(-.16);
+      inclinada=true;
+    }
     for(const o of rostos) for(const [key,i] of Object.entries(o.morphTargetDictionary)) {
       if(expr==='sorriso'){
         const k=key.replace(/(Left|Right)$/,'');
@@ -63,7 +72,10 @@ async function carregar(fight) {
           : {mouthSmile:1, mouthUpperUp:.62, jawOpen:.15, browDown:.7};
         if(k in sorriso) o.morphTargetInfluences[i]=sorriso[k];
       }
-      if(expr==='susto' && /^(eyeWide|browOuterUp|browInnerUp|jawOpen)/.test(key)) o.morphTargetInfluences[i]=.8;
+      if(expr==='susto' && fight && f){
+        const k=key.replace(/(Left|Right)$/,'');
+        o.morphTargetInfluences[i]=({eyeWide:.71,browOuterUp:.55,browInnerUp:.94,jawOpen:.77,mouthFrown:.68})[k]||0;
+      } else if(expr==='susto' && /^(eyeWide|browOuterUp|browInnerUp|jawOpen)/.test(key)) o.morphTargetInfluences[i]=.8;
     }
   }
   const cabeca = g.scene.getObjectByName('mixamorigHead');

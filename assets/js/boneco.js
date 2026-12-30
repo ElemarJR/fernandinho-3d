@@ -59,7 +59,7 @@ const DESFILE = [["Andar", 3.4], ["Avancar", 2.5], ["Bicuda", 2.5], ["Joinha", 2
 const EXPRESSOES = {
   sorriso: window.versaoFight ? { mouthSmileLeft:.76, mouthSmileRight:.76, browDownLeft:.8, browDownRight:.8, eyeSquintLeft:.16, eyeSquintRight:.16 } : { mouthSmileLeft: 1, mouthSmileRight: 1 },
   boca: { jawOpen: 1 },
-  surpresa: { browInnerUp: 1, browOuterUpLeft: 0.6, browOuterUpRight: 0.6, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.42, mouthFunnel: 0.35 },
+  surpresa: window.versaoFight ? { eyeWideLeft:.71, eyeWideRight:.71, browInnerUp:.94, browOuterUpLeft:.55, browOuterUpRight:.55, jawOpen:.77, mouthFrownLeft:.68, mouthFrownRight:.68 } : { browInnerUp: 1, browOuterUpLeft: 0.6, browOuterUpRight: 0.6, eyeWideLeft: 1, eyeWideRight: 1, jawOpen: 0.42, mouthFunnel: 0.35 },
   bravo: { browDownLeft: 1, browDownRight: 1, eyeSquintLeft: 0.6, eyeSquintRight: 0.6, mouthClose: 1, mouthFrownLeft: 0.8, mouthFrownRight: 0.8 },
   o: { mouthFunnel: 1, jawOpen: 0.2 },
   piscar: { eyeBlinkLeft: 1, eyeBlinkRight: 1 },
