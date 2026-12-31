@@ -19,3 +19,24 @@
 #ficha .estudio{width:100%;background:white;border-radius:16px;margin-top:24px}
 #ficha .texto+ a +.texto{margin-top:64px}
 @media(max-width:740px){.versoes{grid-template-columns:1fr;gap:24px}#dupla fieldset{gap:12px}#dupla label{flex:1 auto;justify-content:space-between}#dupla select{width:135px}.giro3d b{font-size:12px;top:10px;left:12px}.giro3d b+b{left:calc(50% + 12px)}}
+
+#fight{display:grid;grid-template-columns:1fr 1.04fr;gap:6%;align-items:center}
+#fight p{color:var(--text);font-size:clamp(16px,1.5vw,19px);line-height:1.6}
+#fight figure{margin:0;background:radial-gradient(ellipse at 50% 36%,#fff,#cad6f1);border-radius:22px;overflow:hidden}
+#fight figure a{display:block;cursor:zoom-in}
+#fight img{display:block;width:100%;height:auto;aspect-ratio:1}
+#fight figcaption{padding:14px;text-align:center;font-weight:750;background:#112763;color:white}
+#fight .poses{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0}
+#fight button{color:#dee8ff;background:#102456;border:1px solid #395ba1;border-radius:12px;font:inherit;font-size:15px;padding:12px;font-weight:650}
+#fight button[aria-pressed=true]{background:var(--ciano);color:#071b46;border-color:transparent}
+#fight button:hover{border-color:white}
+#fight button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:740px){#fight{display:flex;flex-direction:column;align-items:stretch;gap:18px}#fight .poses{margin:14px 0}#fight button{font-size:14px;padding:9px}#fight figure{width:100%}}
+#dupla .angulos{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 14px}
+#dupla .angulos button{min-width:auto;background:#102456;padding:10px 17px;font-size:15px}
+#dupla .angulos button[aria-pressed=true]{color:#071b46;background:var(--ciano)}
+#dupla fieldset[hidden]{display:none}
+#dupla .giro3d{margin-top:14px}
+.giro3d.estudo canvas{cursor:default;clip-path:inset(0 50% 0 0)}
+#render43{position:absolute;top:5%;right:0;width:50%;height:90%;object-fit:contain;pointer-events:none}
+@media(max-width:740px){#dupla .angulos button{padding:8px 10px;font-size:13px}#dupla .angulos{gap:6px}#render43{width:68%;right:-9%}}

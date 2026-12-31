@@ -17,6 +17,8 @@ A [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla) co
 - **Original** segue a ficha inicial. Os caminhos dos arquivos originais continuam disponíveis.
 - **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. Veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
 
+A [galeria Fight](https://elemarjr.github.io/fernandinho-3d/#fight) reúne oito poses da R43 no Blender. O [estudo com as malhas, scripts e comparativos](https://github.com/ElemarJR/fernandinho-3d/tree/fight-blender/modelo/r43) fica na branch `fight-blender`. A dupla interativa acima usa a R34 animada.
+
 ## O modelo Original
 
 | Arquivo | Para que serve | Tamanho |

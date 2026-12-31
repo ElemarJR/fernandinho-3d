@@ -100,19 +100,49 @@ async function carregar(fight) {
   return {cena,pose,quadro,centro, duracao:()=>acao.getClip().duration,altura:fight?(f?2.055:1.92):1.73};
 }
 let renderer;
+const render43 = controle('render43');
+const animado = () => render43.hidden;
+const botoesVista = area.querySelectorAll('[data-vista]');
+for (const botao of botoesVista) {
+  botao.onclick = () => {
+    const movimento = botao.dataset.vista === 'animacao';
+    for (const outro of botoesVista) outro.setAttribute('aria-pressed', String(outro === botao));
+    render43.hidden = movimento;
+    tela.parentElement.classList.toggle('estudo', !movimento);
+    area.querySelector('fieldset').hidden = !movimento;
+    controle('nomeFight').textContent = movimento ? 'FIGHT · R34' : 'FIGHT · R43';
+    if (!movimento) {
+      render43.src = 'assets/r43/' + botao.dataset.vista + '.png';
+      render43.alt = 'Fernandinho Fight · ' + botao.textContent;
+    }
+    controle('gesto').value = 'Parado';
+    controle('humor').value = '';
+    controle('detalhe').checked = false;
+    controle('giro').value = botao.dataset.graus || '0';
+    angulo = +controle('giro').value * Math.PI / 180;
+    tempo = 0;
+    dados?.forEach(d => d.pose());
+    pausar();
+  };
+}
 function pedir() {
   if(visivel && dados && !pedido) pedido=requestAnimationFrame(pintar);
 }
 function pintar(agora) {
   pedido=0;
   if(!visivel) return;
-  if(rodando && antes) tempo+=Math.min((agora-antes)/1000,.08)/dados[0].duracao();
+  if(animado() && rodando && antes) tempo+=Math.min((agora-antes)/1000,.08)/dados[0].duracao();
   antes=agora;
   const w=Math.floor(tela.clientWidth/2),h=tela.clientHeight;
   if(!w || !h) return;
   const close=controle('detalhe').checked;
   if(tela.width!==Math.floor(2*w*renderer.getPixelRatio()) || tela.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(2*w,h,false);
+  if (!animado()) {
+    renderer.setScissor(w,0,w,h);
+    renderer.clear();
+  }
   dados.forEach((d,i)=>{
+    if(i && !animado()) return;
     d.quadro(tempo);
     // Acompanha a cabeça durante saltos e agachamentos.
     const k=d.altura/2, centro=close ? d.centro() : new T.Vector3(0,k,0);
@@ -125,7 +155,7 @@ function pintar(agora) {
     camera.position.set(4*Math.sin(angulo),0,4*Math.cos(angulo)).add(centro);camera.lookAt(centro);camera.updateProjectionMatrix();
     renderer.setViewport(i*w,0,w,h);renderer.setScissor(i*w,0,w,h);renderer.render(d.cena,camera);
   });
-  if(rodando) pedir();
+  if(animado() && rodando) pedir();
 }
 function pausar() {controle('pausa').textContent=rodando?'Pausar':'Reproduzir';antes=0;pedir();}
 controle('pausa').onclick=()=>{rodando=!rodando;pausar();};
@@ -134,7 +164,7 @@ controle('humor').onchange=()=>{dados?.forEach(d=>d.pose());pedir();};
 controle('detalhe').onchange=pedir;
 controle('giro').oninput=e=>{angulo=+e.target.value*Math.PI/180;pedir();};
 let inicio;
-tela.onpointerdown=e=>{tela.setPointerCapture(e.pointerId);inicio=[e.clientX,angulo];};
+tela.onpointerdown=e=>{if(!animado()) return;tela.setPointerCapture(e.pointerId);inicio=[e.clientX,angulo];};
 tela.onpointermove=e=>{
   if(!tela.hasPointerCapture(e.pointerId)||!inicio) return;
   const a=inicio[1]+(e.clientX-inicio[0])*8/tela.clientWidth;
