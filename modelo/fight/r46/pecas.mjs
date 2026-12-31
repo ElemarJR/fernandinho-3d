@@ -3,7 +3,7 @@ import { S, mix, limita, curva, normais, uni, cruz, sub, som } from './base.mjs'
 export const SOBR = { eixo: [[0.026, 1.450], [0.062, 1.463], [0.105, 1.479], [0.150, 1.4965], [0.176, 1.489], [0.197, 1.470]], meia: [[0.0085], [0.0125], [0.0135], [0.0125], [0.0085], [0.0008]] };
 // faixa que segue a testa, grossa no meio e fina na ponta. toca(x, y) devolve a altura da pele
 export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
-  const eixo = SOBR.eixo.map(([x, y], i) => { const t = i / (SOBR.eixo.length - 1); return [x, y + mix(dentro, fora, S(0, 0.95, t)) + 0.35 * Math.abs(dentro) * Math.sin(Math.PI * t) * (dentro > 0.01 ? 1 : 0)]; });
+  const eixo = SOBR.eixo.map(([x, y], i) => { const t = i / (SOBR.eixo.length - 1); return [x, y + mix(dentro, fora, S(0, 0.95, t)) + 0.16 * Math.abs(dentro) * Math.sin(Math.PI * t) * (dentro > 0.01 ? 1 : 0)]; });
   const N = 44, M = 10, P = [], I = [], C = [];
   for (let i = 0; i <= N; i++) { const t = i / N, a = curva(eixo, t), b = curva(eixo, Math.min(1, t + 0.01)), c0 = curva(eixo, Math.max(0, t - 0.01)), l = Math.max(0.0006, curva(SOBR.meia, t)[0] * Math.sqrt(S(-0.02, 0.07, t))), dx = b[0] - c0[0], dy = b[1] - c0[1], q = Math.hypot(dx, dy), n = [-dy / q, dx / q];
     for (let j = 0; j <= M; j++) { const v = (j / M) * 2 - 1, x = a[0] + n[0] * l * v, y = a[1] + n[1] * l * v, alto = 0.0105 * Math.min(1, l / 0.010) * Math.sqrt(Math.max(0, 1 - v * v)) + 0.0006, fio = 0.0007 * Math.sin(v * 13 + t * 9 + Math.sin(t * 31) * 0.8); P.push(lado * x, y, toca(lado * x, y) + alto + fio * (1 - v * v)); const k = 0.98 + 0.26 * v + 0.06 * Math.sin(v * 13 + t * 9); C.push(k, k, k); } }

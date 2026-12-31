@@ -27,12 +27,12 @@ export function moldar(P, I) {
   return deformador(pares.flatMap(([a, b]) => (Math.abs(a[0]) < 1e-6 ? [[a, b]] : [[a, b], [[-a[0], a[1], a[2]], [-b[0], b[1], b[2]]]])));
 }
 
-// expressões do jogo, com os controles faciais do Original. olhar: giro do olho em graus [para a esquerda dele, para cima]. sobr: quanto a sobrancelha sobe por dentro e por fora, em metros. arcada: largura e recuo dos dentes
+// expressões do jogo, com os controles faciais do Original. olhar: giro do olho em graus [para a esquerda dele, para cima]. sobr: quanto a sobrancelha sobe por dentro e por fora, em metros. canto: quanto o canto da boca cai. arcada: largura e recuo dos dentes
 export const EXPRESSOES = {
   neutro: { ...SORRISO, mouthSmile: 0.92, mouthLowerDown: 0.36 },
   defesa: { mouthSmile: 0.62, browDown: 1.15, mouthUpperUp: 0.62, mouthLowerDown: 0.62, eyeSquint: 0.75, noseSneer: 0.45, sobr: [-0.004, 0.002] },
   janelas: { ...SORRISO, mouthSmile: 1.06, browDown: 1.12, eyeSquint: 0.55, olhar: [0, -5], sobr: [-0.003, 0.003] },
-  susto: { browInnerUp: 1.0, browOuterUp: 0.3, eyeWide: 2.1, jawOpen: 0.5, mouthFrown: 1.35, mouthUpperUp: 0.5, mouthLowerDown: 0.9, mouthSmile: -0.12, olhar: [0, 13], sobr: [0.046, 0.004], arcada: [0.70, -0.014] },
+  susto: { browInnerUp: 1.0, browOuterUp: 0.3, eyeWide: 2.1, jawOpen: 0.62, mouthFrown: 1.35, mouthUpperUp: 0.5, mouthLowerDown: 0.9, mouthSmile: -0.12, olhar: [0, 13], sobr: [0.068, -0.020], canto: -0.046, arcada: [0.82, -0.014] },
   choque: { mouthSmile: 0.95, jawOpen: 0.95, mouthUpperUp: 0.6, mouthLowerDown: 0.4, eyeBlink: 1, eyeSquint: 0.6, browInnerUp: 0.5, browOuterUp: 0.6, sobr: [0.034, 0.018], arcada: [0.95, -0.020] },
   piscar: { ...SORRISO, eyeBlink: 1 },
   perfil: { ...SORRISO, browDown: 1.05 },
