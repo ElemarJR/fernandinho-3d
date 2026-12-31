@@ -152,6 +152,65 @@ for g in m:
                 peso = G(np.minimum(np.arange(440), 440 - np.arange(440)) / 8)
                 anel += (suave - anel) * peso[None, :, None]
                 v[:, -1] = v[:, 0]
+# As caras de perfil e costas da R43 usam ajustes próprios de câmera.
+# Transfere o pigmento das superfícies expostas para os vértices da malha única.
+ids = np.concatenate(
+    [
+        np.arange(g["i"], g["i"] + g["n"])
+        for g in m
+        if g["nome"].startswith(("Coroa", "Têmpora")) or g["nome"][:2].isdigit()
+    ]
+)
+
+
+def amostrar(arquivo, eixo, prof, sinal, consulta):
+    a = np.load(arquivo + ".npz")
+    pontos = a["p"][ids][:, [0, 2, 1]] * [1, 1, -1]
+    rgb = a["cor"][ids]
+    grade = pontos[:, [eixo, 1]]
+    dist = pontos[:, prof] * sinal
+    import bpy  # noqa: F401  Inicializa o módulo mathutils incluído no Blender.
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    tri = a["tri"][: int(a["partes"][0, 2])]
+    h = np.zeros(len(a["p"]), bool)
+    h[ids] = 1
+    tri = tri[h[tri[:, 0]]]
+    indices = np.zeros(len(a["p"]), int)
+    indices[ids] = np.arange(len(ids))
+    tri = indices[tri]
+    pts = np.column_stack((grade, dist))
+    tree = BVHTree.FromPolygons(pts.tolist(), tri.tolist(), all_triangles=True)
+    direcao = Vector((0, 0, -1))
+    hit = np.array([(tree.ray_cast(Vector((u, v, 1)), direcao)[2]) for u, v in consulta], dtype=object)
+    mask = hit != None
+    faces = tri[np.array(hit[mask], int)]
+    A, B, D = grade[faces].transpose((1, 0, 2))
+
+    def cross(a, b):
+        return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+
+    z = consulta[mask] - A
+    det = cross(B - A, D - A)
+    det[np.abs(det) < 1e-14] = 1e-14
+    b = np.clip(cross(z, D - A) / det, 0, 1)
+    e = np.clip(cross(B - A, z) / det, 0, 1)
+    cor = c[ids].copy() / 1.28
+    cor[mask] = np.einsum("ij,ijk->ik", np.stack([1 - b - e, b, e], 1), rgb[faces])
+    return cor
+
+
+x, h, z = p[ids].T
+# A distribuição original da pigmentação muda com a geometria da nuca.
+atras = S((-z - 0.105) / 0.172)
+B = amostrar("Costas", 0, 2, -1, np.stack([0.965 * x - 0.009, (h - 1.15) * 0.963 + 1.160], 1))
+l = B[:, 0].clip(0.012, 0.62)
+B = np.stack((l, 0.431 * l**1.06, 0.207 * l**1.105), 1)
+C = c[ids]
+c[ids] = mist(C, B * 1.28, atras * 0.91)
+z -= 0.018 * G((h - 1.54) / 0.19) * S((-z - 0.17) / 0.115)
+p[ids, 2] = z
 uv.tofile("fios.uv")
 d["p"] = (p[:, [0, 2, 1]] * [1, -1, 1]).astype("f")
 np.savez("Pente.npz", **d)

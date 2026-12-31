@@ -1,6 +1,6 @@
 # Fernandinho em repouso · R43
 
-[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.510 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
+[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.397 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
 
 A fonte é o [Blender aprovado](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43). A pose frontal define o corpo, a expressão e o cabelo. A profundidade da cabeça e a nuca incorporam medidas das vistas de perfil e costas da mesma escultura. Os ajustes de mandíbula, gola, mangas e solas permanecem fixos quando a câmera gira. A luz do Cycles fica gravada nas cores dos vértices e acompanha a superfície. A luz não muda quando o observador se move.
 
@@ -30,7 +30,7 @@ A iluminação é calculada antes da redução de polígonos. A suavização mis
 
 ## Arena animada
 
-O penteado usa a mesma geometria de partida nas duas versões da R43. A textura acompanha as mechas por coordenadas UV. As cores da pele e da roupa incluem luz e sombra do Cycles. O visualizador e a arena aplicam uma contribuição pequena da luz ambiente à versão animada.
+O penteado usa a mesma geometria de partida nas duas versões da R43. A textura acompanha as mechas por coordenadas UV. Na nuca, o script pente.py transfere a cor da superfície visível da pose Costas para a malha de giro, interpolando os vértices de cada triângulo. As cores da pele e da roupa incluem luz e sombra do Cycles. O visualizador e a arena aplicam uma contribuição pequena da luz ambiente à versão animada.
 
 Para gerar o [GLB animado](../animado.glb), continue no diretório temporário. Use o eximia-fight com suporte aos atributos UV da arena e as dependências instaladas com npm ci.
 

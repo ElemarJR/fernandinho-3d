@@ -1,6 +1,6 @@
-import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43b';
+import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43c';
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=estudio43b';
+import { modelo, expressao43 } from './arena.js?v=estudio43c';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -142,7 +142,7 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=2');
+  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=3');
   const info = cena.userData;
   if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
   return {

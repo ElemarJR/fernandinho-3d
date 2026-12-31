@@ -8,7 +8,7 @@ let arquivo, movimentos;
 const ler = (bytes) => loader.parseAsync(bytes.slice(0), '');
 export async function modelo(fight) {
   if (!fight) return ler(await window.modelo);
-  arquivo ??= fetch('modelo/fight/r43/animado.glb?v=estudio43b').then((r) => {
+  arquivo ??= fetch('modelo/fight/r43/animado.glb?v=estudio43c').then((r) => {
     if (!r.ok) throw Error('Falha ao baixar Fernandinho R43');
     return r.arrayBuffer();
   });

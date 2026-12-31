@@ -1,11 +1,11 @@
-import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43b';
+import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43c';
 // Um só canvas para a página inteira: a rolagem conduz a câmera na abertura,
 // e o mesmo boneco passa para o laboratório quando ele aparece.
 import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { modelo, expressao43 } from "./arena.js?v=estudio43b";
+import { modelo, expressao43 } from "./arena.js?v=estudio43c";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];
