@@ -9,6 +9,7 @@ import numpy as np
 from mathutils import Vector
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 from calibrar import recortes
 
@@ -32,6 +33,7 @@ s.render.resolution_x = s.render.resolution_y = int(os.getenv("SIZE", s.render.r
 s.cycles.samples = int(os.getenv("SPP", s.cycles.samples))
 pegadas = bpy.data.collections["11 · Pegadas"].objects
 assert len(pegadas) == 10
+selecoes = {}
 for o in pegadas:
     assert o.modifiers["Articulação"].object == rig
     pontas = [g for g in o.vertex_groups if g.name.startswith("Ponta · ")]
@@ -57,6 +59,7 @@ for o in pegadas:
         sel = qual == i
         assert sel.sum() > 10
         assert connected_components(g[sel][:, sel], directed=False, return_labels=False) == 1
+    selecoes[o.name] = qual
     u, v = qual[a.T]
     assert not ((u >= 0) & (v >= 0) & (u != v)).any(), o.name
 for j, n in enumerate(recortes):
@@ -83,7 +86,21 @@ for j, n in enumerate(recortes):
     assert all(np.isfinite(np.array(b.matrix)).all() for b in rig.pose.bones)
     assert all(np.isfinite(np.array(ob.matrix_world)).all() for ob in s.objects)
     assert abs(sup.matrix_world.determinant()) > 8
-    assert sum(not o.hide_render for o in bpy.data.collections["11 · Pegadas"].objects) == (2)
+    visiveis = [o for o in pegadas if not o.hide_render]
+    assert len(visiveis) == 2
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in visiveis:
+        assert ("Repouso" if j < 4 else n) in ob.name
+        avaliado = ob.evaluated_get(dg)
+        qual = selecoes[ob.name]
+        xyz = np.empty((len(qual), 3), "f")
+        avaliado.data.vertices.foreach_get("co", xyz.ravel())
+        xyz = xyz @ np.array(avaliado.matrix_world.to_3x3()).T
+        # Distância entre vértices das seleções após a deformação do esqueleto.
+        # Esta amostragem não certifica colisões entre todas as faces.
+        minimo = min(cKDTree(xyz[qual == i]).query(xyz[qual > i])[0].min() for i in range(4))
+        print(ob.name, "distância mínima entre amostras de pontas", round(1000 * minimo, 2), "mm")
+        assert minimo > 0.0005, ob.name
     for ob in bpy.data.collections["10 · Flexão e caimento"].objects:
         assert ob.hide_render == (j < 4)
         assert ob.modifiers["Articulação"].object == rig
