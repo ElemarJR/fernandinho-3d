@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { fibra } from './fibra.mjs';
 import fs from 'node:fs';
 const [origem, saida, pasta = '../eximia-fight', percentual = '0.29'] = process.argv.slice(2);
 const require = createRequire(resolve(pasta, 'package.json'));
@@ -63,10 +64,20 @@ const mat = d
   .createMaterial('Cycles')
   .setDoubleSided(true)
   .setExtension('KHR_materials_unlit', d.createExtension(KHRMaterialsUnlit).createUnlit());
+const fios = fs.readFileSync('fios.uv');
+const uv = new Float32Array(fios.buffer, fios.byteOffset, n * 2);
+const tecido = new Float32Array(q * 2);
+for (let v = 0; v < n; v++)
+  if (remap[v] < q) {
+    tecido[remap[v] * 2] = uv[v * 2];
+    tecido[remap[v] * 2 + 1] = uv[v * 2 + 1];
+  }
+mat.setBaseColorTexture(await fibra(d, require('sharp')));
 const prim = d
   .createPrimitive()
   .setMaterial(mat)
   .setIndices(attr(indices, 'SCALAR'))
+  .setAttribute('TEXCOORD_0', attr(tecido, 'VEC2'))
   .setAttribute('POSITION', attr(compactar(pos)))
   .setAttribute('COLOR_0', attr(compactar(rgb)));
 scene.addChild(d.createNode(info.pose).setMesh(d.createMesh().addPrimitive(prim)));

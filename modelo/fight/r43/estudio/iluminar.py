@@ -8,6 +8,24 @@ import numpy as np
 b.ops.wm.open_mainfile(filepath=sys.argv[1])
 s = b.context.scene
 s.frame_set(int(sys.argv[2]))
+if len(sys.argv) > 4:
+    expressao = sys.argv[4]
+    for ob in s.objects["Encaixe R40"].children:
+        if ob.type != "MESH" or not ob.data.shape_keys:
+            continue
+        ch = ob.data.shape_keys
+        ch.animation_data_clear()
+        for k in list(ch.key_blocks)[1:]:
+            if k.name != "Nuca · encaixe Fight":
+                k.value = float(k.name == expressao)
+    for mat in b.data.materials:
+        if mat.name not in ("Pele · cor de estúdio", "Castanho · fibra", "Olhos", "Esmalte"):
+            continue
+        mat.node_tree.animation_data_clear()
+        for n in mat.node_tree.nodes:
+            if n.type == "MIX_RGB" and n.inputs[2].is_linked:
+                n.inputs[0].default_value = float(n.inputs[2].links[0].from_node.layer_name == expressao)
+    b.context.view_layer.update()
 dg = b.context.evaluated_depsgraph_get()
 inicio = time.time()
 objs = []

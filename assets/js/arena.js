@@ -8,19 +8,25 @@ let arquivo, movimentos;
 const ler = (bytes) => loader.parseAsync(bytes.slice(0), '');
 export async function modelo(fight) {
   if (!fight) return ler(await window.modelo);
-  arquivo ??= fetch('modelo/fight/r43/fernandinho.glb?v=ef8fa56').then((r) => {
+  arquivo ??= fetch('modelo/fight/r43/animado.glb?v=estudio43b').then((r) => {
     if (!r.ok) throw Error('Falha ao baixar Fernandinho R43');
     return r.arrayBuffer();
   });
   movimentos ??= loader.loadAsync('modelo/fight/r43/movimentos.glb').then((g) => g.animations);
   const g = await ler(await arquivo);
-  if (g.scene.userData.revisao !== 'R43') throw Error('Versão da arena incorreta');
+  if (g.scene.userData.revisao !== 'R43' || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
   g.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.material.roughness = 0.93;
-    if (o.name === 'cabelo') o.material.color.setRGB(0.9, 0.82, 0.76);
-    if (o.name === 'cabeca') o.material.color.setRGB(0.98, 0.94, 0.97);
+    // A luz do Cycles acompanha os vértices durante a animação.
+    o.material.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `outgoingLight = mix(diffuseColor.rgb + totalEmissiveRadiance, outgoingLight, .08);
+         #include <opaque_fragment>`,
+      );
+    };
   });
   return g;
 }

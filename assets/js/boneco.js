@@ -1,10 +1,11 @@
+import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43b';
 // Um só canvas para a página inteira: a rolagem conduz a câmera na abertura,
 // e o mesmo boneco passa para o laboratório quando ele aparece.
 import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { modelo, expressao43 } from "./arena.js?v=estudio43a";
+import { modelo, expressao43 } from "./arena.js?v=estudio43b";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];
@@ -302,6 +303,7 @@ function iniciar() {
     laptop = new THREE.Group();
     maoEsquerda.add(laptop);
     new GLTFLoader().loadAsync(window.pastaModelo + "laptop.glb?v=3").then((g) => {
+      if (window.versaoFight) notebookAnimado(THREE, g);
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true;
@@ -325,7 +327,9 @@ function iniciar() {
     materiais.push(m);
     if (m.name === "cabelo") Object.assign(m, { transparent: true, alphaTest: 0.04, depthWrite: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3000 });
     const forca = lente ? 0 : /pele/.test(m.name) ? 0.24 : /cabelo|fios/.test(m.name) ? 0.2 : /oculos|metal/.test(m.name) ? 0.1 : /olho|dente|lingua|palpebra|botao/.test(m.name) ? 0 : /tenis/.test(m.name) ? 0.12 : 0.42;
-    m.onBeforeCompile = (s) => {
+    const anterior = m.onBeforeCompile;
+    m.onBeforeCompile = (s, renderer) => {
+      anterior.call(m, s, renderer);
       const tv = VISTA[m.name], dv = desenhoDe((tv || "rosto") + (tv === "orelha" ? m.userData.lado || "" : "")), doCorpo = /^(shirt|collar|pants|arm|upper|sole)$/.test(tv);
       Object.assign(s.uniforms, { uVista: doCorpo ? uCorpo : uVista, uOlho, uBoca, uPisca, uTem: dv.tem, uDesenho: dv.mapa }, comum, { uRepouso: { value: repouso }, uForca: { value: forca } });
       s.vertexShader = "varying vec3 vP; varying float vMundoY; uniform mat4 uRepouso;\n" + s.vertexShader

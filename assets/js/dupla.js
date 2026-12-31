@@ -1,5 +1,6 @@
+import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43b';
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=estudio43a';
+import { modelo, expressao43 } from './arena.js?v=estudio43b';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -24,6 +25,7 @@ const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 async function carregar(fight) {
   const pasta = fight ? 'modelo/fight/' : 'modelo/';
   const [g, arma] = await Promise.all([modelo(fight), gltf.loadAsync(pasta + 'laptop.glb')]);
+  if (fight) notebookAnimado(T, arma);
   const cena = new T.Scene(),
     luz = new T.DirectionalLight(0xfff0dc, fight ? 2.02 : 1.55);
   luz.position.set(fight ? -2.3 : -2, 4, 4);
@@ -140,7 +142,7 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=1');
+  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=2');
   const info = cena.userData;
   if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
   return {
