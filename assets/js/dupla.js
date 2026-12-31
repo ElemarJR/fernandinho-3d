@@ -1,7 +1,7 @@
 import { luzDosFios } from '../../modelo/fight/r43/fios.js';
 import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43f';
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=estudio43f';
+import { modelo, expressao43 } from './arena.js?v=r44';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -10,7 +10,7 @@ const tela = area.querySelector('canvas'),
   aviso = area.querySelector('output');
 const controle = (id) => area.querySelector('#' + id);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const versaoAtiva = window.versaoFight ? 'Fight · Arena R43' : 'Versão Original';
+const versaoAtiva = window.versaoFight ? 'Fight · Arena R44' : 'Versão Original';
 for (const label of document.querySelectorAll('#variante, #versao-capa')) label.textContent = versaoAtiva;
 for (const botao of document.querySelectorAll('#mexa [data-a]'))
   controle('gesto').add(new Option(botao.textContent, botao.dataset.a));
@@ -157,12 +157,12 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=6');
+  const { scene: cena } = await gltf.loadAsync('modelo/fight/r44/estudio/Livre.glb?v=1');
   const info = cena.userData;
   cena.traverse((o) => {
     if (o.isMesh) o.material.onBeforeCompile = luzDosFios;
   });
-  if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
+  if (info.pose !== 'Livre' || info.revisao !== 'R44') throw Error('Estudo R44 ausente');
   return {
     cena,
     info,
@@ -190,7 +190,7 @@ function mostrar(valor) {
     b.setAttribute('aria-pressed', b.dataset.modelo === valor);
   tela.setAttribute(
     'aria-label',
-    { original: 'Original', fight: 'Fight R43', dupla: 'Original à esquerda e Fight R43 à direita' }[valor],
+    { original: 'Original', fight: 'Fight R44', dupla: 'Original à esquerda e Fight R44 à direita' }[valor],
   );
   const lab = controle('lab');
   if (lab) lab.href = 'laboratorio.html?versao=' + (modo === 'original' ? 'original' : 'fight') + '#mexa';
@@ -238,7 +238,7 @@ async function trocar(fonte) {
     controles.hidden = est;
     controles.disabled = est;
     controle('baixarPose').hidden = !est;
-    controle('versao3d').textContent = est ? 'FIGHT · R43' : 'FIGHT · ARENA';
+    controle('versao3d').textContent = est ? 'FIGHT · R44' : 'FIGHT · ARENA';
     if (est) base.pose('Parado');
     else dados.forEach((d) => d.pose());
     tempo = 0;

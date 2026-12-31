@@ -9,13 +9,13 @@ let arquivo, movimentos;
 const ler = (bytes) => loader.parseAsync(bytes.slice(0), '');
 export async function modelo(fight) {
   if (!fight) return ler(await window.modelo);
-  arquivo ??= fetch('modelo/fight/r43/animado.glb?v=estudio43f').then((r) => {
-    if (!r.ok) throw Error('Falha ao baixar Fernandinho R43');
+  arquivo ??= fetch('modelo/fight/r44/animado.glb?v=1').then((r) => {
+    if (!r.ok) throw Error('Falha ao baixar Fernandinho R44');
     return r.arrayBuffer();
   });
   movimentos ??= loader.loadAsync('modelo/fight/r43/movimentos.glb').then((g) => g.animations);
   const g = await ler(await arquivo);
-  if (g.scene.userData.revisao !== 'R43' || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
+  if (g.scene.userData.revisao !== 'R44' || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
   g.scene.traverse((o) => {
     if (!o.isMesh) return;

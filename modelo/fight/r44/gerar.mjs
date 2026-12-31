@@ -179,7 +179,9 @@ const caixa = (P, ids) => {
     p = m.listPrimitives()[0],
     P = solto(p.getAttribute('POSITION')),
     J = p.getAttribute('JOINTS_0').getArray().slice(),
-    W = solto(p.getAttribute('WEIGHTS_0'));
+    W = solto(p.getAttribute('WEIGHTS_0')),
+    C = solto(p.getAttribute('COLOR_0')),
+    kc = C.length / (P.length / 3);
   const skin = raiz.listNodes().find((o) => o.getMesh() === m).getSkin(),
     ossos = skin.listJoints().map((o) => o.getName().replace(/[:_]/g, '')),
     ibm = skin.getInverseBindMatrices();
@@ -218,6 +220,18 @@ const caixa = (P, ids) => {
       console.log(nome, 'afinado sob a manga:', n, 'de', Q.length / 3);
     }
   };
+  // Debaixo do braço e na dobra da barra a luz gravada é quase preta. Com a manga esticada ou o braço erguido,
+  // isso fica à mostra: a sombra passa a ser um tom mais escuro do tecido do tronco.
+  {
+    const luma = (o, i = 0) => 0.3 * o[i] + 0.55 * o[i + 1] + 0.15 * o[i + 2],
+      tronco = pecas(p).sort((a, b) => b.length - a.length)[0].sort((a, b) => luma(C, kc * a) - luma(C, kc * b)),
+      meio = tronco.slice((tronco.length * 0.5) | 0, (tronco.length * 0.8) | 0),
+      pano = [0, 1, 2].map((j) => meio.reduce((s, i) => s + C[kc * i + j], 0) / meio.length);
+    for (let i = 0; i < C.length; i += kc) {
+      const y = luma(C, i) / luma(pano), f = 1 - S(0.35, 0.95, y);
+      for (let j = 0; j < 3; j++) C[i + j] = C[i + j] * (1 - f) + pano[j] * (0.66 + 0.34 * Math.min(1, y)) * f;
+    }
+  }
   for (const lado of ['Left', 'Right']) {
     const braco = junta(lado + 'Arm'), ante = junta(lado + 'ForeArm'), eixo = vec3(ante.p, braco.p), L = Math.hypot(...eixo);
     const u = eixo.map((v) => v / L);
@@ -254,6 +268,7 @@ const caixa = (P, ids) => {
 {
   const tx = raiz.listTextures().find((t) => t.getName() === 'Fibras'),
     { data, info } = await sharp(tx.getImage()).removeAlpha().raw().toBuffer({ resolveWithObject: true }),
+    original = Buffer.from(data),
     { width: W, height: H } = info,
     F = 8, w = W / F, h = H / F;
   // 1. onde a projeção pegou pele: tom rosado ou avermelhado, que o cabelo dele não tem
@@ -307,6 +322,18 @@ const caixa = (P, ids) => {
     const q = 0.72 + 0.28 * m; // fora das manchas, um pouco do tom original
     for (let j = 0; j < 3; j++) data[3 * i + j] = data[3 * i + j] * (1 - q) + cor[j] * q;
   }
+  // Os cantos brancos e o quadrado cinza não são cabelo: rosto, roupa e fios do arrepio têm a cor nos vértices
+  // e leem esses pontos para não mudar. Cada um existe nas três leituras. O canto atravessa a borda da imagem.
+  const volta = (x0, x1, y0, y1) => {
+    for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+      const i = 3 * (((y + H) % H) * W + ((x + W) % W));
+      original.copy(data, i, i, i + 3);
+    }
+  };
+  const D = (W * 2) / 3;
+  for (const [x, y] of [[0, 0], [0, H / 2], [D, 0]]) volta(x - 4, x + 8, y - 4, y + 6);
+  for (const y of [0, H / 2]) volta(992, 1052, y, y + 32);
+  volta(D, D + 32, 992, 1052);
   console.log('atlas:', ((100 * trocados) / (W * H)).toFixed(1) + '% era pele');
   tx.setImage(await sharp(data, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 88, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer());
 }
