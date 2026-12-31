@@ -37,6 +37,36 @@
 #dupla .angulos button[aria-pressed=true]{color:#071b46;background:var(--ciano)}
 #dupla fieldset[hidden]{display:none}
 #dupla .giro3d{margin-top:14px}
-.giro3d.estudo canvas{cursor:default;clip-path:inset(0 50% 0 0)}
-#render43{position:absolute;top:5%;right:0;width:50%;height:90%;object-fit:contain;pointer-events:none}
-@media(max-width:740px){#dupla .angulos button{padding:8px 10px;font-size:13px}#dupla .angulos{gap:6px}#render43{width:68%;right:-9%}}
+#dupla .modelos{display:flex;gap:4px;border:1px solid #325698;border-radius:40px;background:#091740;width:fit-content;padding:5px;margin:25px auto 16px}
+#dupla .modelos button{border:0;border-radius:34px;padding:12px 24px;background:transparent;min-width:0;font-size:16px}
+#dupla .modelos button[aria-pressed=true]{background:var(--ciano);color:#071b46}
+.giro3d canvas{touch-action:none}
+.giro3d:not([data-modo=dupla])::after{display:none}
+.giro3d[data-modo=original] b+b,.giro3d[data-modo=fight] b:first-of-type{display:none}
+.giro3d[data-modo=fight] b+b{left:20px}
+#dupla .giro3d:not([data-modo=dupla]){background:radial-gradient(ellipse at 50% 48%,#234bc4,#061244 75%)}
+.lente{position:absolute;right:12px;bottom:12px;display:flex;gap:5px}
+#dupla .lente button{min-width:40px;padding:0;height:40px;font-size:22px;background:#071b46db}
+#dupla .angulos{margin:12px 0 18px}
+#dupla button:hover{border-color:var(--ciano)}
+@media(max-width:740px){
+ #dupla .angulos button{padding:9px 10px;font-size:13px}
+ #dupla .angulos{gap:6px}
+ #dupla .modelos{width:100%;justify-content:center}
+ #dupla .modelos button{flex:auto;padding:11px 4px;font-size:13px}
+ #dupla .giro3d:not([data-modo=dupla]) canvas{height:420px}
+ .giro3d b{font-size:11px;top:10px;left:12px}
+ .lente{right:8px;bottom:8px}
+ #dupla .lente button{min-width:35px;height:35px}
+}
+@media(max-width:740px){
+ #dupla .giro3d{padding-bottom:50px}
+ .giro3d::after{bottom:50px}
+ .lente{right:0;left:0;justify-content:center}
+}
+.angulos .curto{display:none}
+@media(max-width:520px){
+ .angulos .longo{display:none}
+ .angulos .curto{display:inline}
+ #dupla .angulos button{padding:10px 7px;font-size:12px;flex:auto}
+}

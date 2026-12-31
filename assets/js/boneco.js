@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { MeshoptDecoder } from "./lib/meshopt_decoder.module.js";
+import { modelo, expressao43 } from "./arena.js?v=livre43";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];
@@ -170,7 +170,7 @@ function iniciar() {
   const camera = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
     cameraLab = new THREE.PerspectiveCamera(ABERTURA, 1, 4, 140),
     orbita = new OrbitControls(cameraLab, tela);
-  Object.assign(orbita, { enableDamping: true, enablePan: false, enableZoom: false, minDistance: 3 * LENTE, maxDistance: 22 * LENTE, maxPolarAngle: 1.6, enabled: false });
+  Object.assign(orbita, { enableDamping: true, enablePan: true, enableZoom: true, minDistance: 3 * LENTE, maxDistance: 22 * LENTE, maxPolarAngle: Math.PI - .02, enabled: false });
   tela.style.touchAction = "pan-y";
 
   let mixer, atual, lugar, corpo, quadril, maoEsquerda, laptop, mixerLaptop, acoesLaptop = {}, cabeca, pescoco, olhos = [], ossos;
@@ -506,7 +506,7 @@ function iniciar() {
     orbita.enabled = noLab;
     novo.prepend(tela);
     tela.style.pointerEvents = noLab ? "auto" : "none";
-    tela.style.touchAction = "pan-y";
+    tela.style.touchAction = noLab ? "none" : "pan-y";
     if (corpo) tocar(noLab ? um(".movimentos [aria-pressed=true]").dataset.a : animacaoDoCapitulo());
     medir();
     if (noLab && !cam.lab) {
@@ -604,6 +604,10 @@ function iniciar() {
           const i = m.morphTargetDictionary[n];
           if (i !== undefined) m.morphTargetInfluences[i] = Math.min(1, m.base[i] + quer[n]);
         }
+      }
+      if (window.versaoFight) {
+        const escolha = noLab ? Object.keys(alvo).find(e => alvo[e]) : susto > 0 ? "susto" : "";
+        expressao43(morfos, atual?.getClip().name, escolha, atual?.time || 0);
       }
       corpo.updateMatrixWorld(true);
       for (const o of olhos.concat(cabeca, pescoco)) (o.base ||= new THREE.Quaternion()).copy(o.quaternion);
@@ -766,7 +770,7 @@ function iniciar() {
       tela.toBlob((arquivo) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(arquivo);
-        a.download = "fernandinho.png";
+        a.download = window.versaoFight ? "fernandinho-fight-r43.png" : "fernandinho-original.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       });
@@ -780,8 +784,7 @@ function iniciar() {
   medidor.observe(arte);
   medidor.observe(lab);
   volta();
-  window.modelo
-    .then((b) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b, ""))
+  modelo(window.versaoFight)
     .then(async (g) => {
       if (window.versaoFight) g.scene.scale.setScalar(0.90);
       const malhas = [], vistos = new Set();

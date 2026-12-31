@@ -12,7 +12,9 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 ## Duas versões
 
-A [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla) mostra Original e Fight em quatro ângulos. A aba de animações mantém o catálogo da R34.
+Na [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla), escolha Original, Lado a lado ou Fight R43. Arraste para girar. A roda do mouse ou a pinça ajustam o zoom. O botão direito ou dois dedos deslocam a câmera. Use as setas, +, − e Home com o quadro em foco.
+
+A comparação e o laboratório Fight usam a geometria da arena R43. Os 20 movimentos do catálogo Fight vêm de [um GLB separado sem malhas](modelo/fight/r43/movimentos.glb). Para regenerá-lo com o eximia-fight ao lado e suas dependências instaladas, execute `node modelo/fight/r43/movimentos.mjs`.
 
 - **Original** segue a ficha inicial. Os caminhos dos arquivos originais continuam disponíveis.
 - **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. O [GLB da arena R43](modelo/fight/r43/fernandinho.glb) vem do Blender e recebe as poses do jogo em tempo real. Confira [20 vistas e poses](modelo/fight/r43/poses.jpg). Para a R34 animada, veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
