@@ -10,6 +10,7 @@ from simetria import simetria
 
 origem, saida = map(Path, sys.argv[1:])
 saida.mkdir(exist_ok=True)
+(saida / "fibra.png").write_bytes(Path("fibra.png").read_bytes())
 dados = json.loads((origem / "malhas.json").read_text())
 ossos = dados["ossos"]
 marcas = json.loads(Path("marcas.json").read_text())

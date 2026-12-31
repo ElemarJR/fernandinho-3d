@@ -1,6 +1,7 @@
 """Penteado da R43 no espaço da malha. A direção acompanha cada faixa de vértices do Blender."""
 
 import json
+from textura import gravar, luz_cabelo
 
 import numpy as np
 from numpy import cos, pi, sin
@@ -36,9 +37,6 @@ for g in m:
     P = p[i:j]
     C = c[i:j]
     x, h, z = P.T
-    if nome.startswith("Arrepio"):
-        t, r = np.indices((49, 85)).reshape(2, -1)
-        uv[i:j] = np.stack([t / 48 + 0.081 * sin(r / 18 + i), 0.12 + 0.765 * r / 84], 1)
     if nome.startswith("Face"):
         # Evita a exposição do couro cabeludo na lateral e no vértice.
         k = S((h - 1.54) / 0.19) * S((0.24 - z) / 0.12)
@@ -75,20 +73,6 @@ for g in m:
             u = r / 164
             ang = t / 440 * 2 * pi
             w = ang + 0.22 * sin(u * 4.45 + ang * 2) + 0.108 * sin(6 * u - ang * 3) + 0.10 * u
-            # Canaletas que se curvam da coroa até a nuca.
-            uv[i:j] = np.stack(
-                [
-                    (
-                        3 * w
-                        + 0.12 * sin(6 * ang - 3 * u)
-                        + 0.09 * sin(9 * ang + 4 * u)
-                        + 0.37 * sin(9 * u + ang)
-                    )
-                    / (2 * pi),
-                    0.12 + 0.765 * u,
-                ],
-                1,
-            )
             fase = 13 * w + 0.78 * sin(4 * ang + 5 * u) + 0.46 * sin(6 * w + u * 2)
             relevo = 0.7 * sin(fase) + 0.33 * sin(2 * fase + u * 5) + 0.18 * sin(4 * fase - u * 2)
             k = S(u / 0.31) * S((1.03 - u) / 0.19)
@@ -107,7 +91,6 @@ for g in m:
             u = r / 163
             ang = t / 104 * 2 * pi
             w = ang + 0.21 * sin(4.2 * u + i) + 0.105 * cos(2 * ang + i) + 0.29 * u
-            uv[i:j] = np.stack([w / (2 * pi), 0.12 + 0.765 * u], 1)
             centro = P.reshape(105, 164, 3).mean(0)[r]
             k = sin(u * pi) ** 0.63
             relevo = sin(6 * w) + 0.52 * sin(12 * w + 2 * u) + 0.26 * sin(22 * w - 3 * u)
@@ -432,6 +415,111 @@ x[sel] *= 1 + fim * (0.015 * G((u + 0.053) / 0.052) - 0.024 * G((u - 0.036) / 0.
 z[sel] -= fim * 0.008 * G((u - 0.032) / 0.04)
 # Arredonda o recorte da costeleta em ambos os perfis.
 h += 0.006 * S((1.381 - h) / 0.032) * G((z - 0.099) / 0.041)
+# O arco lateral vem dos mesmos anéis da pose de perfil.
+for g in m:
+    if not g["nome"][:2].isdigit():
+        continue
+    i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+    a = g["nome"][:2]
+    k = 0.88 if a in ("01", "02") else 0.64
+    z[i] += (P[i, 2] - z[i]) * k
+    h[i] += (P[i, 1] - h[i]) * (0.58 if a in ("01", "02") else 0.23)
+    if a in ("01", "02"):
+        z[i] += 0.021 * S((z[i] - 0.183) / 0.094)
+        x[i] += 0.039
+    if a in ("05", "06", "07"):
+        h[i] += 0.013
+        z[i] -= 0.018
+# Faz a coroa subir até a tangente da primeira onda.
+h += 0.028 * G((z - 0.18) / 0.079) * G((h - 1.786) / 0.054)
+z += 0.018 * G((h - 1.772) / 0.051) * G((z - 0.188) / 0.082)
+# Continuidade da crista e da mecha esquerda.
+h += 0.015 * G((z - 0.157) / 0.032) * G((h - 1.840) / 0.039)
+h -= 0.026 * S((abs(x) - 0.103) / 0.125) * S((h - 1.739) / 0.076) * S((z - 0.023) / 0.12)
+z -= 0.014 * S((z - 0.255) / 0.07)
+h += 0.009 * G((h - 1.665) / 0.052) * G((z - 0.206) / 0.05)
+k = S((0.17 - abs(x)) / 0.108) * S((z - 0.14) / 0.129)
+x += 0.023 * k
+h += 0.010 * G((h - 1.692) / 0.049) * k
+# Reúne as pontas sem perder a volta inferior da onda.
+for g in m:
+    if g["nome"].startswith(("01", "02")):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        z[i] += 0.003 * G((h[i] - 1.719) / 0.042)
+    if g["nome"].startswith(("05", "06", "07")):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        z[i] -= 0.006
+        x[i] *= 0.96
+    if g["nome"].startswith("Têmpora"):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        k = S((x[i] + z[i] - 0.342) / 0.119) * S((h[i] - 1.55) / 0.148)
+        x[i] -= 0.037 * k
+        z[i] -= 0.051 * k
+        h[i] -= 0.016 * k
+# Elimina o vinco no centro da onda frontal.
+z += 0.013 * G((h - 1.698) / 0.054) * G((z - 0.279) / 0.041)
+# Transição da curva frontal para o topo.
+h += 0.013 * G((z - 0.248) / 0.04) * G((h - 1.773) / 0.046)
+z -= 0.009 * G((h - 1.701) / 0.035) * S((z - 0.235) / 0.085)
+# Devolve volume à ponta no encontro com a testa.
+z += 0.009 * G((h - 1.689) / 0.029) * S((z - 0.248) / 0.064)
+h -= 0.014 * G((h - 1.805) / 0.044) * G((z - 0.262) / 0.046)
+h += 0.012 * G((h - 1.813) / 0.066) * G((z - 0.18) / 0.061)
+# Faz a ponta da têmpora acompanhar a testa.
+for g in m:
+    if g["nome"].startswith(("05", "06")):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        z[i] += 0.018 * G((h[i] - 1.663) / 0.085)
+    if g["nome"].startswith("Face"):
+        f = slice(g["i"], g["i"] + g["n"])
+        X, H, Z = p[f].T
+        peso = G((X + 0.166) / 0.051) * G((H - 1.674) / 0.084) * S((Z - 0.116) / 0.074)
+        c[f] = mist(c[f], np.minimum(c[f], [0.715, 0.256, 0.144]), peso)
+        Z -= 0.008 * peso
+    if g["nome"].startswith("Têmpora"):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        k = S((z[i] - x[i] - 0.339) / 0.117) * S((h[i] - 1.61) / 0.148)
+        x[i] += 0.032 * k
+        z[i] -= 0.034 * k
+        h[i] -= 0.009 * k
+# Arco entre o topete e a primeira mecha.
+h -= 0.019 * G((z - 0.204) / 0.067) * S((h - 1.745) / 0.086)
+h += 0.013 * G((z - 0.243) / 0.052) * G((h - 1.769) / 0.069)
+z += 0.009 * G((h - 1.73) / 0.042) * S((z - 0.227) / 0.085)
+# Arredonda a curva de retorno sobre a testa.
+z += 0.011 * G((h - 1.705) / 0.029) * S((z - 0.204) / 0.085)
+h += 0.009 * G((z - 0.16) / 0.037) * S((h - 1.75) / 0.073)
+z -= 0.018 * G((x + 0.147) / 0.065) * G((h - 1.717) / 0.068) * S((z - 0.142) / 0.083)
+x += 0.011 * G((x + 0.147) / 0.043) * G((h - 1.655) / 0.039) * S((z - 0.148) / 0.069)
+# O cabelo fecha o espaço entre o contorno posterior da orelha e a nuca.
+i = sel
+k = S((r - 120) / 35) * S((-x[i] - 0.104) / 0.082) * G((z[i] + 0.134) / 0.046) * G((h[i] - 1.33) / 0.086)
+z[i] += 0.042 * k
+x[i] -= 0.012 * k
+h[i] -= 0.012 * k
+# Une a raiz esquerda ao retorno inferior sem alargar a silhueta.
+k = G((h - 1.707) / 0.067) * G((z - 0.236) / 0.062) * S((-x + 0.027) / 0.143)
+z += 0.028 * k
+x -= 0.012 * k
+h -= 0.007 * k
+# Assenta a base da onda na risca, fazendo a ponta curta passar por baixo.
+for g in m:
+    if g["nome"].startswith(("01", "02", "07")):
+        i = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
+        u = np.tile(np.linspace(0, 1, 164), 105)
+        if g["nome"].startswith("07"):
+            z[i] -= 0.024 * S((u - 0.41) / 0.21)
+        else:
+            k = G((u - 0.147) / 0.178)
+            x[i] -= 0.032 * k
+            z[i] += 0.047 * k
+            h[i] -= 0.020 * k
+# Suaviza a linha do cabelo entre a divisão e a têmpora.
+k = G((x + 0.158) / 0.045) * G((h - 1.682) / 0.045) * S((z - 0.16) / 0.056)
+x -= 0.012 * k
+z -= 0.007 * k
+z += 0.016 * G((x + 0.116) / 0.058) * G((h - 1.714) / 0.026) * S((z - 0.129) / 0.069)
+z += 0.011 * G((z - 0.252) / 0.044) * G((h - 1.757) / 0.046)
 p[ids] = np.stack([x, h, z], 1)
 B, b, _ = amostrar("Costas", 0, 2, -1, np.stack([x * 0.965, (h - 1.17) * 0.952 + 1.181], 1))
 L, acerto, xl = amostrar("Perfil", 2, 0, 1, np.stack([z * 0.975 - 0.003, (h - 1.17) * 0.981 + 1.179], 1))
@@ -457,6 +545,62 @@ for g in m:
 C *= 1 + 0.142 * S((z - 0.087) / 0.137)[:, None]
 # Recupera os meios-tons da costeleta.
 C *= 1 - 0.194 * (G((h - 1.527) / 0.086) * G((z - 0.057) / 0.096))[:, None]
+# Registra nos vértices as altas luzes e a oclusão do Cycles.
+posterior = luz_cabelo("Costas", -x * 1.01, 1.164 + (h - 1.19) * 1.021)
+perfil = luz_cabelo("Perfil", 0.009 * abs(x) - z, h - 0.009)
+frontal = luz_cabelo("Frontal", x, h + 0.012 * S((h - 1.715) / 0.109))
+faixa = S((h - 1.506) / 0.184)
+frente = faixa * S((z - 0.066) / 0.126)
+lateral = S((x - 0.082) / 0.104) * S((h - 1.554) / 0.134)
+lateral = np.maximum(lateral, S((abs(x) - 0.062) / 0.122) * S((0.015 - z) / 0.14))
+lateral *= 1 - S((z - 0.046) / 0.092) * S((1.736 - h) / 0.112)
+lateral *= S((0.275 - z) / 0.071)
+C = mist(C, perfil, lateral)
+C = mist(C, frontal, frente * S((0.222 - x) / 0.094))
+C = mist(C, posterior, S((-z - 0.113) / 0.127))
+onda = S((x + 0.005) / 0.132) * S((z - 0.09) / 0.11) * S((h - 1.625) / 0.058)
+onda *= S((0.326 - z) / 0.044)
+C = mist(C, perfil, onda * 0.82)
+C = mist(
+    C,
+    frontal,
+    S((z - 0.082) / 0.092) * S((h - 1.635) / 0.101) * S((0.234 - x) / 0.098) * S((0.296 - z) / 0.054),
+)
+# Controle dos reflexos na raiz da franja.
+C *= 1 - 0.35 * (G((x + 0.141) / 0.033) * G((h - 1.68) / 0.065) * S((z - 0.147) / 0.069))[:, None]
+C = np.minimum(C, C[:, 0:1] * [1, 0.502, 0.244])
+gravar(m, p, uv)
+# As raízes recebem a sombra da onda.
+k = G((x + 0.176) / 0.047) * G((h - 1.672) / 0.069) * S((z - 0.119) / 0.08)
+C = mist(C, np.minimum(C, [0.329, 0.138, 0.068]), k)
+# Acabamento da raiz do topete.
+k = S((x - 0.008) / 0.093) * S((z - 0.174) / 0.060) * S((h - 1.622) / 0.060) * S((1.778 - h) / 0.076)
+onda = luz_cabelo("Perfil", 0.009 * abs(x) - z * 0.945, h - 0.007)
+C = mist(C, onda, 0.95 * k)
+C = np.minimum(C, C[:, 0:1] * [1, 0.493, 0.225])
+# Corrige a reflexão alaranjada da pele na curva de trás da orelha.
+k = S((1.483 - h) / 0.106) * S((-z - 0.061) / 0.073) * S((0.264 + z) / 0.055)
+castanho = np.minimum(C[:, 0], C[:, 1] * 2.60)
+C = mist(C, np.stack([castanho, 0.421 * castanho, 0.201 * castanho], 1), k)
+# Prolonga o reflexo do perfil até a dobra occipital.
+k = S((abs(x) - 0.131) / 0.088) * S((-z - 0.101) / 0.111) * G((h - 1.608) / 0.152)
+C = mist(C, perfil, 0.93 * k)
+# A sombra na volta da franja é comum aos dois perfis.
+k = S((0.041 - x) / 0.082) * S((z - 0.191) / 0.078) * G((h - 1.679) / 0.052)
+C = mist(C, onda, 0.86 * k)
+C *= 1 - 0.21 * k[:, None]
+k = G((x + 0.128) / 0.058) * G((h - 1.68) / 0.077) * S((z - 0.155) / 0.071)
+C = mist(C, np.minimum(C, [0.262, 0.118, 0.051]), 0.87 * k)
+# Luz difusa na face inferior do topete.
+k = S((0.045 - x) / 0.072) * S((z - 0.185) / 0.074) * G((h - 1.688) / 0.072)
+C *= 1 - 0.26 * k[:, None]
+C = np.minimum(C, C[:, 0:1] * [1, 0.49, 0.225])
+# Interpola a iluminação entre as superfícies que se sobrepõem na crista.
+k = S((z - 0.095) / 0.085) * S((h - 1.625) / 0.097) * S((0.244 - x) / 0.081) * S((0.326 - z) / 0.061)
+C = mist(C, frontal, 0.9 * k)
+k = S((x + 0.008) / 0.13) * G((z - 0.241) / 0.048) * G((h - 1.751) / 0.07)
+C = mist(C, onda, 0.56 * k)
+C = np.minimum(C, C[:, 0:1] * [1, 0.49, 0.225])
 c[ids] = C
 uv.tofile("fios.uv")
 d["p"] = (p[:, [0, 2, 1]] * [1, -1, 1]).astype("f")

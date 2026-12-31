@@ -72,7 +72,7 @@ for (let v = 0; v < n; v++)
     tecido[remap[v] * 2] = uv[v * 2];
     tecido[remap[v] * 2 + 1] = uv[v * 2 + 1];
   }
-mat.setBaseColorTexture(await fibra(d, require('sharp')));
+mat.setBaseColorTexture(fibra(d));
 const prim = d
   .createPrimitive()
   .setMaterial(mat)

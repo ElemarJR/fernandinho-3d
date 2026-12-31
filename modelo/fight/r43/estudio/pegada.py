@@ -47,8 +47,8 @@ def exportar(pasta):
     # A palma e cada falange são rígidas em relação ao computador.
     # Do pulso ao bíceps a malha acompanha o deslocamento dos dois ombros.
     ombros = np.array([[380, -564, 31], [375, -553, -32]])
-    l = (pontos[:, 2] < 0).astype(int)
-    A = np.clip((pontos[:, 0] - 294 + 12 * l) / (ombros[l, 0] - 294 + 12 * l), 0, 1)
+    lado = (pontos[:, 2] < 0).astype(int)
+    A = np.clip((pontos[:, 0] - 294 + 12 * lado) / (ombros[lado, 0] - 294 + 12 * lado), 0, 1)
     movimento = A * (1 + 0.21 * (1 - A))
     # Sombra entre as falanges.
     C *= 1 - 0.35 * np.exp(-(((C[:, 0:1] - 0.42) / 0.27) ** 2))
@@ -60,10 +60,53 @@ def exportar(pasta):
         a = (u - cx - v - cy + 2.4) * 0.707
         b = (u - cx + v + cy + 5.65) * 0.707
         sulco += np.exp(-((a / 10) ** 4) - (b / 1.45) ** 2)
-    C *= 1 - 0.57 * (sulco * l)[:, None]
+    C *= 1 - 0.57 * (sulco * lado * np.clip((pontos[:, 2] + 75) / 11, 0, 1))[:, None]
+    # O dorso do lado oposto tem três vales de profundidades diferentes.
+    # O primeiro eixo percorre a falange e o segundo acompanha a borda do notebook.
+    curso = (u - 261 - v - 470.9) * 0.70710678
+    largura = (261 - u - v - 470.9) * 0.70710678
+    dorso = np.clip((-pontos[:, 2] - 66) / 7, 0, 1)
+    profundidade = np.zeros(nv)
+    for eixo, ext, peso in [(4, 4.1, 0.32), (12, 4.5, 0.39), (20, 6.2, 1.16)]:
+        delta = largura - eixo + 0.009 * curso**2
+        vale = (
+            np.exp(-((delta / (1.07 if eixo == 20 else 1.35)) ** 2) - ((curso - 1.7) / ext) ** 4) * dorso
+        )
+        profundidade += vale * peso
+    pontos[:, 2] += 1.55 * profundidade
+    C *= 1 - 0.55 * profundidade[:, None]
+    C *= 1 - 0.129 * (np.exp(-(((curso - 1) / 10) ** 2) - ((largura - 12) / 17) ** 4) * dorso)[:, None]
+    # Sombra de contato no dorso, que se prolonga até a base do dedo mínimo.
+    arredondar = np.clip((-pontos[:, 2] - 59) / 10, 0, 1)
+    dobra = largura - 20 + 0.49 * curso - 0.005 * curso**2
+    halo = np.exp(-(((curso - 10) / 10) ** 2) - (dobra / 3.5) ** 2)
+    contorno = np.clip(1 - np.abs(d["n"][-nv:] @ cam[:3, 2]), 0, 1)
+    k = arredondar * np.exp(-(((curso - 7) / 26) ** 4) - ((largura - 11) / 25) ** 4)
+    C *= 1 - ((0.25 * halo + 0.31 * contorno**1.3) * k)[:, None]
+    C += (k * np.exp(-(((curso - 9) / 11) ** 2) - ((largura - 4) / 11) ** 2))[:, None] * [
+        0.092,
+        0.046,
+        0.031,
+    ]
+    # Contato do indicador e do médio na borda proximal.
+    distancia = 0.57 * (u - 265) + 0.82 * (v + 501)
+    ponta = (1 - lado) * np.exp(-(((u - 265) / 8.6) ** 4) - ((v + 501) / 8.4) ** 4)
+    ajuste = 0.89 * np.tanh(distancia / 1.7) * ponta
+    pontos[:, 0] -= 0.57 * ajuste
+    pontos[:, 1] -= 0.82 * ajuste
+    # Contato do mínimo com a lateral do anelar.
+    ajuste = (
+        0.39
+        * np.tanh((largura - 20) / 1.7)
+        * lado
+        * np.exp(-(((largura - 20) / 5) ** 4) - (curso / 5) ** 4)
+    )
+    pontos[:, 0] += 0.707 * ajuste
+    pontos[:, 1] += 0.707 * ajuste
+    C = np.clip(C, 0, 1)
     # Segue o eixo do antebraço até a manga.
     for i in (0, 1):
-        q = l == i
+        q = lado == i
         u = pontos[q]
         curso = np.clip((u[:, 0] - 288) / 71, 0, 1)
         k = 0.12 * np.sin(np.pi * curso) ** 2
@@ -76,7 +119,7 @@ def exportar(pasta):
         encaixe = np.clip((A[q] - 0.59) / 0.359, 0, 1)
         encaixe = encaixe * encaixe * (3 - 2 * encaixe)
         P[q] = local(u) + 0.945 * encaixe[:, None] * (local(ombros[i]) - local(u))
-    W = np.column_stack((movimento * (1 - l), movimento * l))
+    W = np.column_stack((movimento * (1 - lado), movimento * lado))
     with (pasta / "pegada.bin").open("wb") as f:
         for a in (P, N, C, W):
             a.astype("<f4").tofile(f)
