@@ -10,7 +10,9 @@ const tela = area.querySelector('canvas'),
   aviso = area.querySelector('output');
 const controle = (id) => area.querySelector('#' + id);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-document.querySelector('#variante').textContent = window.versaoFight ? 'Fight · Arena R43' : 'Original';
+const versaoAtiva = window.versaoFight ? 'Fight · Arena R43' : 'Versão Original';
+document.querySelector('#variante').textContent = versaoAtiva;
+document.querySelector('#versao-capa').textContent = versaoAtiva;
 for (const botao of document.querySelectorAll('#mexa [data-a]'))
   controle('gesto').add(new Option(botao.textContent, botao.dataset.a));
 controle('gesto').value = 'Parado';

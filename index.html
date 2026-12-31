@@ -28,7 +28,7 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <link rel="modulepreload" href="assets/js/lib/OrbitControls.js">
 <link rel="modulepreload" href="assets/js/lib/RoomEnvironment.js">
 <link rel="modulepreload" href="assets/js/lib/meshopt_decoder.module.js">
-<link rel="stylesheet" href="assets/dupla.css?v=estudio43f">
+<link rel="stylesheet" href="assets/dupla.css?v=capa43">
 </head>
 <body>
     <svg width="0" height="0" style="position: absolute" aria-hidden="true"> <defs> <symbol id="i-in" viewBox="0 0 24 24"> <path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.8v1.6h.1c.5-1 1.9-1.9 3.8-1.9 4 0 4.8 2.5 4.8 6V21h-4v-4.9c0-1.3 0-2.9-1.8-2.9s-2.1 1.4-2.1 2.8V21h-4V9.75Z" /> </symbol> <symbol id="i-yt" viewBox="0 0 24 24"> <path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15V9l5.2 3L10 15Z" /> </symbol> <symbol id="i-ig" viewBox="0 0 24 24"> <g fill="none" stroke="currentColor" stroke-width="2"> <rect x="3.5" y="3.5" width="17" height="17" rx="5" /> <circle cx="12" cy="12" r="4" /> </g> <circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" /> </symbol> </defs> </svg> 
@@ -48,7 +48,7 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 </div>
 </div>
 <div class="chamada">
-<small>Original + Fight</small>
+<small id="versao-capa">Versão Original</small>
 <h1 aria-label="Fernandinho"><span>fernand</span>INHO</h1>
 <div aria-live="polite">
 <p>O desenho original e a versão<br>inspirada no vídeo de eximia FIGHT.</p>
@@ -153,9 +153,26 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <p>Tudo começou com esta imagem. O contorno das três vistas deu as medidas do corpo, e as cores do desenho viraram a pintura do modelo.</p>
 </div>
 <a class="ficha" href="modelo/ficha.png" target="_blank" rel="noopener" aria-label="Abrir a ficha em tamanho original"><img src="assets/img/ficha.webp" width="1536" height="1024" alt="Ficha do Fernandinho em três vistas, frente, perfil e costas: cabelo castanho, olhos azuis, camisa polo azul-marinho, calça bege e tênis brancos" loading="lazy"></a>
-<div class="texto"><div><small>Fight</small><h2>O rosto <em>em ação.</em></h2></div><p>Compare o vídeo, o rosto Fight anterior e a revisão em três ações do jogo. Veja <a href="modelo/fight/comparacao.png">os rostos lado a lado</a>, confira <a href="modelo/fight/comparacao-poses.png">as poses com o notebook</a> ou explore <a href="modelo/fight/rosto.png">seis vistas e expressões em 3D</a>.</p></div>
-<a href="modelo/fight/ficha.png"><img class="estudio" src="modelo/fight/ficha.png" loading="lazy" alt="Estudo de Fernandinho Fight em quatro vistas"></a>
-<div class="estudos"><a href="modelo/fight/poses.png">Poses de combate</a><a href="modelo/fight/expressoes.png">Expressões</a><a href="modelo/fight/bancada.jpg">Modelo no motor do jogo</a><a href="https://elemarjr.github.io/eximia-fight/assets/video/referencia.mp4">Vídeo de referência ↗</a></div>
+<div class="texto">
+<div><small>Fight · Ficha de referência</small><h2>O rosto <em>em ação.</em></h2></div>
+<p>Estas quatro vistas guiaram a modelagem do Fernandinho Fight. Veja como a R43 ficou <a href="?versao=fight#mexa">em movimento</a> ou examine as <a href="#fight">oito poses do Blender</a>.</p>
+</div>
+<a href="modelo/fight/ficha.png"><img class="estudio" src="modelo/fight/ficha.png" loading="lazy" alt="Ficha de referência do Fernandinho Fight em quatro vistas"></a>
+<div class="estudos">
+<a href="modelo/fight/r43/poses.jpg?v=3d21dfa">R43 no jogo · 20 poses</a>
+<a href="modelo/fight/poses.png">Ficha de combate</a>
+<a href="modelo/fight/expressoes.png">Ficha de expressões</a>
+<a href="https://elemarjr.github.io/eximia-fight/assets/video/referencia.mp4">Vídeo de referência ↗</a>
+</div>
+<details class="arquivo-fight">
+<summary>Arquivo da R34 · versão anterior</summary>
+<div class="estudos">
+<a href="modelo/fight/comparacao.png">Comparação dos rostos</a>
+<a href="modelo/fight/comparacao-poses.png">Poses com o notebook</a>
+<a href="modelo/fight/rosto.png">Seis vistas do rosto</a>
+<a href="modelo/fight/bancada.jpg">R34 no jogo</a>
+</div>
+</details>
 </section>
 
 <section id="problemas" aria-labelledby="t-problemas">
@@ -190,7 +207,7 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 </main>
 <script src="assets/js/pagina.js?v=0720"></script>
 <script type="module" src="assets/js/boneco.js?v=estudio43f"></script>
-<script type="module" src="assets/js/dupla.js?v=estudio43f"></script>
+<script type="module" src="assets/js/dupla.js?v=capa43"></script>
 <script type="module" src="assets/js/poses.js"></script>
 </body>
 </html>
