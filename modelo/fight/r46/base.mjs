@@ -1,4 +1,4 @@
-// Contas e atalhos usados pelas peças da R45. Tudo em metros, na pose de repouso, com o personagem olhando para +Z.
+// Contas e atalhos usados pelas peças da R46. Tudo em metros, na pose de repouso, com o personagem olhando para +Z.
 export const limita = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const S = (a, b, x) => { const k = limita((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 export const mix = (a, b, k) => a + (b - a) * k;
