@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { modelo, expressao43 } from "./arena.js?v=livre43";
+import { modelo, expressao43 } from "./arena.js?v=estudio43a";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];

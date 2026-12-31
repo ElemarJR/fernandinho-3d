@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=livre43';
+import { modelo, expressao43 } from './arena.js?v=estudio43a';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -8,7 +8,7 @@ const tela = area.querySelector('canvas'),
   aviso = area.querySelector('output');
 const controle = (id) => area.querySelector('#' + id);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-document.querySelector('#variante').textContent = window.versaoFight ? 'Fight · R43' : 'Original';
+document.querySelector('#variante').textContent = window.versaoFight ? 'Fight · Arena R43' : 'Original';
 for (const botao of document.querySelectorAll('#mexa [data-a]'))
   controle('gesto').add(new Option(botao.textContent, botao.dataset.a));
 controle('gesto').value = 'Parado';
@@ -23,7 +23,7 @@ const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 
 async function carregar(fight) {
   const pasta = fight ? 'modelo/fight/' : 'modelo/';
-  const [g, arma] = await Promise.all([modelo(fight), gltf.loadAsync(pasta + 'laptop' + '.glb')]);
+  const [g, arma] = await Promise.all([modelo(fight), gltf.loadAsync(pasta + 'laptop.glb')]);
   const cena = new T.Scene(),
     luz = new T.DirectionalLight(0xfff0dc, fight ? 2.02 : 1.55);
   luz.position.set(fight ? -2.3 : -2, 4, 4);
@@ -53,8 +53,7 @@ async function carregar(fight) {
     acessorio = new T.AnimationMixer(arma.scene);
   const repouso = rostos.map((o) => o.morphTargetInfluences.slice());
   let acao, objeto;
-  function pose() {
-    const n = controle('gesto').value;
+  function pose(n = controle('gesto').value) {
     corpo.stopAllAction();
     acessorio.stopAllAction();
     // Os clipes sem curvas faciais também precisam descartar a expressão anterior.
@@ -82,7 +81,7 @@ async function carregar(fight) {
       objeto.time = fase * objeto.getClip().duration;
       acessorio.update(0);
     }
-    const expr = controle('humor').value;
+    const expr = estudio ? '' : controle('humor').value;
     if (cabeca && fight && (expr === 'susto' || expr === 'choque') && controle('gesto').value === 'Parado') {
       baseCabeca.copy(cabeca.quaternion);
       cabeca.rotateX(expr === 'choque' ? -0.556 : -0.166);
@@ -135,9 +134,27 @@ async function carregar(fight) {
     altura: fight ? 1.91 : 1.73,
   };
 }
+let estudio = true,
+  original,
+  arena,
+  escultura,
+  solicitacao = 0;
+async function abrirEstudio() {
+  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=1');
+  const info = cena.userData;
+  if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
+  return {
+    cena,
+    info,
+    revisao: info.revisao,
+    altura: 1.91,
+    centro: () => new T.Vector3().fromArray(info.rosto),
+    quadro() {},
+  };
+}
 let renderer,
   modo = 'dupla',
-  elevacao = 0.04,
+  elevacao = 0,
   zoom = 1,
   rosto = false;
 const painel = tela.parentElement,
@@ -157,7 +174,8 @@ function mostrar(valor) {
   );
   pedir();
 }
-const inicial = new URLSearchParams(location.search).get('modelo');
+const params = new URLSearchParams(location.search);
+const inicial = params.get('modelo');
 if (['original', 'fight'].includes(inicial)) mostrar(inicial);
 for (const b of area.querySelectorAll('[data-modelo]'))
   b.onclick = () => {
@@ -175,14 +193,64 @@ function girar(a, e) {
   marcarVista(null);
   pedir();
 }
+const fontes = area.querySelectorAll('[data-fonte]');
+const controles = area.querySelector('fieldset');
+async function trocar(fonte) {
+  if (!renderer) return;
+  const seq = ++solicitacao;
+  const est = fonte === 'estudio';
+  aviso.hidden = false;
+  aviso.textContent = 'Carregando 3D…';
+  try {
+    const [base, fight] = await Promise.all([
+      (original ??= carregar(false)),
+      est ? (escultura ??= abrirEstudio()) : (arena ??= carregar(true)),
+    ]);
+    if (seq !== solicitacao) return;
+    dados = [base, fight];
+    estudio = est;
+    painel.dataset.revisao = fight.revisao;
+    painel.dataset.fonte = fonte;
+    for (const x of fontes) x.setAttribute('aria-pressed', x.dataset.fonte === fonte);
+    controles.hidden = est;
+    controles.disabled = est;
+    controle('baixarPose').hidden = !est;
+    controle('versao3d').textContent = est ? 'FIGHT · R43' : 'FIGHT · ARENA';
+    if (est) base.pose('Parado');
+    else dados.forEach((d) => d.pose());
+    tempo = 0;
+    aviso.hidden = true;
+    pausar();
+  } catch (e) {
+    if (seq !== solicitacao) return;
+    console.error(e);
+    aviso.textContent = 'Falha ao abrir o 3D. Selecione o modo para tentar de novo.';
+    if (est) escultura = null;
+    else arena = null;
+    if (!dados) original = null;
+  }
+}
+for (const b of fontes)
+  b.onclick = () => {
+    const url = new URL(location.href);
+    if (b.dataset.fonte === 'arena') url.searchParams.set('fonte', 'arena');
+    else url.searchParams.delete('fonte');
+    url.hash = 'dupla';
+    history.replaceState(history.state, '', url);
+    trocar(b.dataset.fonte);
+  };
 function enquadrar(b) {
   rosto = b.dataset.vista === 'rosto';
   zoom = 1;
   deslocamento.set(0, 0, 0);
-  girar((+(b.dataset.graus || 0) * Math.PI) / 180, 0.04);
+  if (!rosto) girar((+b.dataset.graus * Math.PI) / 180, 0);
   marcarVista(b);
+  pedir();
 }
 for (const b of vistas) b.onclick = () => enquadrar(b);
+function repor() {
+  enquadrar(vistas[0]);
+}
 function ampliar(fator) {
   zoom = limitar(zoom * fator, 0.48, 6);
   pedir();
@@ -190,7 +258,7 @@ function ampliar(fator) {
 for (const b of area.querySelectorAll('[data-lente]'))
   b.onclick = () => {
     const op = b.dataset.lente;
-    if (op === 'inicio') enquadrar(vistas[0]);
+    if (op === 'inicio') repor();
     else ampliar(op === 'mais' ? 1.25 : 0.8);
   };
 function pedir() {
@@ -199,7 +267,7 @@ function pedir() {
 function pintar(agora) {
   pedido = 0;
   if (!visivel) return;
-  if (rodando && antes) tempo += Math.min((agora - antes) / 1000, 0.08) / dados[0].duracao();
+  if (!estudio && rodando && antes) tempo += Math.min((agora - antes) / 1000, 0.08) / dados[0].duracao();
   antes = agora;
   const quantos = modo === 'dupla' ? 2 : 1;
   const w = Math.floor(tela.clientWidth / quantos),
@@ -214,13 +282,17 @@ function pintar(agora) {
   lista.forEach((d, i) => {
     d.quadro(tempo);
     const k = d.altura / 2;
-    const centro = rosto ? d.centro() : new T.Vector3(0, k, 0);
-    const salto = controle('gesto').value === 'Saltar';
+    const centro = rosto
+      ? d.centro()
+      : d.info
+        ? new T.Vector3().fromArray(d.info.alvo)
+        : new T.Vector3(0, k, 0);
+    const salto = !estudio && controle('gesto').value === 'Saltar';
     if (salto && !rosto) centro.y += 0.44;
-    const choque = controle('humor').value === 'choque';
+    const choque = !estudio && controle('humor').value === 'choque';
     if (choque) centro.y += 0.07;
     const v = rosto
-      ? Math.max(0.55, (0.54 * h) / w) * (choque ? 1.21 : 1)
+      ? Math.max(0.565, (0.55 * h) / w) * (choque ? 1.21 : 1)
       : Math.max(salto ? 1.78 : 1.16, (0.68 * h) / w);
     camera.top = (v * k) / zoom;
     camera.bottom = -camera.top;
@@ -234,7 +306,7 @@ function pintar(agora) {
     renderer.setScissor(i * w, 0, w, h);
     renderer.render(d.cena, camera);
   });
-  if (rodando) pedir();
+  if (!estudio && rodando) pedir();
 }
 function pausar() {
   controle('pausa').textContent = rodando ? 'Pausar' : 'Reproduzir';
@@ -299,7 +371,7 @@ tela.onkeydown = (e) => {
     ArrowDown: () => girar(angulo, elevacao - 0.12),
     '+': () => ampliar(1.2),
     '-': () => ampliar(1 / 1.2),
-    Home: () => enquadrar(vistas[0]),
+    Home: () => repor(),
   }[e.key];
   if (acao) {
     e.preventDefault();
@@ -316,11 +388,7 @@ new IntersectionObserver(async ([entrada]) => {
       renderer = new T.WebGLRenderer({ canvas: tela, alpha: true, antialias: true });
       renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
       renderer.setScissorTest(true);
-      dados = await Promise.all([carregar(false), carregar(true)]);
-      painel.dataset.revisao = dados[1].revisao;
-      aviso.hidden = true;
-      area.querySelector('fieldset').disabled = false;
-      pausar();
+      await trocar(params.get('fonte') === 'arena' ? 'arena' : 'estudio');
     } catch (e) {
       console.error(e);
       aviso.textContent = 'Não foi possível abrir a comparação em 3D. As fichas estão disponíveis abaixo.';

@@ -70,3 +70,13 @@
  .angulos .curto{display:inline}
  #dupla .angulos button{padding:10px 7px;font-size:12px;flex:auto}
 }
+.escolhas{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap;margin:26px 0 16px}
+#dupla .escolhas .modelos{margin:0}
+#dupla .fonte button[aria-pressed=true]{background:#285de4;color:white}
+#dupla .orbita{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:16px}
+.orbita a{color:#a4ccff;font-weight:700}
+#dupla .orbita label{flex:1}
+.orbita input{width:100%;max-width:290px}
+.giro3d output{pointer-events:none;padding:10px;color:white;background:#0c194abb}
+@media(max-width:950px){.escolhas{gap:10px}#dupla .modelos button{padding:10px 12px;font-size:14px}}
+@media(max-width:740px){#dupla .modelos button{padding:10px 3px;font-size:13px}#dupla .orbita{gap:10px;font-size:13px}.orbita input{min-width:0;width:76px}}
