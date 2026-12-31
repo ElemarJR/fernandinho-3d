@@ -17,7 +17,7 @@ export async function fibra(doc, sharp) {
         0.059 * sin(143 * w - 6 * y) +
         0.05 * sin(217 * w + y * 9) +
         0.044 * cos(338 * w - 6 * y);
-      data[j * width + i] = Math.min(255, Math.round(255 * Math.pow(v, 1 / 2.2)));
+      data[j * width + i] = Math.min(255, Math.round(255 * Math.pow(0.78 + 0.19 * (v - 0.78), 1 / 2.2)));
     }
   }
   const pixels = await sharp(data, { raw: { width, height, channels: 1 } })

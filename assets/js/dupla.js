@@ -1,6 +1,6 @@
-import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43c';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43d';
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=estudio43c';
+import { modelo, expressao43 } from './arena.js?v=estudio43d';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -51,6 +51,7 @@ async function carregar(fight) {
       Object.assign(o.material, { transparent: true, alphaTest: 0.04, side: T.DoubleSide });
   });
   mao.add(arma.scene);
+  const pegada = fight && defesa43(T, g, arma.scene.getObjectByName('laptop'));
   const corpo = new T.AnimationMixer(g.scene),
     acessorio = new T.AnimationMixer(arma.scene);
   const repouso = rostos.map((o) => o.morphTargetInfluences.slice());
@@ -83,6 +84,7 @@ async function carregar(fight) {
       objeto.time = fase * objeto.getClip().duration;
       acessorio.update(0);
     }
+    if (pegada) pegada(controle('gesto').value === 'Defender');
     const expr = estudio ? '' : controle('humor').value;
     if (cabeca && fight && (expr === 'susto' || expr === 'choque') && controle('gesto').value === 'Parado') {
       baseCabeca.copy(cabeca.quaternion);
@@ -142,7 +144,7 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=3');
+  const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=4');
   const info = cena.userData;
   if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
   return {

@@ -1,11 +1,11 @@
-import { notebookAnimado } from '../../modelo/fight/r43/notebook.js?v=estudio43c';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43d';
 // Um só canvas para a página inteira: a rolagem conduz a câmera na abertura,
 // e o mesmo boneco passa para o laboratório quando ele aparece.
 import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { modelo, expressao43 } from "./arena.js?v=estudio43c";
+import { modelo, expressao43 } from "./arena.js?v=estudio43d";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];
@@ -174,6 +174,7 @@ function iniciar() {
   Object.assign(orbita, { enableDamping: true, enablePan: true, enableZoom: true, minDistance: 3 * LENTE, maxDistance: 22 * LENTE, maxPolarAngle: Math.PI - .02, enabled: false });
   tela.style.touchAction = "pan-y";
 
+  let personagem, pegada;
   let mixer, atual, lugar, corpo, quadril, maoEsquerda, laptop, mixerLaptop, acoesLaptop = {}, cabeca, pescoco, olhos = [], ossos;
   const acoes = {}, materiais = [], fantasmas = [], morfos = [], peso = {}, alvo = {};
   const mouse = { x: 0, y: 0, vivo: false }, olhar = { x: 0, y: 0 };
@@ -303,7 +304,10 @@ function iniciar() {
     laptop = new THREE.Group();
     maoEsquerda.add(laptop);
     new GLTFLoader().loadAsync(window.pastaModelo + "laptop.glb?v=3").then((g) => {
-      if (window.versaoFight) notebookAnimado(THREE, g);
+      if (window.versaoFight) {
+        notebookAnimado(THREE, g);
+        pegada = defesa43(THREE, personagem, g.scene.getObjectByName("laptop"));
+      }
       g.scene.traverse((o) => {
         if (!o.isMesh) return;
         o.castShadow = true;
@@ -653,6 +657,7 @@ function iniciar() {
           if (ligada) b.setEffectiveWeight(a.getEffectiveWeight()), b.time = a.time;
         }
         mixerLaptop?.update(0);
+        pegada?.(laptop.visible && acoes.Defender?.isRunning() && acoes.Defender.getEffectiveWeight() > .72);
       }
       vetor.setFromMatrixPosition(quadril.matrixWorld);
       redonda.position.set(vetor.x, 0.005, vetor.z);
@@ -790,6 +795,7 @@ function iniciar() {
   volta();
   modelo(window.versaoFight)
     .then(async (g) => {
+      personagem = g;
       if (window.versaoFight) g.scene.scale.setScalar(0.90);
       const malhas = [], vistos = new Set();
       g.scene.traverse((o) => {

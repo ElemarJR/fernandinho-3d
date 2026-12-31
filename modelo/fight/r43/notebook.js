@@ -124,3 +124,79 @@ export function notebookAnimado(T, acessorio) {
       );
   }
 }
+
+// No quadro fechado de Defender cada mão prende uma borda diferente da tampa.
+export function defesa43(T, gltf, base, dobradica) {
+  const pose = gltf.scenes?.find((o) => o.name === 'Defender');
+  if (!pose) return () => {};
+  const pegada = pose.getObjectByName('Pegada');
+  const ombros = pose.userData.ombros.map((p) => new T.Vector3(...p));
+  const bracos = ['braco_E', 'braco_D'].map((n) => gltf.scene.getObjectByName(n));
+  const juntas = ['Left', 'Right'].map((n) => gltf.scene.getObjectByName('mixamorig' + n + 'Arm'));
+  const partida = !!dobradica;
+  const tampa = dobradica ?? base.getObjectByName('tampa');
+  const suporte = new T.Group();
+  for (const filho of [...base.children]) suporte.add(filho);
+  base.add(suporte);
+  suporte.add(pegada);
+  pegada.visible = false;
+  pegada.frustumCulled = false;
+  pegada.castShadow = true;
+  pegada.material.vertexColors = true;
+  pegada.material.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      'outgoingLight = mix(diffuseColor.rgb, outgoingLight, .08);\n#include <opaque_fragment>',
+    );
+  };
+  pegada.material.customProgramCacheKey = () => 'defender43';
+  pegada.updateMatrix();
+  const pos = pegada.geometry.attributes.position,
+    w = pegada.geometry.attributes.uv;
+  // Desfaz a quantização uma única vez. O TEXCOORD_0 da segunda cena
+  // guarda as influências dos ombros esquerdo e direito, nulas nos dedos.
+  const original = new T.Float32BufferAttribute(new Float32Array(pos.count * 3), 3);
+  const v = new T.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).applyMatrix4(pegada.matrix);
+    original.setXYZ(i, v.x, v.y, v.z);
+  }
+  pegada.position.setScalar(0);
+  pegada.scale.setScalar(1);
+  const atributo = new T.Float32BufferAttribute(new Float32Array(pos.count * 3), 3).setUsage(
+    T.DynamicDrawUsage,
+  );
+  pegada.geometry.setAttribute('position', atributo);
+  const delta = ombros.map(() => new T.Vector3());
+  const p = new T.Vector3();
+  // A animação gravada e a simulação usam ângulos diferentes na defesa.
+  return (ativo) => {
+    const usar = !!ativo && Math.abs(tampa.quaternion.z) > 0.69;
+    if (usar !== pegada.visible) {
+      pegada.visible = usar;
+      for (const o of bracos) o.visible = !usar;
+      suporte.rotation.set(
+        usar ? (partida ? -0.012 : -0.146) : 0,
+        usar ? -Math.PI / 2 + 0.114 : 0,
+        usar ? 0.134 : 0,
+        'YXZ',
+      );
+      suporte.scale.setScalar(1);
+      suporte.position.set(usar ? (partida ? -0.108 : -0.066) : 0, usar ? (partida ? -0.023 : 0.002) : 0, 0);
+    }
+    if (!usar) return;
+    suporte.scale.set(1.64 / base.scale.z, 1.63 / base.scale.y, 1.63 / base.scale.x);
+    suporte.updateWorldMatrix(true, false);
+    for (const [i, j] of juntas.entries()) {
+      j.getWorldPosition(delta[i]);
+      suporte.worldToLocal(delta[i]).sub(ombros[i]);
+    }
+    for (let i = 0; i < pos.count; i++) {
+      p.fromBufferAttribute(original, i)
+        .addScaledVector(delta[0], w.getX(i))
+        .addScaledVector(delta[1], w.getY(i));
+      atributo.setXYZ(i, p.x, p.y, p.z);
+    }
+    atributo.needsUpdate = true;
+  };
+}

@@ -1,6 +1,6 @@
 # Fernandinho em repouso · R43
 
-[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.397 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
+[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.509 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
 
 A fonte é o [Blender aprovado](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43). A pose frontal define o corpo, a expressão e o cabelo. A profundidade da cabeça e a nuca incorporam medidas das vistas de perfil e costas da mesma escultura. Os ajustes de mandíbula, gola, mangas e solas permanecem fixos quando a câmera gira. A luz do Cycles fica gravada nas cores dos vértices e acompanha a superfície. A luz não muda quando o observador se move.
 
@@ -30,7 +30,7 @@ A iluminação é calculada antes da redução de polígonos. A suavização mis
 
 ## Arena animada
 
-O penteado usa a mesma geometria de partida nas duas versões da R43. A textura acompanha as mechas por coordenadas UV. Na nuca, o script pente.py transfere a cor da superfície visível da pose Costas para a malha de giro, interpolando os vértices de cada triângulo. As cores da pele e da roupa incluem luz e sombra do Cycles. O visualizador e a arena aplicam uma contribuição pequena da luz ambiente à versão animada.
+O penteado usa a mesma geometria de partida nas duas versões da R43. A textura acompanha as mechas por coordenadas UV. O script pente.py mede a silhueta do perfil, ajusta a curva da costeleta e transfere a cor das superfícies visíveis de Perfil e Costas por interpolação nos triângulos do Blender. As duas vistas têm pesos diferentes na região da coroa. A câmera gira em torno de uma única malha. As cores da pele e da roupa incluem luz e sombra do Cycles. O visualizador e a arena aplicam uma contribuição pequena da luz ambiente à versão animada.
 
 Para gerar o [GLB animado](../animado.glb), continue no diretório temporário. Use o eximia-fight com suporte aos atributos UV da arena e as dependências instaladas com npm ci.
 
@@ -41,10 +41,16 @@ do
     python3 "$scripts/tratar.py" "$nome.npz"
 done
 python3 "$JOGO/tools/extrair-r43.py" "$BLEND" base
+python3 "$scripts/iluminar.py" "$BLEND" 101 Defender
 python3 "$scripts/animar.py" base rig
+python3 "$scripts/pegada.py" rig
 node "$JOGO/tools/arena-r43.mjs" rig animado.glb
 ```
 
 A armadura mantém os 54 ossos do jogo. A boca e os olhos abertos usam as chaves frontais. A simetria segue os anéis da topologia da R40. A redução considera o movimento das pálpebras, a abertura da boca e o arrepio do cabelo.
+
+### Defender
+
+A cena padrão contém as onze malhas ligadas ao esqueleto. A segunda cena, Defender, contém os braços da pose do quadro 101. O script pegada.py converte os vértices para os eixos do notebook. Na malha Pegada, TEXCOORD_0 guarda dois pesos de ligação aos ombros. Ambos são zero nos dedos, que acompanham as bordas do computador. A função defesa43 aplica esses pesos enquanto a tampa está fechada em Defender. Ao sair da defesa, o visualizador e a partida voltam a usar os braços articulados. Um leitor genérico de GLB mostra apenas a cena padrão se não selecionar a segunda cena.
 
 O [notebook](../notebook.js) usa as medidas de notebook.py adaptadas à escala da mão. No site, os eixos recebem as animações do catálogo. Na partida, a tela também exibe os efeitos do jogo. A [primeira exportação da arena](../fernandinho.glb) permanece arquivada.

@@ -190,6 +190,16 @@ def saida_malha(g):
             w, ind = blocos[nome][4:6]
         else:
             peso = pesos[nome]
+            if nome.startswith("Sarja"):
+                # A barra interna segue o calcanhar quando a sola deixa o chão.
+                fole = np.clip((0.232 - blocos[nome][1][:, 1]) / 0.08, 0, 1)
+                fole = fole * fole * (3 - 2 * fole)
+                for lado in ("Left", "Right"):
+                    perna = ossos.index("mixamorig:" + lado + "Leg")
+                    pe = ossos.index("mixamorig:" + lado + "Foot")
+                    parte = peso[:, perna] * fole
+                    peso[:, perna] -= parte
+                    peso[:, pe] += parte
             ind = np.argsort(-peso, axis=1)[:, :4]
             w = np.take_along_axis(peso, ind, axis=1)
             w /= w.sum(1, keepdims=True)
@@ -205,7 +215,9 @@ def saida_malha(g):
             X = blocos[nome][1]
             C = 0.52 * C + 0.48 * blocos[nome][3]
         if nome.startswith("Sarja"):
-            X = blocos[nome][1]
+            X = blocos[nome][1].copy()
+            # A barra de sarja não pode passar do salto quando a perna inclina.
+            X[:, 1] = np.maximum(X[:, 1], 0.117)
             C = np.maximum(C, [0.28, 0.16, 0.087])
         p = dict(mesh=mesh, obj=nome, n=v, tri=t, alvos=[], limite=min(limite, t))
         print(nome, X.min(0).round(2), X.max(0).round(2))
