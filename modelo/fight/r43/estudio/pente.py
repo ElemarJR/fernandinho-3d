@@ -1,7 +1,8 @@
 """Penteado da R43 no espaço da malha. A direção acompanha cada faixa de vértices do Blender."""
 
 import json
-from textura import gravar, luz_cabelo
+from textura import gravar, iluminar_pele
+from volume import aproximar
 
 import numpy as np
 from numpy import cos, pi, sin
@@ -11,8 +12,6 @@ m = json.load(open("marcas.json"))
 d = dict(np.load("Livre.npz"))
 p = d["p"][:, [0, 2, 1]] * [1, 1, -1]
 c = d["cor"]
-perfil = np.load("Perfil.npz")["cor"]
-costas = np.load("Costas.npz")["cor"]
 
 
 def S(x):
@@ -35,7 +34,6 @@ for g in m:
     nome = g["nome"]
     j = i + n
     P = p[i:j]
-    C = c[i:j]
     x, h, z = P.T
     if nome.startswith("Face"):
         # Evita a exposição do couro cabeludo na lateral e no vértice.
@@ -46,7 +44,6 @@ for g in m:
         h += 0.058 * S((-z - 0.045) / 0.06) * S((1.39 - h) / 0.16)
         x *= 1 - 0.105 * S((-z - 0.08) / 0.06) * S((1.40 - h) / 0.13)
     if nome.startswith("Coroa") or nome.startswith("Têmpora") or nome[:2].isdigit():
-        lateral = S((abs(x) - 0.135) / 0.135) * S((0.245 - z) / 0.15)
         atras = S((-z - 0.085) / 0.154)
         k = S((1.43 - h) / 0.23) * S((-z - 0.045) / 0.13)
         # Aproxima a nuca do pescoço e arredonda a silhueta sobre as orelhas.
@@ -59,15 +56,6 @@ for g in m:
         z += 0.022 * S((-z - 0.19) / 0.14) * S((1.82 - h) / 0.20)
         z -= 0.023 * S((h - 1.48) / 0.23) * G((z + 0.16) / 0.18)
         z += 0.016 * S((z - 0.16) / 0.127) * G((h - 1.67) / 0.083)
-        C[:] = mist(C, perfil[i:j], 0.56 * lateral)
-        C[:] = mist(C, costas[i:j], 0.87 * atras)
-        # Limita os reflexos brancos da raiz.
-        lum = C[:, 0].clip(0.008, 0.68)
-        C[:] = mist(
-            C,
-            np.stack([lum, 0.435 * lum**1.06, 0.198 * lum**1.08], 1),
-            0.52 + S((C[:, 1] / lum - 0.55) / 0.15) * 0.47,
-        )
         if nome.startswith("Coroa"):
             r, t = np.indices((165, 441)).reshape(2, -1)
             u = r / 164
@@ -80,12 +68,6 @@ for g in m:
                 np.stack([x / 0.27, (h - 1.49) / 0.37, z / 0.32], 1)
                 * ((0.0046 + 0.0054 * atras) * relevo * k)[:, None]
             )
-            fator = (
-                0.15 * relevo
-                + 0.12 * sin(fase + 1.14)
-                + 0.074 * sin(81 * w - 3 * u)
-                + 0.058 * sin(127 * w + 4 * u)
-            ) * k
         else:
             t, r = np.indices((105, 164)).reshape(2, -1)
             u = r / 163
@@ -95,12 +77,6 @@ for g in m:
             k = sin(u * pi) ** 0.63
             relevo = sin(6 * w) + 0.52 * sin(12 * w + 2 * u) + 0.26 * sin(22 * w - 3 * u)
             P += (P - centro) * (0.067 * relevo * k)[:, None]
-            fator = k * (
-                0.21 * relevo
-                + 0.145 * sin(7 * w + 1.2)
-                + 0.115 * sin(22 * w + 3 * u)
-                + 0.09 * sin(34 * w - 4 * u)
-            )
             if nome.startswith(("01", "02", "03", "04")):
                 z += 0.009 * S((z - 0.177) / 0.11)
                 h -= 0.006 * k
@@ -112,31 +88,22 @@ for g in m:
             if nome.startswith(("02", "07", "08")):
                 z -= 0.023 * k
             if nome.startswith(("05", "06", "07")):
-                C[:] *= 0.67
                 z += 0.030 * G((h - 1.68) / 0.13)
                 x += 0.004 * k
             if nome.startswith(("03", "04")):
                 h += 0.025 * k
             if nome.startswith("Têmpora"):
-                C[:] *= 1 - 0.24 * S((0.17 - z) / 0.12)[:, None]
                 z += 0.022 * G((h - 1.64) / 0.14)
         if nome.startswith("Coroa"):
             # Suaviza o vértice sem aplainar o volume da nuca.
             v = P.reshape(165, 441, 3)
             v += (gaussian_filter(v, (2.6, 3.9, 0)) - v) * S((h.reshape(165, 441, 1) - 1.65) / 0.17)
-            C[:] *= 1 - 0.19 * S((1.64 - h) / 0.18)[:, None]
-        C[:] *= (1 + fator[:, None]) * (1.31 + 0.09 * atras[:, None])
-        if nome.startswith("Coroa"):
-            # A mesma tangente e o mesmo pigmento nas duas bordas do meridiano posterior.
-            for campo in (P, C):
-                v = campo.reshape(165, 441, 3)
-                anel = v[:, :440]
-                suave = gaussian_filter(anel, (1, 3.1, 0), mode=("nearest", "wrap", "nearest"))
-                peso = G(np.minimum(np.arange(440), 440 - np.arange(440)) / 8)
-                anel += (suave - anel) * peso[None, :, None]
-                v[:, -1] = v[:, 0]
-# As caras de perfil e costas da R43 usam ajustes próprios de câmera.
-# Transfere o pigmento das superfícies expostas para os vértices da malha única.
+            v = P.reshape(165, 441, 3)
+            anel = v[:, :440]
+            suave = gaussian_filter(anel, (1, 3.1, 0), mode=("nearest", "wrap", "nearest"))
+            peso = G(np.minimum(np.arange(440), 440 - np.arange(440)) / 8)
+            anel += (suave - anel) * peso[None, :, None]
+            v[:, -1] = v[:, 0]
 ids = np.concatenate(
     [
         np.arange(g["i"], g["i"] + g["n"])
@@ -144,60 +111,6 @@ ids = np.concatenate(
         if g["nome"].startswith(("Coroa", "Têmpora")) or g["nome"][:2].isdigit()
     ]
 )
-
-
-def amostrar(arquivo, eixo, prof, sinal, consulta):
-    """Amostra pigmento e profundidade por coordenadas baricêntricas na malha do Blender."""
-    orig = ids
-    if arquivo == "Perfil":
-        orig = np.concatenate(
-            [ids]
-            + [np.arange(g["i"], g["i"] + g["n"]) for g in m if g["nome"].startswith("Raiz · perfil")]
-        )
-    a = np.load(arquivo + ".npz")
-    pontos = a["p"][orig][:, [0, 2, 1]] * [1, 1, -1]
-    rgb = a["cor"][orig]
-    grade = pontos[:, [eixo, 1]]
-    dist = pontos[:, prof] * sinal
-    import bpy  # noqa: F401  Inicializa o módulo mathutils incluído no Blender.
-    from mathutils import Vector
-    from mathutils.bvhtree import BVHTree
-
-    tri = a["tri"][: int(a["partes"][0, 2])]
-    h = np.zeros(len(a["p"]), bool)
-    h[orig] = 1
-    tri = tri[h[tri[:, 0]]]
-    indices = np.zeros(len(a["p"]), int)
-    indices[orig] = np.arange(len(orig))
-    tri = indices[tri]
-    distancia = dist
-    pts = np.column_stack((grade, dist))
-    tree = BVHTree.FromPolygons(pts.tolist(), tri.tolist(), all_triangles=True)
-    direcao = Vector((0, 0, -1))
-    hit = np.array([(tree.ray_cast(Vector((u, v, 1)), direcao)[2]) for u, v in consulta], dtype=object)
-    mask = np.fromiter((i is not None for i in hit), bool)
-    faces = tri[np.array(hit[mask], int)]
-    A, B, D = grade[faces].transpose((1, 0, 2))
-
-    def cross(a, b):
-        return a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
-
-    z = consulta[mask] - A
-    det = cross(B - A, D - A)
-    det[np.abs(det) < 1e-14] = 1e-14
-    b = np.clip(cross(z, D - A) / det, 0, 1)
-    e = np.clip(cross(B - A, z) / det, 0, 1)
-    cor = c[ids].copy() / 1.28
-    cor[mask] = np.einsum("ij,ijk->ik", np.stack([1 - b - e, b, e], 1), rgb[faces])
-    from scipy.spatial import cKDTree
-
-    dist, viz = cKDTree(consulta[mask]).query(consulta[~mask])
-    cor[~mask] = cor[mask][viz]
-    peso = mask.astype(float)
-    peso[~mask] = S((0.047 - dist) / 0.035)
-    profundidade = np.full(len(consulta), -1.0)
-    profundidade[mask] = np.einsum("ij,ij->i", np.stack((1 - b - e, b, e), 1), distancia[faces])
-    return cor, peso, profundidade
 
 
 # Unidade de cena do Blender. X vai de uma orelha à outra, h mede altura e z aponta para a frente.
@@ -521,87 +434,10 @@ z -= 0.007 * k
 z += 0.016 * G((x + 0.116) / 0.058) * G((h - 1.714) / 0.026) * S((z - 0.129) / 0.069)
 z += 0.011 * G((z - 0.252) / 0.044) * G((h - 1.757) / 0.046)
 p[ids] = np.stack([x, h, z], 1)
-B, b, _ = amostrar("Costas", 0, 2, -1, np.stack([x * 0.965, (h - 1.17) * 0.952 + 1.181], 1))
-L, acerto, xl = amostrar("Perfil", 2, 0, 1, np.stack([z * 0.975 - 0.003, (h - 1.17) * 0.981 + 1.179], 1))
-C = c[ids]
-# Na curva da franja a luz lateral termina na superfície que também é visível de frente.
-lado = S((abs(x) - 0.025) / 0.167)
-perfilamento = S((x + 0.05) / 0.101) * S((x - xl + 0.141) / 0.14)
-lateral = acerto * S((h - 1.405) / 0.143) * np.maximum(lado, perfilamento)
-lateral *= np.maximum(S((0.16 - z) / 0.101), S((h - 1.628) / 0.089) * S((0.276 - z) / 0.061))
-# Preserva as sombras da raiz e o contorno da patilha.
-lateral *= 1 - 0.985 * S((z - 0.048) / 0.055) * S((1.743 - h) / 0.124)
-lateral *= 1 - 0.94 * S((-x - 0.083) / 0.081) * S((z - 0.012) / 0.116)
-C *= 1 - 0.255 * (S((1.492 - h) / 0.14) * S((0.22 - z) / 0.12))[:, None]
-for col, mask in [(L, lateral), (B, b * atras)]:
-    luz = col[:, 0].clip(0.009, 0.72) ** 1.156 * 1.33
-    pigmento = np.stack([luz, 0.438 * luz**1.06, 0.21 * luz**1.10], 1)
-    C = mist(C, pigmento * 1.29, mask * 0.98)
-for g in m:
-    if g["nome"].startswith(("01", "02", "03", "04", "05", "06", "07")):
-        ix = np.flatnonzero((ids >= g["i"]) & (ids < g["i"] + g["n"]))
-        prim = c[ids[ix]]
-        C[ix] = mist(C[ix], prim, 0.94 * S((z[ix] - 0.021) / 0.155))
-C *= 1 + 0.142 * S((z - 0.087) / 0.137)[:, None]
-# Recupera os meios-tons da costeleta.
-C *= 1 - 0.194 * (G((h - 1.527) / 0.086) * G((z - 0.057) / 0.096))[:, None]
-# Registra nos vértices as altas luzes e a oclusão do Cycles.
-posterior = luz_cabelo("Costas", -x * 1.01, 1.164 + (h - 1.19) * 1.021)
-perfil = luz_cabelo("Perfil", 0.009 * abs(x) - z, h - 0.009)
-frontal = luz_cabelo("Frontal", x, h + 0.012 * S((h - 1.715) / 0.109))
-faixa = S((h - 1.506) / 0.184)
-frente = faixa * S((z - 0.066) / 0.126)
-lateral = S((x - 0.082) / 0.104) * S((h - 1.554) / 0.134)
-lateral = np.maximum(lateral, S((abs(x) - 0.062) / 0.122) * S((0.015 - z) / 0.14))
-lateral *= 1 - S((z - 0.046) / 0.092) * S((1.736 - h) / 0.112)
-lateral *= S((0.275 - z) / 0.071)
-C = mist(C, perfil, lateral)
-C = mist(C, frontal, frente * S((0.222 - x) / 0.094))
-C = mist(C, posterior, S((-z - 0.113) / 0.127))
-onda = S((x + 0.005) / 0.132) * S((z - 0.09) / 0.11) * S((h - 1.625) / 0.058)
-onda *= S((0.326 - z) / 0.044)
-C = mist(C, perfil, onda * 0.82)
-C = mist(
-    C,
-    frontal,
-    S((z - 0.082) / 0.092) * S((h - 1.635) / 0.101) * S((0.234 - x) / 0.098) * S((0.296 - z) / 0.054),
-)
-# Controle dos reflexos na raiz da franja.
-C *= 1 - 0.35 * (G((x + 0.141) / 0.033) * G((h - 1.68) / 0.065) * S((z - 0.147) / 0.069))[:, None]
-C = np.minimum(C, C[:, 0:1] * [1, 0.502, 0.244])
-gravar(m, p, uv)
-# As raízes recebem a sombra da onda.
-k = G((x + 0.176) / 0.047) * G((h - 1.672) / 0.069) * S((z - 0.119) / 0.08)
-C = mist(C, np.minimum(C, [0.329, 0.138, 0.068]), k)
-# Acabamento da raiz do topete.
-k = S((x - 0.008) / 0.093) * S((z - 0.174) / 0.060) * S((h - 1.622) / 0.060) * S((1.778 - h) / 0.076)
-onda = luz_cabelo("Perfil", 0.009 * abs(x) - z * 0.945, h - 0.007)
-C = mist(C, onda, 0.95 * k)
-C = np.minimum(C, C[:, 0:1] * [1, 0.493, 0.225])
-# Corrige a reflexão alaranjada da pele na curva de trás da orelha.
-k = S((1.483 - h) / 0.106) * S((-z - 0.061) / 0.073) * S((0.264 + z) / 0.055)
-castanho = np.minimum(C[:, 0], C[:, 1] * 2.60)
-C = mist(C, np.stack([castanho, 0.421 * castanho, 0.201 * castanho], 1), k)
-# Prolonga o reflexo do perfil até a dobra occipital.
-k = S((abs(x) - 0.131) / 0.088) * S((-z - 0.101) / 0.111) * G((h - 1.608) / 0.152)
-C = mist(C, perfil, 0.93 * k)
-# A sombra na volta da franja é comum aos dois perfis.
-k = S((0.041 - x) / 0.082) * S((z - 0.191) / 0.078) * G((h - 1.679) / 0.052)
-C = mist(C, onda, 0.86 * k)
-C *= 1 - 0.21 * k[:, None]
-k = G((x + 0.128) / 0.058) * G((h - 1.68) / 0.077) * S((z - 0.155) / 0.071)
-C = mist(C, np.minimum(C, [0.262, 0.118, 0.051]), 0.87 * k)
-# Luz difusa na face inferior do topete.
-k = S((0.045 - x) / 0.072) * S((z - 0.185) / 0.074) * G((h - 1.688) / 0.072)
-C *= 1 - 0.26 * k[:, None]
-C = np.minimum(C, C[:, 0:1] * [1, 0.49, 0.225])
-# Interpola a iluminação entre as superfícies que se sobrepõem na crista.
-k = S((z - 0.095) / 0.085) * S((h - 1.625) / 0.097) * S((0.244 - x) / 0.081) * S((0.326 - z) / 0.061)
-C = mist(C, frontal, 0.9 * k)
-k = S((x + 0.008) / 0.13) * G((z - 0.241) / 0.048) * G((h - 1.751) / 0.07)
-C = mist(C, onda, 0.56 * k)
-C = np.minimum(C, C[:, 0:1] * [1, 0.49, 0.225])
-c[ids] = C
+p = p.astype("f").astype(float)
+aproximar(p, m)
+iluminar_pele(m, p, c)
+gravar(m, p, uv, c)
 uv.tofile("fios.uv")
 d["p"] = (p[:, [0, 2, 1]] * [1, -1, 1]).astype("f")
 np.savez("Pente.npz", **d)

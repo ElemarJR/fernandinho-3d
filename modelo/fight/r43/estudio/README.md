@@ -1,8 +1,8 @@
 # Fernandinho em repouso · R43
 
-[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.507 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
+[Abra o Estúdio 3D](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) e gire a câmera. O arquivo [Livre.glb](Livre.glb) contém uma escultura com 822.350 triângulos. Todas as vistas, inclusive os dois perfis, compartilham essa malha. O arquivo usa as extensões EXT_meshopt_compression e KHR_materials_unlit.
 
-A fonte é o [Blender aprovado](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43). A pose frontal define o corpo, a expressão e o cabelo. A profundidade da cabeça e a nuca incorporam medidas das vistas de perfil e costas da mesma escultura. Os ajustes de mandíbula, gola, mangas e solas permanecem fixos quando a câmera gira. A luz do Cycles fica gravada nas cores dos vértices e acompanha a superfície. A luz não muda quando o observador se move.
+A fonte é o [Blender aprovado](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43). A pose frontal define o corpo, a expressão e o cabelo. A profundidade da cabeça e a nuca incorporam medidas das vistas de perfil e costas da mesma escultura. Os ajustes de mandíbula, gola, mangas e solas permanecem fixos quando a câmera gira. O rosto e a roupa conservam as cores dos vértices. O brilho do cabelo acompanha o ponto de vista.
 
 O arquivo de estúdio é estático. O modo Arena animada usa o [modelo do jogo](../animado.glb) e o [catálogo de movimentos](../movimentos.glb). As oito imagens na galeria preservam as correções específicas de cada câmera no Blender.
 
@@ -31,7 +31,11 @@ A iluminação é calculada antes da redução de polígonos. A suavização mis
 
 ## Arena animada
 
-O penteado usa a mesma geometria de partida nas duas versões da R43. A textura acompanha as mechas por coordenadas UV. O script pente.py mede a silhueta do perfil, ajusta a curva da costeleta e transfere a cor das superfícies visíveis de Perfil e Costas por interpolação nos triângulos do Blender. O script luz.py isola as mechas nos quadros 1, 41 e 61 sem remover as sombras dos outros objetos. O script textura.py separa as variações finas do brilho e as distribui pelas coordenadas UV da coroa e de vinte mechas. O atlas fibra.png tem 1600 × 1600 pixels. O script animar.py inclui uma cópia no diretório da armadura.
+O Estúdio e a Arena partem do mesmo penteado. O script volume.py combina a largura frontal e a profundidade de perfil nos anéis da franja. Na nuca, a borda inferior segue a silhueta do quadro 61. O script luz.py isola os fios no Cycles com máscaras de oclusão nos quadros 1, 21, 41 e 61. Uma leitura adicional da testa preserva a sombra sob a franja.
+
+O script textura.py distribui a luz nas coordenadas UV da coroa e das vinte mechas. Cada camada usa 2048 × 2048 pixels. As leituras frontal e lateral ficam à esquerda e a de três quartos ocupa duas faixas transpostas à direita. A luz posterior é comum às três. O atlas fibra.jpg tem 3072 × 4096 pixels e segue para a armadura via animar.py.
+
+O módulo [fios.js](../fios.js) combina as três leituras no material do Three.js. Ele mede a orientação da cabeça depois de aplicar o esqueleto. A geometria da franja permanece fixa durante a órbita. Leitores genéricos de glTF exibem a primeira camada do atlas.
 
 As vistas têm pesos diferentes na região da coroa. A câmera gira em torno de uma única malha. As cores da pele e da roupa incluem luz e sombra do Cycles. O visualizador e a arena aplicam uma contribuição pequena da luz ambiente à versão animada.
 

@@ -10,7 +10,7 @@ from simetria import simetria
 
 origem, saida = map(Path, sys.argv[1:])
 saida.mkdir(exist_ok=True)
-(saida / "fibra.png").write_bytes(Path("fibra.png").read_bytes())
+(saida / "fibra.jpg").write_bytes(Path("fibra.jpg").read_bytes())
 dados = json.loads((origem / "malhas.json").read_text())
 ossos = dados["ossos"]
 marcas = json.loads(Path("marcas.json").read_text())
@@ -101,7 +101,8 @@ def saida_malha(g):
                         alvo[:, 1] += 0.084 * np.clip((1.43 - alvo[:, 1]) / 0.20, 0, 1)
                     if nome.startswith("Coroa"):
                         alvo = P + 0.42 * (alvo - P)
-                        K = C + 0.47 * (K - C)
+                    if not nome.startswith("Arrepio"):
+                        K = C
                 if canal in ("susto", "neutro", "choque"):
                     if p["mesh"] == "cabelo":
                         delta.extend((P * 0, P * 0, P * 0))
@@ -166,6 +167,8 @@ def saida_malha(g):
             fator = {"perfil": 0.06, "defesa": 0.57, "janelas": 0.57}[canal]
             delta.extend((d * fator, dn * fator, np.clip(C + dc * fator, 0, 1) - C))
         limite = int(p["limite"] * (3.6 if p["mesh"] == "cabeca" else 2.0))
+        if nome.startswith(("01", "02", "03", "04", "Coroa")):
+            limite = int(limite * 1.6)
         if nome.startswith("Arrepio"):
             limite = 390
         p = {**p, "limite": min(t, limite), "tri": t}
