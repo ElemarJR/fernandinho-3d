@@ -108,8 +108,20 @@ for j, n in enumerate(recortes):
     assert abs(sup.matrix_world.determinant()) > 8
     visiveis = [o for o in pegadas if not o.hide_render]
     assert len(visiveis) == 2
+    if j < 4:
+        for ob in visiveis:
+            chaves = ob.data.shape_keys.key_blocks
+            assert np.isclose(chaves["Abertura da mão"].value, float(j == 1))
+            assert np.isclose(chaves["Flexão das falanges"].value, [0.13, 0.24, 1, 0.15][j])
     dg = bpy.context.evaluated_depsgraph_get()
     sem_cruzamentos(calcas[0], dg)
+    for lado in ("Left", "Right"):
+        manga = s.objects["Manga · " + lado]
+        assert manga.hide_render == (j >= 4)
+        if j < 4:
+            superficie(manga)
+            sem_cruzamentos(manga, dg)
+            assert manga.modifiers["Ombro"].object == rig
 
     # Verifica o encaixe em coordenadas mundiais, com a pose aplicada.
     def arvore_mundo(o):

@@ -15,6 +15,7 @@ import caimento
 import contornos
 import estudio
 import gestos
+import mangas
 import notebook
 import nuca
 import punhos
@@ -413,6 +414,7 @@ caimento.instalar(s, arm, criar, guias)
 caimento.quadril(s, arm, criar, corpo)
 grupo("11 · Pegadas")
 punhos.unir(s, arm, criar)
+mangas.instalar(s, arm, criar, grupo("13 · Mangas"))
 s.cycles.samples = int(os.getenv("SPP", "6"))
 s.render.threads_mode = "FIXED"
 s.render.threads = 9
@@ -431,7 +433,8 @@ As malhas corretivas das ações usam o rig e chaves de forma.
 A calça Sarja é compartilhada nas quatro vistas em pé. Há uma malha por ação.
 O par Repouso atende as quatro vistas em pé. Cada ação tem um par de braços.
 Os grupos Ponta identificam as cinco polpas para edição. Os punhos seguem
-o esqueleto. As falanges permanecem fixas em cada pegada.
+o esqueleto. Em repouso, edite Abertura da mão e Flexão das falanges.
+As quatro ações têm pegadas fixas.
 Os tênis compartilham a geometria e seguem os ossos dos pés.
 Os 20 clipes da R34 permanecem silenciados no NLA.
 Confira os oito quadros marcados. A interpolação entre poses ainda requer trabalho.

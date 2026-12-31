@@ -175,7 +175,7 @@ def material():
         val = t.nodes.new("ShaderNodeMapRange")
         val.inputs[1].default_value = 0.08
         val.inputs[2].default_value = 0.92
-        val.inputs[3].default_value = 0.77
+        val.inputs[3].default_value = 0.67
         val.inputs[4].default_value = 1.055
         t.links.new(edge.outputs[0], val.inputs[0])
         mul = t.nodes.new("ShaderNodeVectorMath")
@@ -184,6 +184,8 @@ def material():
         t.links.new(val.outputs[0], mul.inputs["Scale"])
         t.links.new(mul.outputs[0], b.inputs[0])
         b.inputs["Emission Color"].default_value = (0.92, 0.31, 0.12, 1)
-        b.inputs["Emission Strength"].default_value = 0.148
+        b.inputs["Emission Strength"].default_value = 0.083
         b.inputs["Roughness"].default_value = 0.75
+        b.inputs["Subsurface Weight"].default_value = 0.16
+        b.inputs["Subsurface Scale"].default_value = 0.020
     return mat

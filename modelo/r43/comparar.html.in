@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="pt-BR">
+  <meta charset="utf-8" /><title>Fernandinho • R43</title
+  ><meta name="viewport" content="width=device-width,initial-scale=1" /><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font:
+        15px system-ui,
+        sans-serif;
+      margin: 0;
+      color: #10293f;
+      background: #f5f7fa;
+    }
+    header {
+      padding: 22px 4%;
+      background: #10253e;
+      color: white;
+    }
+    strong {
+      color: #86efd4;
+      font-size: 15px;
+    }
+    h1 {
+      margin: 6px 0;
+      font-size: clamp(19px, 3vw, 28px);
+      letter-spacing: -0.6px;
+    }
+    main {
+      width: min(94%, 1480px);
+      margin: 20px auto;
+    }
+    nav,
+    section,
+    .bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    section {
+      justify-content: space-between;
+      margin: 16px 0;
+    }
+    button {
+      font: 600 14px system-ui;
+      color: #273d56;
+      background: white;
+      padding: 9px 12px;
+      border: 1px solid #ccd5e1;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    button.on {
+      background: #163b58;
+      border-color: #163b58;
+      color: white;
+    }
+    button:hover {
+      border-color: #106d6a;
+    }
+    input {
+      accent-color: #126c65;
+      vertical-align: middle;
+    }
+    article {
+      display: flex;
+      gap: 7px;
+      justify-content: center;
+    }
+    figure {
+      margin: 0;
+      flex: 1;
+      max-width: 73vh;
+      min-width: 0;
+    }
+    figcaption {
+      font-weight: 700;
+      text-align: center;
+      padding: 10px;
+      background: white;
+    }
+    div.photo {
+      aspect-ratio: 1;
+      position: relative;
+      overflow: hidden;
+      background: #dfe2ec;
+      touch-action: none;
+      cursor: move;
+      user-select: none;
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+    .photo img {
+      position: absolute;
+      pointer-events: none;
+    }
+    label {
+      font-weight: 600;
+      margin: 0 5px;
+    }
+    p {
+      line-height: 1.55;
+      margin: 11px 0;
+    }
+    #notes {
+      padding: 12px 16px;
+      background: #e4edf4;
+      border-radius: 8px;
+    }
+    #meta {
+      color: #50657c;
+      font-size: 14px;
+    }
+    button:disabled {
+      display: none;
+    }
+    @media (max-width: 780px) {
+      main {
+        width: 98%;
+      }
+      article {
+        gap: 2px;
+      }
+      section {
+        gap: 9px;
+      }
+      .bar {
+        gap: 4px;
+      }
+      button {
+        font-size: 12px;
+        padding: 7px;
+      }
+      .photo {
+        font-size: 11px;
+      }
+      figcaption {
+        font-size: 12px;
+      }
+      nav {
+        padding: 0 3px;
+      }
+    }
+  </style>
+  <header>
+    <strong>EXIMIA.FIGHT　 /　 FERNANDINHO</strong>
+    <h1>R43 · Braços, mãos, quadril e tênis</h1>
+    Estudo no Blender　 /　 Oito vistas
+  </header>
+  <main>
+    <nav></nav>
+    <section>
+      <div class="bar">
+        <button id="pair">Lado a lado</button
+        ><button id="early">Incluir R43 inicial</button
+        ><button id="old">Incluir R42</button><button id="over">Sobrepor</button
+        ><button id="face">Cabeça</button><button id="arms">Braços</button
+        ><button id="hands">Mãos</button><button id="trousers">Calça</button
+        ><button id="waist">Cintura</button><button id="shoes">Tênis</button
+        ><button id="reset">Corpo inteiro</button>
+      </div>
+      <div class="bar">
+        <label id="fade" hidden
+          >R43
+          <input
+            id="opacity"
+            type="range"
+            min="0"
+            max="100"
+            value="50" /></label
+        ><label
+          >Zoom <input id="zoom" type="range" min="100" max="420" value="240"
+        /></label>
+      </div>
+    </section>
+    <article></article>
+    <p id="notes"></p>
+    <p id="meta">
+      Arraste qualquer imagem para mover as vistas juntas. Use as setas do
+      teclado para trocar de pose. A ficha e os dois modelos compartilham o
+      mesmo recorte e a mesma escala.
+    </p>
+    <details>
+      <summary style="cursor: pointer; padding: 12px; font-weight: bold">
+        Giro do quadril da R43, de costas até o perfil
+      </summary>
+      <div
+        style="
+          max-width: 1082px;
+          margin: auto;
+          aspect-ratio: 1082/1134;
+          background: center/contain no-repeat url(GIRO);
+        "
+      ></div>
+    </details>
+    <details>
+      <summary style="cursor: pointer; padding: 12px; font-weight: bold">
+        Inspecionar as mãos de outros ângulos
+      </summary>
+      <div
+        style="
+          max-width: 1082px;
+          margin: auto;
+          aspect-ratio: 1082/1134;
+          background: center/contain no-repeat url(ANGULOS);
+        "
+      ></div>
+    </details>
+    <p>
+      Os quadros são renders do arquivo Blender. As notas são avaliações visuais
+      independentes em uma escala de 0 a 100. A meta é 95 em cada pose. As
+      câmeras aproximam as pranchas usadas na calibração. Este estudo não altera
+      o jogo.
+    </p>
+  </main>
+  <script>
+    const sheets = SHEETS,
+      views = VIEWS,
+      notes = NOTES,
+      $ = (s) => document.querySelector(s);
+    let idx = 0,
+      mode = 3,
+      pan = [0, -81],
+      start,
+      z = 2.65,
+      closeUp = 6;
+    function place() {
+      for (const im of document.images) {
+        const [src, w, x, y] = views[idx][im.dataset.col];
+        Object.assign(im.style, {
+          width: (w * z) / 3.9 + "%",
+          left: 50 + ((pan[0] - x) * z) / 3.9 + "%",
+          top: 50 + ((pan[1] - y) * z) / 3.9 + "%",
+          opacity:
+            mode == 2 && im.dataset.col == 2 ? $("#opacity").value / 100 : 1,
+        });
+      }
+    }
+    function render() {
+      $("article").replaceChildren();
+      for (const [i, id] of ["pair", "old", "over", "early"].entries())
+        $("#" + id).classList.toggle("on", mode === i);
+      for (const [i, b] of [
+        ...document.querySelectorAll("nav button"),
+      ].entries())
+        b.classList.toggle("on", idx === i);
+      $("#fade").hidden = mode != 2;
+      const cols =
+        mode == 0
+          ? [[1], [2]]
+          : mode == 1
+            ? [[1], [3], [2]]
+            : mode == 3
+              ? [[1], [4], [2]]
+              : [[1, 2]];
+      for (const cols1 of cols) {
+        const box = document.createElement("figure");
+        box.innerHTML =
+          "<figcaption>" +
+          (mode == 2
+            ? "Ficha + R43"
+            : ["", "Ficha Fight", "R43 refinada", "R42", "R43 inicial"][
+                cols1[0]
+              ]) +
+          '</figcaption><div class="photo"></div>';
+        const area = box.lastChild;
+        for (const i of cols1) {
+          const data = views[idx][i];
+          if (!data) {
+            area.textContent = "Sem captura desta pose";
+            continue;
+          }
+          let im = new Image();
+          im.dataset.col = i;
+          im.src = i == 1 ? sheets[data[0]] : data[0];
+          im.alt = box.firstChild.textContent + " • " + views[idx][0];
+          area.append(im);
+        }
+        $("article").append(box);
+        area.onpointerdown = (e) => {
+          area.setPointerCapture(e.pointerId);
+          start = [e.clientX, e.clientY, ...pan];
+        };
+        area.onpointermove = (e) => {
+          if (!start) return;
+          pan = pan.map(
+            (_, i) =>
+              start[i + 2] +
+              (([e.clientX, e.clientY][i] - start[i]) * 390) /
+                area.clientWidth /
+                z,
+          );
+          place();
+        };
+        area.onlostpointercapture = () => (start = null);
+      }
+      $("#notes").textContent =
+        views[idx][0] + "　·　Quadro " + (1 + idx * 20) + "　·　" + notes[idx];
+      place();
+    }
+    function frame() {
+      const hands = closeUp === 2;
+      pan = hands
+        ? [
+            [71, -83],
+            [-62, -83],
+            [-3, -83],
+            [-74, -83],
+            [-8, -123],
+            [76, 74],
+            [76, 62],
+            [-2, -43],
+          ][idx]
+        : closeUp
+          ? [
+              [0, 103],
+              [0, 103],
+              [0, 103],
+              [0, 103],
+              [-8, 80],
+              [-55, 96],
+              [-62, 98],
+              [10, 99],
+            ][idx]
+          : [0, 0];
+      z = hands ? (idx > 3 ? 2.32 : 3.48) : closeUp ? 2.06 : 1;
+      if (closeUp === 3) {
+        pan = [
+          [0, -121],
+          [0, -121],
+          [0, -121],
+          [0, -121],
+          [-15, -79],
+          [-1, -105],
+          [-2, -108],
+          [7, -104],
+        ][idx];
+        z = [2.31, 2.31, 2.31, 2.31, 1.8, 1.43, 1.78, 1.92][idx];
+      }
+      if (closeUp === 4) {
+        pan = [
+          [0, -81],
+          [0, -81],
+          [0, -81],
+          [0, -81],
+          [-13, -54],
+          [-5, -60],
+          [-8, -50],
+          [12, -42],
+        ][idx];
+        z = idx < 4 ? 3.51 : 2.58;
+      }
+      if (closeUp === 6) {
+        pan = [
+          [-63, -50],
+          [-61, -50],
+          [-5, -50],
+          [-63, -50],
+          [-12, -71],
+          [41, 50],
+          [27, 27],
+          [-7, -36],
+        ][idx];
+        z = idx < 4 ? 2.65 : 1.87;
+      }
+      if (closeUp === 5) {
+        pan = [
+          [0, -167],
+          [0, -166],
+          [12, -166],
+          [0, -166],
+          [-88, -125],
+          [0, -151],
+          [-2, -155],
+          [15, -150],
+        ][idx];
+        z = [2.47, 2.74, 4.13, 2.51, 3.71, 1.42, 1.84, 2.88][idx];
+      }
+      for (const [i, id] of [
+        "reset",
+        "face",
+        "hands",
+        "trousers",
+        "waist",
+        "shoes",
+        "arms",
+      ].entries())
+        $("#" + id).classList.toggle("on", +closeUp === i);
+      $("#zoom").value = 100 * z;
+      render();
+    }
+    views.forEach(([title], i) => {
+      let b = document.createElement("button");
+      b.textContent = title;
+      b.onclick = () => {
+        idx = i;
+        frame();
+      };
+      $("nav").append(b);
+    });
+    ["pair", "old", "over", "early"].forEach(
+      (id, i) =>
+        ($("#" + id).onclick = () => {
+          mode = i;
+          render();
+        }),
+    );
+    $("#arms").onclick = () => {
+      closeUp = 6;
+      frame();
+    };
+    $("#shoes").onclick = () => {
+      closeUp = 5;
+      frame();
+    };
+    $("#trousers").onclick = () => {
+      closeUp = 3;
+      frame();
+    };
+    $("#waist").onclick = () => {
+      closeUp = 4;
+      frame();
+    };
+    $("#hands").onclick = () => {
+      closeUp = 2;
+      frame();
+    };
+    $("#face").onclick = () => {
+      closeUp = true;
+      frame();
+    };
+    $("#reset").onclick = () => {
+      closeUp = false;
+      frame();
+    };
+    $("#opacity").oninput = place;
+    $("#zoom").oninput = (e) => {
+      z = e.target.value / 100;
+      place();
+    };
+    window.onkeydown = (e) => {
+      if (e.target.tagName == "INPUT") return;
+      if (e.key == "ArrowLeft" || e.key == "ArrowRight") {
+        idx = (idx + (e.key == "ArrowRight" ? 1 : 7)) % 8;
+        frame();
+      }
+    };
+    frame();
+  </script>
+</html>

@@ -7,6 +7,7 @@ from scipy.ndimage import gaussian_filter
 from scipy.spatial import cKDTree
 from skimage.measure import marching_cubes
 
+import antebracos
 import maos
 from contornos import curvas
 from falanges import detalhe
@@ -25,8 +26,23 @@ def unir(s, arm, criar):
     for j, n in enumerate(["Repouso", *fichas]):
         fr = 1 if j == 0 else 61 + j * 20
         s.frame_set(fr)
+        repouso = None
         for i, lado in enumerate(("Left", "Right")):
-            v, faces, linha, pontas, cor = esculpir(s, arm, n, lado, i)
+            if n == "Repouso" and i:
+                # As duas mãos partem da mesma escultura, com a mesma
+                # triangulação nas membranas entre os dedos.
+                v, faces, linha, pontas, cor, flexao = repouso
+                v = v.copy()
+                linha = linha.copy()
+                flexao = flexao.copy()
+                flexao[:, 0] *= -1
+                v[:, 0] *= -1
+                linha[:, 0] *= -1
+                faces = faces[:, ::-1]
+            else:
+                v, faces, linha, pontas, cor, flexao = esculpir(s, arm, n, lado, i)
+                if n == "Repouso":
+                    repouso = v, faces, linha, pontas, cor, flexao
             me = bpy.data.meshes.new("Flexão · " + n + " · " + lado)
             me.from_pydata(v.tolist(), [], faces.tolist())
             me.update()
@@ -68,12 +84,31 @@ def unir(s, arm, criar):
                 delta = np.array([5.41, -0.42, 0]) if lado == "Left" else np.array([2.24, 3.4, 0])
                 desvio = np.clip((u - 0.22) / 0.72, 0, 1)
                 alvo = pos + (rot @ delta) * desvio[:, None] * s.camera.data.ortho_scale / 390
+                if lado == "Left":
+                    # Em três quartos, corrige o volume aparente sob a manga
+                    # e a passagem do antebraço ao carpo em torno da linha óssea.
+                    escala = s.camera.data.ortho_scale / 390
+                    t = np.array(s.camera.matrix_world.inverted() @ arm.matrix_world)
+                    a, b = (v @ t[:2, :3].T + t[:2, 3]).T
+                    a = 195 + a / escala
+                    b = 195 - b / escala
+                    centro = np.interp(b, [205, 215, 229, 245, 255, 270], [240, 244, 249, 255, 257, 260])
+                    ganho = -0.052 * np.exp(-(((b - 215) / 7.1) ** 2)) + 0.086 * np.exp(
+                        -(((b - 254) / 7.2) ** 2)
+                    )
+                    alvo += ((a - centro) * ganho * escala)[:, None] * rot[:, 0]
                 obj.shape_key_add(name="Base")
                 chave = obj.shape_key_add(name="Abertura da mão", from_mix=False)
                 chave.data.foreach_set("co", alvo.astype("f").ravel())
                 for quadro in (1, 21, 41):
                     chave.value = float(quadro == 21)
                     chave.keyframe_insert(data_path="value", frame=quadro)
+                ajuste = obj.shape_key_add(name="Flexão das falanges", from_mix=False)
+                ajustado = np.einsum("ijk,ik->ij", inv[:, :3, :3], flexao) + inv[:, :3, 3]
+                ajuste.data.foreach_set("co", ajustado.astype("f").ravel())
+                for quadro, valor in [(1, 0.13), (21, 0.24), (41, 1), (61, 0.15)]:
+                    ajuste.value = valor
+                    ajuste.keyframe_insert(data_path="value", frame=quadro)
                 s.frame_set(fr)
             mod = obj.modifiers.new("Articulação", "ARMATURE")
             mod.object = arm
@@ -266,6 +301,8 @@ def esculpir(s, arm, n, lado, i):
         cor[:, :3] *= 1 - tom[:, None]
     calor = np.exp(-((dist.min(1) / 1.82) ** 4))
     cor[:, :3] -= calor[:, None] * [0.014, 0.048, 0.019]
+    base_pele = pos.copy()
+    flexao = None
     detalhe(n, lado, pos, caminhos, cor, livre)
     if n == "Repouso":
         # Flexão contínua da mão relaxada, com oposição do polegar.
@@ -286,13 +323,13 @@ def esculpir(s, arm, n, lado, i):
         # Aproxima suavemente as polpas mantendo a fenda da malha.
         d = pos - pontas[proxima, :3]
         contato = np.clip((y - 280) / 6, 0, 1) * np.clip((13 - z) / 3, 0, 1)
-        z += 0.39 * contato * np.tanh(d[:, 2] * 1.3) * (proxima >= 1)
+        z += 0.07 * contato * np.tanh(d[:, 2] * 1.3) * (proxima >= 1)
         z -= 0.18 * contato
         z -= 1.05 * ponta
         # O polegar se afasta do indicador. As falanges se alargam junto às articulações.
-        x -= sinal * (2.48 * polegar + 0.76 * w * np.clip((u - 70) / 7, 0, 1))
+        x -= sinal * (1.89 * polegar + 0.76 * w * np.clip((u - 70) / 7, 0, 1))
         z += 0.47 * polegar
-        z += 0.153 * contato * np.tanh(d[:, 2]) * np.clip((y - 281) / 6, 0, 1) * (proxima >= 1)
+        z += 0.02 * contato * np.tanh(d[:, 2]) * np.clip((y - 281) / 6, 0, 1) * (proxima >= 1)
         u -= 68
         x += sinal * 1.25 * w * np.exp(-(((u - 12) / 4) ** 2))
         # Pequena borda de queratina em torno da unha do polegar.
@@ -302,4 +339,135 @@ def esculpir(s, arm, n, lado, i):
         y += 0.64 * w - 1.51 * polegar + 0.93 * ponta * np.clip((-z + 1) / 8, 0, 1)
         cor[:, :3] *= 1 - np.clip((y - 266) / 32, 0, 1)[:, None] * np.array([0.282, 0.34, 0.31])
         cor[:, :3] *= 1 - 0.085 * np.exp(-(((y - 280) / 4.1) ** 2))[:, None]
-    return converter(pos), f, converter(linha[:, :3]), proxima, cor
+        repouso = pos.copy()
+        # Adução do polegar no repouso, junto ao primeiro metacarpo.
+        repouso[:, 0] += sinal * 0.36 * polegar
+        repouso[:, 2] -= 0.72 * polegar
+        repouso[:, 1] += 1.29 * polegar
+        repouso[:, 0] -= sinal * 1.32 * np.clip((y - 292) / 8, 0, 1) ** 2
+        # Fecha a projeção dos vãos ao girar o dorso. A transformação
+        # contínua mantém o espaço real entre os dedos no volume.
+        eixo = np.clip((y - 264) / 18, 0, 1)
+        eixo = eixo * eixo * (3 - 2 * eixo)
+        frente = (x - 195) * sinal
+        punho = np.clip((y - 250) / 17, 0, 1)
+        z -= 1.77 * punho + 1.92 * polegar
+        z += eixo * (0.405 * (frente - 76) - 0.49) * np.clip((frente - 64) / 6, 0, 1)
+        z -= 0.72 * w * np.exp(-(((y - 270) / 8) ** 2))
+        z += 1.74 * np.clip((y - 293) / 9, 0, 1)
+        ar = np.exp(-(((y - 283) / 6.7) ** 2))
+        bordo = np.clip((-z - 7) / 7, 0, 1)
+        z -= ar * np.clip((frente - 64) / 5, 0, 1) * (1.65 - 1.74 * bordo)
+        z += 1.94 * bordo * np.exp(-(((y - 274) / 6.9) ** 2))
+        z += np.clip((y - 283) / 11, 0, 1) * (0.93 + np.clip(-z / 9, 0, 1) * 1.51)
+        z += 0.118 * (frente - 75) * np.clip((y - 280) / 8, 0, 1) * np.clip((frente - 66) / 5, 0, 1)
+        z -= 0.56 * np.clip((frente - 66) / 5, 0, 1) * np.clip((y - 293) / 6, 0, 1)
+        y -= 0.41 * np.clip((y - 291) / 8, 0, 1)
+        y += np.clip((y - 280) / 10, 0, 1) * np.clip((-z + 1) / 11, 0, 1) * 0.98
+        cor[:, :3] += np.exp(-(((y - 267) / 11.7) ** 2))[:, None] * [0.012, 0.063, 0.076]
+        cor[:, :3] *= 1 - np.clip((y - 281) / 18, 0, 1)[:, None] * np.array([0.276, 0.375, 0.461])
+        # Inclinação conjunta do indicador e do médio.
+        z -= 2.17 * np.exp(-(((y - 292.1) / 5.5) ** 2)) * np.clip((frente - 65) / 4, 0, 1)
+        z += 0.9 * np.clip((y - 296) / 5, 0, 1)
+        y -= 3.44 * np.exp(-(((y - 282) / 6.9) ** 2)) * np.clip((frente - 65) / 5, 0, 1)
+        z -= 0.86 * np.exp(-(((y - 281) / 6) ** 2)) * np.clip((frente - 66) / 8, 0, 1)
+        # Desloca o mínimo para acompanhar a direção do anelar.
+        z += 1.96 * np.clip((-z + 2) / 10, 0, 1) * np.clip((y - 282) / 10, 0, 1)
+        # A luz destaca as cabeças dos metacarpos. O lado da palma
+        # permanece em sombra entre as falanges.
+        alto = np.clip((frente - 74) / 3, 0, 1)
+        juntas = sum(
+            np.exp(-(((z - e) / 3.7) ** 2) - ((y - 276 + 0.09 * e) / 4.9) ** 2) for e in [8, 1, -6, -13]
+        )
+        cor[:, :3] += alto[:, None] * juntas[:, None] * [0.144, 0.096, 0.074]
+        cor[:, :3] -= alto[:, None] * np.exp(-(((y - 283) / 3.1) ** 2))[:, None] * [0.071, 0.039, 0.019]
+        # Espalha o deslocamento pela vizinhança de cada vértice, sem
+        # misturar superfícies opostas dos sulcos entre os dedos.
+        perfil = pos - base_pele
+        for _ in range(5):
+            perfil += 0.66 * ((g @ perfil) / np.asarray(g.sum(axis=1)) - perfil)
+        pos = base_pele + perfil
+        # Curvatura distal, com volume no anelar e ponta arredondada no indicador.
+        x, y, z = pos.T
+        z -= 0.82 * np.exp(-(((z + 4.8) / 2) ** 2)) * np.clip((y - 283) / 12, 0, 1)
+        z -= 0.97 * np.exp(-(((z + 1.7) / 3.9) ** 2)) * np.clip((y - 291) / 9, 0, 1)
+        z += 0.96 * np.exp(-(((z + 10) / 4) ** 2)) * np.clip((y - 283) / 8, 0, 1)
+        z -= 0.83 * np.exp(-(((z - 12.1) / 2.8) ** 2)) * np.clip((y - 293) / 5, 0, 1)
+        y += 1.16 * np.exp(-(((z - 10) / 3) ** 2)) * np.clip((y - 292) / 6, 0, 1)
+        # Curva das polpas do médio e do mínimo.
+        distal = np.clip((y - 278) / 9, 0, 1)
+        z -= distal * (1.5 * np.clip((1 - z) / 7, 0, 1) + 1.12 * np.clip((-z - 6) / 4, 0, 1))
+        y += np.clip((y - 288) / 8, 0, 1) * np.exp(-(((z + 10.5) / 3.8) ** 2)) * 0.9
+        y += 1.12 * np.clip((y - 291) / 7, 0, 1) * np.exp(-(((z + 3.8) / 3.4) ** 2))
+        y += (
+            np.clip((y - 297) / 5, 0, 1)
+            * np.clip((3.7 - z) / 3.6, -1, 1)
+            * np.exp(-(((z - 4.1) / 5.3) ** 4))
+            * 2.14
+        )
+        z -= 0.74 * np.clip((y - 297) / 5, 0, 1)
+        z += 1.35 * np.exp(-(((z + 15) / 4) ** 2) - ((y - 272) / 6.6) ** 2)
+        z += 0.6 * np.exp(-(((z - 16) / 4) ** 2) - ((y - 283) / 4.2) ** 2)
+
+        # Arredonda a transição da polpa para a ponta, respeitando os
+        # comprimentos do indicador, médio, anelar e mínimo.
+        def curva_distal(centro, raio):
+            return np.exp(-(((z - centro) / raio) ** 2))
+
+        fim = np.clip((y - 294) / 6, 0, 1)
+        y += fim * (
+            0.73 * curva_distal(4.35, 2.78)
+            - 2.45 * curva_distal(8.35, 1.37)
+            - 1.45 * curva_distal(0.45, 1.63)
+            - 0.84 * curva_distal(-3.9, 2.1)
+            - 0.36 * curva_distal(10.3, 1.25)
+        )
+        y += np.clip((y - 289) / 6, 0, 1) * (
+            0.77 * curva_distal(-11, 1.8) - 1.42 * curva_distal(-7.9, 1.16)
+        )
+        z += np.clip((y - 284) / 5, 0, 1) * (0.95 * curva_distal(-9, 1.95) - 0.32 * curva_distal(-5, 2))
+        z += 1.21 * curva_distal(-15.1, 3.7) * np.exp(-(((y - 281) / 5.6) ** 2))
+        z += 0.7 * curva_distal(-5.5, 4.2) * np.exp(-(((y - 295) / 5.8) ** 2))
+        # Pequenas mudanças de tom na junta distal.
+        faixa = np.exp(-(((y - 292 + z * 0.13) / 0.94) ** 2)) * np.clip((x - 266) / 8, 0, 1)
+        cor[:, :3] *= 1 - 0.10 * faixa[:, None]
+        cor[:, :3] *= 1 - 0.14 * np.clip((y - 290) / 10, 0, 1)[:, None]
+        luz_lateral = np.clip((y - 278) / 5, 0, 1) * np.clip((274 - x) / 5, 0, 1)
+        cor[:, :3] += luz_lateral[:, None] * [0.102, 0.038, 0.017]
+        unhas = np.exp(-(((y - 282.5) / 2.7) ** 2) - ((z - 21) / 2.7) ** 2)
+        cor[:, :3] += unhas[:, None] * [0.06, 0.073, 0.055]
+        ponta_media = np.clip((y - 295) / 6, 0, 1)
+        y += ponta_media * (
+            1.1 * curva_distal(5.72, 1.9)
+            + 0.48 * curva_distal(4, 3.2)
+            - 0.9 * curva_distal(1.42, 1.28)
+            + 0.81 * curva_distal(-2.65, 2.68)
+        )
+        z -= 1.58 * curva_distal(-14, 4.7) * np.exp(-(((y - 270) / 8) ** 2))
+        z += np.clip((y - 288) / 10, 0, 1) * (
+            0.53 * curva_distal(-6.4, 2.62) + 0.68 * curva_distal(-12, 3.7)
+        )
+        cor[:, :3] *= 1 - 0.22 * np.clip((y - 290) / 9, 0, 1)[:, None]
+        cor[:, :3] *= 1 - 0.126 * polegar[:, None]
+        y -= 0.59 * np.maximum(y - 300.89, 0)
+        z += 0.34 * curva_distal(6.41, 1.6) * np.clip((y - 296) / 4, 0, 1)
+        y += 0.46 * curva_distal(11.6, 3.45) * np.clip((y - 293) / 5, 0, 1)
+        z += 0.78 * curva_distal(-5.7, 4.9) * np.clip((y - 292) / 8, 0, 1)
+        cor[:, :3] += np.clip((y - 280) / 9, 0, 1)[:, None] * [0.039, 0.006, 0]
+        # A ponta do médio cede espaço para a polpa do anelar.
+        z += np.clip((y - 289) / 10, 0, 1) * (
+            0.93 * curva_distal(0.28, 2.52) - 0.28 * curva_distal(-6.77, 2.44)
+        )
+        y -= 0.43 * np.clip((y - 294) / 5, 0, 1) * curva_distal(-5.8, 2.7)
+        cor[:, :3] += (
+            np.clip((y - 279) / 7, 0, 1)[:, None]
+            * np.clip((273 - x) / 3, 0, 1)[:, None]
+            * [0.146, 0.056, 0.023]
+        )
+        antebracos.repouso(pos, cor)
+        antebracos.repouso(repouso)
+        flexao = converter(pos)
+        pos = repouso
+    else:
+        antebracos.acao(pos, linha, n, i, cor)
+    return converter(pos), f, converter(linha[:, :3]), proxima, cor, flexao
