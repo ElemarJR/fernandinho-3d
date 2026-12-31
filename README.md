@@ -1,4 +1,4 @@
-[![Fernandinho em 3D: cabelo castanho claro, camisa polo azul-marinho e tênis branco, acenando na página do projeto](docs/home.jpg)](https://elemarjr.github.io/fernandinho-3d/)
+[![Fernandinho Original acena ao lado do Fight com o notebook debaixo do braço](docs/home.jpg)](https://elemarjr.github.io/fernandinho-3d/)
 
 # Fernandinho em 3D
 
@@ -12,7 +12,9 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 ## Duas versões
 
-Na [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla), escolha Original, Lado a lado ou Fight R43. Arraste para girar. A roda do mouse ou a pinça ajustam o zoom. O botão direito ou dois dedos deslocam a câmera. Use as setas, +, − e Home com o quadro em foco.
+A [página do personagem](https://elemarjr.github.io/fernandinho-3d/) reúne a escultura da R43, a animação da Arena e os arquivos dos dois modelos. O [laboratório](laboratorio.html) preserva os controles avançados. Os atalhos antigos para as fichas, as poses e o laboratório continuam disponíveis.
+
+Na [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla), escolha Original, Lado a lado ou Fight R43. Arraste para girar. Use os botões de zoom ou Ctrl com a roda do mouse. Em tela cheia também é possível usar a pinça. O botão direito ou dois dedos deslocam a câmera. Use as setas, +, − e Home com o quadro em foco.
 
 O [Estúdio 3D](modelo/fight/r43/estudio/) abre uma escultura em repouso com iluminação do Cycles. Girar a câmera mantém a mesma malha. Em [Arena animada](https://elemarjr.github.io/fernandinho-3d/?fonte=arena#dupla) e no laboratório Fight, a geometria é a do jogo. Os 20 movimentos do catálogo Fight vêm de [um GLB separado sem malhas](modelo/fight/r43/movimentos.glb). Para regenerá-lo com o eximia-fight ao lado e suas dependências instaladas, execute `node modelo/fight/r43/movimentos.mjs`.
 

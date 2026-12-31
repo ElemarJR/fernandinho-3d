@@ -11,8 +11,7 @@ const tela = area.querySelector('canvas'),
 const controle = (id) => area.querySelector('#' + id);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const versaoAtiva = window.versaoFight ? 'Fight · Arena R43' : 'Versão Original';
-document.querySelector('#variante').textContent = versaoAtiva;
-document.querySelector('#versao-capa').textContent = versaoAtiva;
+for (const label of document.querySelectorAll('#variante, #versao-capa')) label.textContent = versaoAtiva;
 for (const botao of document.querySelectorAll('#mexa [data-a]'))
   controle('gesto').add(new Option(botao.textContent, botao.dataset.a));
 controle('gesto').value = 'Parado';
@@ -26,6 +25,17 @@ let tempo = 0,
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 
 async function carregar(fight) {
+  if (!fight && !window.modelo) {
+    window.modelo = fetch('modelo/fernandinho_leve.glb?v=dupla3')
+      .then((response) => {
+        if (!response.ok) throw Error('Falha ao baixar o Original');
+        return response.arrayBuffer();
+      })
+      .catch((error) => {
+        window.modelo = null;
+        throw error;
+      });
+  }
   const pasta = fight ? 'modelo/fight/' : 'modelo/';
   const [g, arma] = await Promise.all([modelo(fight), gltf.loadAsync(pasta + 'laptop.glb')]);
   if (fight) notebookAnimado(T, arma);
@@ -149,7 +159,9 @@ let estudio = true,
 async function abrirEstudio() {
   const { scene: cena } = await gltf.loadAsync('modelo/fight/r43/estudio/Livre.glb?v=6');
   const info = cena.userData;
-  cena.traverse((o) => { if (o.isMesh) o.material.onBeforeCompile = luzDosFios; });
+  cena.traverse((o) => {
+    if (o.isMesh) o.material.onBeforeCompile = luzDosFios;
+  });
   if (info.pose !== 'Livre' || info.revisao !== 'R43') throw Error('Estudo R43 ausente');
   return {
     cena,
@@ -180,15 +192,18 @@ function mostrar(valor) {
     'aria-label',
     { original: 'Original', fight: 'Fight R43', dupla: 'Original à esquerda e Fight R43 à direita' }[valor],
   );
+  const lab = controle('lab');
+  if (lab) lab.href = 'laboratorio.html?versao=' + (modo === 'original' ? 'original' : 'fight') + '#mexa';
   pedir();
 }
 const params = new URLSearchParams(location.search);
-const inicial = params.get('modelo');
+const inicial = params.get('modelo') || (controle('lab') && params.get('versao'));
 if (['original', 'fight'].includes(inicial)) mostrar(inicial);
 for (const b of area.querySelectorAll('[data-modelo]'))
   b.onclick = () => {
     mostrar(b.dataset.modelo);
     const url = new URL(location.href);
+    if (controle('lab')) url.searchParams.delete('versao');
     if (modo === 'dupla') url.searchParams.delete('modelo');
     else url.searchParams.set('modelo', modo);
     url.hash = 'dupla';
@@ -197,7 +212,7 @@ for (const b of area.querySelectorAll('[data-modelo]'))
 function girar(a, e) {
   angulo = Math.atan2(Math.sin(a), Math.cos(a));
   elevacao = limitar(e, -1.53, 1.53);
-  controle('giro').value = (angulo * 180) / Math.PI;
+  if (controle('giro')) controle('giro').value = (angulo * 180) / Math.PI;
   marcarVista(null);
   pedir();
 }
@@ -249,6 +264,7 @@ for (const b of fontes)
   };
 function enquadrar(b) {
   rosto = b.dataset.vista === 'rosto';
+  painel.dataset.detail = rosto;
   zoom = 1;
   deslocamento.set(0, 0, 0);
   if (!rosto) girar((+b.dataset.graus * Math.PI) / 180, 0);
@@ -335,7 +351,7 @@ controle('humor').onchange = () => {
   dados.forEach((d) => d.pose());
   pedir();
 };
-controle('giro').oninput = (e) => girar((+e.target.value * Math.PI) / 180, elevacao);
+if (controle('giro')) controle('giro').oninput = (e) => girar((+e.target.value * Math.PI) / 180, elevacao);
 const toques = new Map();
 function gesto() {
   const [a, b] = toques.values();
@@ -366,6 +382,8 @@ tela.onpointermove = (e) => {
 tela.addEventListener(
   'wheel',
   (e) => {
+    if (controle('viewer') && !e.ctrlKey && !e.metaKey && !controle('viewer').classList.contains('amplo'))
+      return;
     e.preventDefault();
     ampliar(Math.exp(-limitar(e.deltaY, -200, 200) * 0.002));
   },
