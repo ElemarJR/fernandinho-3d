@@ -12,12 +12,12 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 ## Duas versões
 
-A [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla) coloca Original e Fight na mesma pose. Gire a câmera, pause o movimento e aproxime o rosto para conferir a expressão.
+A [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla) mostra Original e Fight em quatro ângulos. A aba de animações mantém o catálogo da R34.
 
 - **Original** segue a ficha inicial. Os caminhos dos arquivos originais continuam disponíveis.
-- **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. Veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
+- **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. O [GLB da arena R43](modelo/fight/r43/fernandinho.glb) vem do Blender e recebe as poses do jogo em tempo real. Confira [20 vistas e poses](modelo/fight/r43/poses.jpg). Para a R34 animada, veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
 
-A [galeria Fight](https://elemarjr.github.io/fernandinho-3d/#fight) reúne oito poses da R43 no Blender. O [estudo com as malhas, scripts e comparativos](https://github.com/ElemarJR/fernandinho-3d/tree/fight-blender/modelo/r43) fica na branch `fight-blender`. A dupla interativa acima usa a R34 animada.
+A [galeria Fight](https://elemarjr.github.io/fernandinho-3d/#fight) reúne oito poses da R43 no Blender. O [estudo com as malhas, scripts e comparativos](https://github.com/ElemarJR/fernandinho-3d/tree/fight-blender/modelo/r43) fica na branch `fight-blender`. O GLB da arena contém 54 ossos e expressões faciais, sem clipes de animação. A propriedade `blendSha256` nos metadados da cena identifica o [Blender de origem](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43).
 
 ## O modelo Original
 
