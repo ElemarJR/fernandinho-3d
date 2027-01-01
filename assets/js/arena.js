@@ -30,7 +30,8 @@ export async function modelo(fight) {
   });
   movimentos ??= loader.loadAsync('modelo/fight/r43/movimentos.glb').then((g) => g.animations);
   const g = await ler(await arquivo);
-  if (g.scene.userData.revisao !== REVISAO || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
+  if (g.scene.userData.revisao !== REVISAO || g.scene.userData.luz !== 'Cycles')
+    throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
   g.scene.traverse((o) => {
     if (o.isMesh) vestir(o.material);

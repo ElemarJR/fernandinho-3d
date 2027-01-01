@@ -105,8 +105,8 @@ async function carregar(fight) {
     if (cabeca && fight && ['susto', 'choque', 'sorriso'].includes(expr) && controle('gesto').value === 'Parado') {
       baseCabeca.copy(cabeca.quaternion);
       if (expr === 'sorriso') {
-        cabeca.rotateX(0.14);
-        cabeca.rotateZ(0.047);
+        cabeca.rotateX(0.196);
+        cabeca.rotateZ(0.065);
       } else cabeca.rotateX(expr === 'choque' ? -0.556 : -0.166);
       inclinada = true;
     }
@@ -197,7 +197,9 @@ function mostrar(valor) {
     b.setAttribute('aria-pressed', b.dataset.modelo === valor);
   tela.setAttribute(
     'aria-label',
-    { original: 'Original', fight: 'Fight ' + REVISAO, dupla: `Original à esquerda e Fight ${REVISAO} à direita` }[valor],
+    { original: 'Original', fight: 'Fight ' + REVISAO, dupla: `Original à esquerda e Fight ${REVISAO} à direita` }[
+      valor
+    ],
   );
   const lab = controle('lab');
   if (lab) lab.href = 'laboratorio.html?versao=' + (modo === 'original' ? 'original' : 'fight') + '#mexa';
@@ -279,6 +281,19 @@ function enquadrar(b) {
   pedir();
 }
 for (const b of vistas) b.onclick = () => enquadrar(b);
+if (params.get('vista') === 'rosto') {
+  const retrato = area.querySelector('[data-vista="rosto"]');
+  if (retrato) enquadrar(retrato);
+}
+const expressaoInicial = params.get('expressao');
+if (
+  params.get('fonte') === 'arena' &&
+  expressaoInicial &&
+  Array.from(controle('humor').options).some((o) => o.value === expressaoInicial)
+) {
+  controle('humor').value = expressaoInicial;
+  rodando = false;
+}
 function repor() {
   enquadrar(vistas[0]);
 }
@@ -313,11 +328,7 @@ function pintar(agora) {
   lista.forEach((d, i) => {
     d.quadro(tempo);
     const k = d.altura / 2;
-    const centro = rosto
-      ? d.centro()
-      : d.info
-        ? new T.Vector3().fromArray(d.info.alvo)
-        : new T.Vector3(0, k, 0);
+    const centro = rosto ? d.centro() : d.info ? new T.Vector3().fromArray(d.info.alvo) : new T.Vector3(0, k, 0);
     const salto = !estudio && controle('gesto').value === 'Saltar';
     if (salto && !rosto) centro.y += 0.44;
     const choque = !estudio && controle('humor').value === 'choque';
@@ -389,8 +400,7 @@ tela.onpointermove = (e) => {
 tela.addEventListener(
   'wheel',
   (e) => {
-    if (controle('viewer') && !e.ctrlKey && !e.metaKey && !controle('viewer').classList.contains('amplo'))
-      return;
+    if (controle('viewer') && !e.ctrlKey && !e.metaKey && !controle('viewer').classList.contains('amplo')) return;
     e.preventDefault();
     ampliar(Math.exp(-limitar(e.deltaY, -200, 200) * 0.002));
   },

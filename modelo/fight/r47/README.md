@@ -1,35 +1,36 @@
-# R46
+# Fernandinho Fight R47
 
-O modelo Original (`fernandinho_jogo.glb`, o esculpido) levado às proporções e ao rosto da ficha Fight. É o modelo que o Eximia Fight usa.
+A R47 é a revisão frontal da [issue #12](https://github.com/ElemarJR/fernandinho-3d/issues/12). Usa a topologia articulada de `modelo/fernandinho_jogo.glb` e a [ficha Fight](../ficha.png) como referência de forma e cor. O Original permanece disponível separadamente.
 
-As revisões até a R44 partiam de uma escultura refeita. Esta volta ao Original e o deforma, ponto a ponto, até coincidir com a [ficha](../ficha.png) de frente, três quartos, perfil e costas.
+## Conferir no site
 
-- **Rosto:** pontos marcados nos olhos, no nariz, na boca, no queixo e nas orelhas, no Original e na ficha. A pele é pintada com as cores da ficha. Dentes, sobrancelhas e íris são peças novas.
-- **Cabelo:** superfície feita das silhuetas da ficha, com o relevo e a cor das mechas dela. No choque, mechas recolhidas na raiz se abrem em chama.
-- **Corpo:** polo, gola, calça com barra dobrada, tênis, braços e mãos nas medidas da ficha. O tecido é o do Original.
-- **Expressões:** saem dos controles faciais do Original e passam pela mesma deformação. As medidas vêm de [expressoes.png](../expressoes.png) e [poses.png](../poses.png).
+- [Escultura de frente](https://elemarjr.github.io/fernandinho-3d/?modelo=fight#dupla) reproduz o sorriso da ficha de corpo inteiro. A abertura dos braços é de 12 graus em cada lado.
+- [Neutra](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=neutra#dupla) usa a referência de boca fechada na [ficha de expressões](../expressoes.png).
+- [Sorriso](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=sorriso#dupla) em Repouso inclina a cabeça e comprime as pálpebras. Escolha “Da pose” para recuperar a expressão do movimento.
 
-O esqueleto tem os 54 ossos de sempre, nas mesmas posições. Só as juntas dos dedos se afastam, porque a mão ficou maior. A pegada do notebook na defesa é a da R44.
+A Escultura congela a malha da Arena antes de aplicar os clipes. A distância entre os pés e a flexão dos dedos variam com a postura. A versão publicada do eximia FIGHT é definida pelo repositório do jogo.
 
-## Gerar
+## Comparativos
 
-Não precisa do Blender. Na raiz do eximia-fight, depois de `npm ci`:
+[Neutra e sorriso frontal](frente.png) · [Desafio inclinado](desafio.png) · [Corpo inteiro](comparacao.jpg) · [Detalhes da roupa e mãos](detalhes.png) · [Diagnóstico do rosto](materiais.png) · [20 movimentos da Arena](poses.jpg)
 
-```
-node personagens/fernandinho-3d/modelo/fight/r46/gerar.mjs
-```
+A comparação de corpo inteiro iguala a altura da cabeça à sola. As capturas do rosto mantêm o tamanho da cabeça entre as colunas. O diagnóstico repete o enquadramento em cinza, sem os reflexos pintados na íris e com os materiais finais. As imagens mostram quadros de verificação do navegador.
 
-- `rosto.mjs`: pontos do rosto e as expressões. `deforma.mjs`: a deformação.
-- `cabelo.mjs`: contorno do cabelo e as mechas do choque.
-- `corpo.mjs`: pontos da roupa, tênis e braços.
-- `pecas.mjs`: sobrancelhas, dentes, língua e íris. `pintura.mjs`: leitura da ficha.
+## Reproduzir os arquivos
 
-[poses.jpg](poses.jpg) mostra 20 poses com o material do jogo. [comparacao.jpg](comparacao.jpg) põe a ficha e a R46 na mesma escala.
-
-O estúdio do site ainda mostra a escultura da R44.
-
-A escultura do Estúdio 3D sai do mesmo modelo, em repouso e com os braços abertos. Rode depois do gerador acima:
+Use Node com as dependências instaladas pelo `npm ci` na raiz de eximia-fight. A partir dessa raiz, defina o caminho do personagem e execute os dois geradores na ordem indicada.
 
 ```sh
-node personagens/fernandinho-3d/modelo/fight/r46/estudio/gerar.mjs
+FERNANDINHO=../fernandinho-3d
+node "$FERNANDINHO/modelo/fight/r47/gerar.mjs"
+node "$FERNANDINHO/modelo/fight/r47/estudio/gerar.mjs"
 ```
+
+Se o personagem estiver no submódulo, use `FERNANDINHO=personagens/fernandinho-3d`.
+
+- `rosto.mjs`, `deforma.mjs` e `expressao.mjs` definem as proporções, o relevo e os deslocamentos faciais.
+- `palpebras.mjs` ajusta os anéis de pele às superfícies do globo e da face em cada expressão. `pecas.mjs` gera íris, sobrancelhas, dentes e língua.
+- `cabelo.mjs` define o volume, a risca e as mechas do choque. `pintura.mjs` fornece as amostras das vistas da ficha.
+- `corpo.mjs` define as proporções da roupa, dos braços, das mãos e dos tênis. A barra acompanha a canela e o tornozelo.
+- `animado.glb` contém a malha, o esqueleto e as expressões. O visualizador carrega os [clipes da R43](../r43/movimentos.glb) em separado. O gerador usa a pegada da R44 para Defender. O campo blendSha256 é herdado dessa origem.
+- `estudio/Livre.glb` é a versão estática para exploração livre.
