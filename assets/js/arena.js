@@ -4,7 +4,7 @@ import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
 // A revisão do Fight que o site mostra. Trocar de versão começa por aqui.
-export const REVISAO = 'R46';
+export const REVISAO = 'R47';
 export const PASTA = `modelo/fight/${REVISAO.toLowerCase()}/`;
 
 // As cores vêm pintadas pela ficha. A luz da página dá volume sem lavar o tom.
@@ -53,7 +53,7 @@ export function expressao43(malhas, movimento, escolha, tempo) {
   const nome = escolha || daPose[movimento] || 'sorriso';
   const pesos =
     {
-      sorriso: {},
+      sorriso: escolha === 'sorriso' && movimento === 'Parado' ? { desafio: 1 } : {},
       neutra: { neutro: 1 },
       susto: { susto: 1 },
       surpresa: { susto: 1 },

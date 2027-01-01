@@ -1,6 +1,6 @@
 // Gera a escultura do Estúdio: o modelo da arena em repouso, com os braços abertos como na ficha.
 // Uso, na raiz do eximia-fight, depois do gerar.mjs da pasta acima:
-// node personagens/fernandinho-3d/modelo/fight/r46/estudio/gerar.mjs
+// node personagens/fernandinho-3d/modelo/fight/r47/estudio/gerar.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';

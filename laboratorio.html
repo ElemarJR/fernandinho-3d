@@ -69,18 +69,18 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <div class="conteudo">
 <section id="dupla" data-nome="fernandinho" aria-labelledby="t-dupla">
 <div class="texto"><div><small>Comparação em 3D</small><h2 id="t-dupla">Da ficha <em>à luta.</em></h2></div>
-<p>Gire a escultura da R46 em repouso. Selecione Arena animada para ver o modelo do jogo em movimento no mesmo ângulo. Arraste para girar. Use a roda do mouse ou dois dedos para aproximar.</p></div>
+<p>Gire a escultura da R47 em repouso. Selecione Arena animada para ver o modelo do jogo em movimento no mesmo ângulo. Arraste para girar. Use a roda do mouse ou dois dedos para aproximar.</p></div>
 <div class="escolhas">
 <div class="modelos" role="group" aria-label="Modelos em 3D">
 <button data-modelo="original" aria-pressed="false">Original</button>
 <button data-modelo="dupla" aria-pressed="true">Lado a lado</button>
-<button data-modelo="fight" aria-pressed="false">Fight · R46</button>
+<button data-modelo="fight" aria-pressed="false">Fight · R47</button>
 </div>
 <div class="modelos fonte" role="group" aria-label="Geometria e iluminação">
 <button data-fonte="estudio" aria-pressed="true">Estúdio 3D</button>
 <button data-fonte="arena" aria-pressed="false">Arena animada</button>
 </div></div>
-<div class="giro3d" data-modo="dupla"><canvas tabindex="0" aria-label="Original à esquerda e Fight R46 à direita"></canvas><b>ORIGINAL</b><b id="versao3d">FIGHT · R46</b><output>Carregando os modelos…</output>
+<div class="giro3d" data-modo="dupla"><canvas tabindex="0" aria-label="Original à esquerda e Fight R47 à direita"></canvas><b>ORIGINAL</b><b id="versao3d">FIGHT · R47</b><output>Carregando os modelos…</output>
 <div class="lente"><button data-lente="mais" aria-label="Aproximar modelos">+</button><button data-lente="menos" aria-label="Afastar modelos">−</button><button data-lente="inicio" aria-label="Repor câmera">↺</button></div></div>
 <div class="angulos" role="group" aria-label="Comparação do Original com Fight">
 <button data-vista="Frente" data-graus="0" aria-pressed="true">Frente</button>
@@ -95,8 +95,8 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <label>Expressão <select id="humor"><option value="">Da pose</option><option value="sorriso">Sorriso</option><option value="susto">Surpresa</option><option value="neutra">Neutra</option><option value="choque">Choque</option></select></label>
 </fieldset>
 <div class="orbita"><label>Girar <input id="giro" type="range" min="-180" max="180" value="0"></label>
-<a id="baixarPose" href="modelo/fight/r46/estudio/Livre.glb?v=1" download>Baixar escultura 3D ↓</a></div>
-<div class="versoes"><article><h3>Original</h3><p>A franja desce sobre a testa. A polo azul-marinho e a calça cáqui acompanham o desenho da ficha.</p><div><a href="?versao=original#mexa">Explorar em 3D ↓</a><a href="modelo/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fernandinho.blend" download>Blender</a></div></article><article><h3>Fight</h3><p>A R46 parte do modelo Original e leva rosto, cabelo e proporções até a ficha Fight. O Estúdio mostra o personagem em repouso, com os braços abertos. A Arena usa a mesma malha com 54 ossos e 20 movimentos.</p><div><a href="modelo/fight/r46/animado.glb?v=1" download>GLB da arena R46</a><a href="?versao=fight#mexa">Animar a R46 ↓</a><a href="modelo/fight/fernandinho_jogo.glb" download>GLB animado R34</a><a href="modelo/fight/fernandinho_alta.glb" download>Alta resolução R34</a><a href="modelo/fight/fernandinho.blend" download>Blender R34</a><a href="#fight">Oito poses do Blender ↓</a></div></article></div>
+<a id="baixarPose" href="modelo/fight/r47/estudio/Livre.glb?v=1" download>Baixar escultura 3D ↓</a></div>
+<div class="versoes"><article><h3>Original</h3><p>A franja desce sobre a testa. A polo azul-marinho e a calça cáqui acompanham o desenho da ficha.</p><div><a href="?versao=original#mexa">Explorar em 3D ↓</a><a href="modelo/fernandinho_jogo.glb" download>GLB para jogo</a><a href="modelo/fernandinho_alta.glb" download>Alta resolução</a><a href="modelo/fernandinho.blend" download>Blender</a></div></article><article><h3>Fight</h3><p>A R47 parte do modelo Original e leva rosto, cabelo e proporções até a ficha Fight. O Estúdio mostra o personagem em repouso, com os braços abertos. A Arena usa a mesma malha com 54 ossos e 20 movimentos.</p><div><a href="modelo/fight/r47/animado.glb?v=1" download>GLB da arena R47</a><a href="?versao=fight#mexa">Animar a R47 ↓</a><a href="modelo/fight/fernandinho_jogo.glb" download>GLB animado R34</a><a href="modelo/fight/fernandinho_alta.glb" download>Alta resolução R34</a><a href="modelo/fight/fernandinho.blend" download>Blender R34</a><a href="#fight">Oito poses do Blender ↓</a></div></article></div>
 </section>
 
 <section id="fight" aria-labelledby="t-fight">
@@ -115,7 +115,7 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <button type="button" aria-pressed="false" data-pose="Apoio">Transporte</button>
 </div>
 <p>Cada pose tem um marcador no Blender da R43, uma versão anterior. Para testar movimentos contínuos, escolha Arena animada no comparador.</p>
-<div class="estudos"><a href="modelo/fight/r46/animado.glb?v=1" download>GLB da arena R46 ↓</a><a href="https://github.com/ElemarJR/fernandinho-3d/raw/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43/fernandinho-r43.blend">Baixar Blender R43 · 86 MB ↓</a><a href="https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43">Comparar com a ficha ↗</a></div>
+<div class="estudos"><a href="modelo/fight/r47/animado.glb?v=1" download>GLB da arena R47 ↓</a><a href="https://github.com/ElemarJR/fernandinho-3d/raw/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43/fernandinho-r43.blend">Baixar Blender R43 · 86 MB ↓</a><a href="https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43">Comparar com a ficha ↗</a></div>
 </div>
 <figure><a href="assets/r43/Defender.png" target="_blank" rel="noopener"><img src="assets/r43/Defender.png" width="1080" height="1080" alt="Fernandinho Fight se defende com o notebook" loading="lazy"></a><figcaption aria-live="polite">Defender · 06 / 08</figcaption></figure>
 </section>
@@ -155,11 +155,11 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 <a class="ficha" href="modelo/ficha.png" target="_blank" rel="noopener" aria-label="Abrir a ficha em tamanho original"><img src="assets/img/ficha.webp" width="1536" height="1024" alt="Ficha do Fernandinho em três vistas, frente, perfil e costas: cabelo castanho, olhos azuis, camisa polo azul-marinho, calça bege e tênis brancos" loading="lazy"></a>
 <div class="texto">
 <div><small>Fight · Ficha de referência</small><h2>O rosto <em>em ação.</em></h2></div>
-<p>Estas quatro vistas guiaram a modelagem do Fernandinho Fight. Veja como a R46 ficou <a href="?versao=fight#mexa">em movimento</a> ou examine as <a href="#fight">oito poses do Blender</a>.</p>
+<p>Estas quatro vistas guiaram a modelagem do Fernandinho Fight. Veja como a R47 ficou <a href="?versao=fight#mexa">em movimento</a> ou examine as <a href="#fight">oito poses do Blender</a>.</p>
 </div>
 <a href="modelo/fight/ficha.png"><img class="estudio" src="modelo/fight/ficha.png" loading="lazy" alt="Ficha de referência do Fernandinho Fight em quatro vistas"></a>
 <div class="estudos">
-<a href="modelo/fight/r46/poses.jpg">R46 no jogo · 20 poses</a>
+<a href="modelo/fight/r47/poses.jpg">R47 no jogo · 20 poses</a>
 <a href="modelo/fight/poses.png">Ficha de combate</a>
 <a href="modelo/fight/expressoes.png">Ficha de expressões</a>
 <a href="https://elemarjr.github.io/eximia-fight/assets/video/referencia.mp4">Vídeo de referência ↗</a>
@@ -206,8 +206,8 @@ window.pedido = fetch("modelo/fernandinho_leve.glb?v=dupla3");
 </div>
 </main>
 <script src="assets/js/pagina.js?v=0720"></script>
-<script type="module" src="assets/js/boneco.js?v=r46"></script>
-<script type="module" src="assets/js/dupla.js?v=r46"></script>
+<script type="module" src="assets/js/boneco.js?v=r47"></script>
+<script type="module" src="assets/js/dupla.js?v=r47"></script>
 <script type="module" src="assets/js/poses.js"></script>
 </body>
 </html>

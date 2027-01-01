@@ -1,6 +1,6 @@
 import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43f';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r46';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r47';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -25,13 +25,13 @@ const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 
 // A escultura e a Arena usam as mesmas luzes.
 function luzes(fight) {
-  const luz = new T.DirectionalLight(0xfff0dc, fight ? 2.02 : 1.55);
+  const luz = new T.DirectionalLight(0xfff0dc, fight ? 2.33 : 1.55);
   luz.position.set(fight ? -2.3 : -2, 4, 4);
   const recorte = new T.DirectionalLight(0xa6cfff, 2.1);
   recorte.position.set(2, 3, -3);
-  const lista = [luz, recorte, new T.AmbientLight(0xffffff, fight ? 1.98 : 2.28)];
+  const lista = [luz, recorte, new T.AmbientLight(0xffffff, fight ? 1.85 : 2.28)];
   if (fight) {
-    const lateral = new T.DirectionalLight(0xffdec2, 0.916);
+    const lateral = new T.DirectionalLight(0xf9e2d7, 0.72);
     lateral.position.set(4, 1.2, 1.8);
     lista.push(lateral);
   }
@@ -102,9 +102,12 @@ async function carregar(fight) {
     }
     if (pegada) pegada(controle('gesto').value === 'Defender');
     const expr = estudio ? '' : controle('humor').value;
-    if (cabeca && fight && (expr === 'susto' || expr === 'choque') && controle('gesto').value === 'Parado') {
+    if (cabeca && fight && ['susto', 'choque', 'sorriso'].includes(expr) && controle('gesto').value === 'Parado') {
       baseCabeca.copy(cabeca.quaternion);
-      cabeca.rotateX(expr === 'choque' ? -0.556 : -0.166);
+      if (expr === 'sorriso') {
+        cabeca.rotateX(0.14);
+        cabeca.rotateZ(0.047);
+      } else cabeca.rotateX(expr === 'choque' ? -0.556 : -0.166);
       inclinada = true;
     }
     if (fight) return expressao43(rostos, controle('gesto').value, expr, acao.time);
