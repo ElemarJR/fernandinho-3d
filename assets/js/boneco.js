@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "./lib/GLTFLoader.js";
 import { OrbitControls } from "./lib/OrbitControls.js";
 import { RoomEnvironment } from "./lib/RoomEnvironment.js";
-import { modelo, expressao43 } from "./arena.js?v=r44";
+import { modelo, expressao43, REVISAO } from "./arena.js?v=r46";
 
 const um = (s) => document.querySelector(s),
   todos = (s) => [...document.querySelectorAll(s)];
@@ -779,7 +779,7 @@ function iniciar() {
       tela.toBlob((arquivo) => {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(arquivo);
-        a.download = window.versaoFight ? "fernandinho-fight-r44.png" : "fernandinho-original.png";
+        a.download = window.versaoFight ? `fernandinho-fight-${REVISAO.toLowerCase()}.png` : "fernandinho-original.png";
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       });

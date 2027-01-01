@@ -1,7 +1,6 @@
-import { luzDosFios } from '../../modelo/fight/r43/fios.js';
 import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43f';
 import * as T from 'three';
-import { modelo, expressao43 } from './arena.js?v=r44';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r46';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -10,7 +9,7 @@ const tela = area.querySelector('canvas'),
   aviso = area.querySelector('output');
 const controle = (id) => area.querySelector('#' + id);
 const gltf = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-const versaoAtiva = window.versaoFight ? 'Fight · Arena R44' : 'Versão Original';
+const versaoAtiva = window.versaoFight ? 'Fight · Arena ' + REVISAO : 'Versão Original';
 for (const label of document.querySelectorAll('#variante, #versao-capa')) label.textContent = versaoAtiva;
 for (const botao of document.querySelectorAll('#mexa [data-a]'))
   controle('gesto').add(new Option(botao.textContent, botao.dataset.a));
@@ -24,6 +23,20 @@ let tempo = 0,
   pedido;
 const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 
+// A escultura e a Arena usam as mesmas luzes.
+function luzes(fight) {
+  const luz = new T.DirectionalLight(0xfff0dc, fight ? 2.02 : 1.55);
+  luz.position.set(fight ? -2.3 : -2, 4, 4);
+  const recorte = new T.DirectionalLight(0xa6cfff, 2.1);
+  recorte.position.set(2, 3, -3);
+  const lista = [luz, recorte, new T.AmbientLight(0xffffff, fight ? 1.98 : 2.28)];
+  if (fight) {
+    const lateral = new T.DirectionalLight(0xffdec2, 0.916);
+    lateral.position.set(4, 1.2, 1.8);
+    lista.push(lateral);
+  }
+  return lista;
+}
 async function carregar(fight) {
   if (!fight && !window.modelo) {
     window.modelo = fetch('modelo/fernandinho_leve.glb?v=dupla3')
@@ -39,17 +52,7 @@ async function carregar(fight) {
   const pasta = fight ? 'modelo/fight/' : 'modelo/';
   const [g, arma] = await Promise.all([modelo(fight), gltf.loadAsync(pasta + 'laptop.glb')]);
   if (fight) notebookAnimado(T, arma);
-  const cena = new T.Scene(),
-    luz = new T.DirectionalLight(0xfff0dc, fight ? 2.02 : 1.55);
-  luz.position.set(fight ? -2.3 : -2, 4, 4);
-  const recorte = new T.DirectionalLight(0xa6cfff, 2.1);
-  recorte.position.set(2, 3, -3);
-  cena.add(g.scene, luz, recorte, new T.AmbientLight(0xffffff, fight ? 1.98 : 2.28));
-  if (fight) {
-    const lateral = new T.DirectionalLight(0xffdec2, 0.916);
-    lateral.position.set(4, 1.2, 1.8);
-    cena.add(lateral);
-  }
+  const cena = new T.Scene().add(g.scene, ...luzes(fight));
   const rostos = [];
   let mao;
   g.scene.traverse((o) => {
@@ -157,12 +160,13 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync('modelo/fight/r44/estudio/Livre.glb?v=1');
+  const { scene: cena } = await gltf.loadAsync(PASTA + 'estudio/Livre.glb?v=1');
   const info = cena.userData;
   cena.traverse((o) => {
-    if (o.isMesh) o.material.onBeforeCompile = luzDosFios;
+    if (o.isMesh) vestir(o.material);
   });
-  if (info.pose !== 'Livre' || info.revisao !== 'R44') throw Error('Estudo R44 ausente');
+  cena.add(...luzes(true));
+  if (info.pose !== 'Livre' || info.revisao !== REVISAO) throw Error('Escultura ausente: ' + REVISAO);
   return {
     cena,
     info,
@@ -190,7 +194,7 @@ function mostrar(valor) {
     b.setAttribute('aria-pressed', b.dataset.modelo === valor);
   tela.setAttribute(
     'aria-label',
-    { original: 'Original', fight: 'Fight R44', dupla: 'Original à esquerda e Fight R44 à direita' }[valor],
+    { original: 'Original', fight: 'Fight ' + REVISAO, dupla: `Original à esquerda e Fight ${REVISAO} à direita` }[valor],
   );
   const lab = controle('lab');
   if (lab) lab.href = 'laboratorio.html?versao=' + (modo === 'original' ? 'original' : 'fight') + '#mexa';
@@ -238,7 +242,7 @@ async function trocar(fonte) {
     controles.hidden = est;
     controles.disabled = est;
     controle('baixarPose').hidden = !est;
-    controle('versao3d').textContent = est ? 'FIGHT · R44' : 'FIGHT · ARENA';
+    controle('versao3d').textContent = est ? 'FIGHT · ' + REVISAO : 'FIGHT · ARENA';
     if (est) base.pose('Parado');
     else dados.forEach((d) => d.pose());
     tempo = 0;

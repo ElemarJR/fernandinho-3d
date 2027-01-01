@@ -1,34 +1,39 @@
-import { luzDosFios } from '../../modelo/fight/r43/fios.js';
 // A arena publica a malha com o esqueleto e os alvos de expressão.
 // O arquivo de movimentos contém apenas clipes esqueléticos, sem malhas.
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
+
+// A revisão do Fight que o site mostra. Trocar de versão começa por aqui.
+export const REVISAO = 'R46';
+export const PASTA = `modelo/fight/${REVISAO.toLowerCase()}/`;
+
+// As cores vêm pintadas pela ficha. A luz da página dá volume sem lavar o tom.
+export function vestir(material) {
+  material.roughness = 0.93;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `outgoingLight = mix(diffuseColor.rgb + totalEmissiveRadiance, outgoingLight, .5);
+       #include <opaque_fragment>`,
+    );
+  };
+}
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let arquivo, movimentos;
 const ler = (bytes) => loader.parseAsync(bytes.slice(0), '');
 export async function modelo(fight) {
   if (!fight) return ler(await window.modelo);
-  arquivo ??= fetch('modelo/fight/r44/animado.glb?v=1').then((r) => {
-    if (!r.ok) throw Error('Falha ao baixar Fernandinho R44');
+  arquivo ??= fetch(PASTA + 'animado.glb?v=1').then((r) => {
+    if (!r.ok) throw Error('Falha ao baixar Fernandinho ' + REVISAO);
     return r.arrayBuffer();
   });
   movimentos ??= loader.loadAsync('modelo/fight/r43/movimentos.glb').then((g) => g.animations);
   const g = await ler(await arquivo);
-  if (g.scene.userData.revisao !== 'R44' || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
+  if (g.scene.userData.revisao !== REVISAO || g.scene.userData.luz !== 'Cycles') throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
   g.scene.traverse((o) => {
-    if (!o.isMesh) return;
-    o.material.roughness = 0.93;
-    // A luz do Cycles acompanha os vértices durante a animação.
-    o.material.onBeforeCompile = (shader) => {
-      luzDosFios(shader);
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <opaque_fragment>',
-        `outgoingLight = mix(diffuseColor.rgb + totalEmissiveRadiance, outgoingLight, .08);
-         #include <opaque_fragment>`,
-      );
-    };
+    if (o.isMesh) vestir(o.material);
   });
   return g;
 }

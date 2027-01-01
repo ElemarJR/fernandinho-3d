@@ -27,3 +27,9 @@ node personagens/fernandinho-3d/modelo/fight/r46/gerar.mjs
 [poses.jpg](poses.jpg) mostra 20 poses com o material do jogo. [comparacao.jpg](comparacao.jpg) põe a ficha e a R46 na mesma escala.
 
 O estúdio do site ainda mostra a escultura da R44.
+
+A escultura do Estúdio 3D sai do mesmo modelo, em repouso e com os braços abertos. Rode depois do gerador acima:
+
+```sh
+node personagens/fernandinho-3d/modelo/fight/r46/estudio/gerar.mjs
+```
