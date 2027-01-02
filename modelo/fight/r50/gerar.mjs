@@ -371,12 +371,12 @@ const BASE = [240, 167, 134],
       c = mistura(
         c,
         [214, 118, 98],
-        0.62 * (1 - S(0.003, p[1] > q[1] ? 0.0085 : 0.013, Math.abs(d))) * (1 - S(0.1, 0.13, ax)),
+        0.51 * (1 - S(0.003, p[1] > q[1] ? 0.0085 : 0.013, Math.abs(d))) * (1 - S(0.1, 0.13, ax)),
       );
     } // lábio
     const b = boca(ax); // boca por dentro
     if (b && p[1] > b[0] - 0.02 && p[1] < b[1] + 0.012 && p[2] > 0.13)
-      c = mistura(c, [96, 30, 30], S(0.01, 0.03, tapado));
+      c = mistura(c, [116, 45, 36], S(0.015, 0.039, tapado));
     if (ax < 0.07 && p[1] > 1.295 && p[1] < 1.345 && p[2] > 0.25)
       c = mistura(c, [112, 52, 38], 0.04 * S(0.002, 0.019, tapado)); // narina
     const ui = x / W,
@@ -385,7 +385,7 @@ const BASE = [240, 167, 134],
       const j = 3 * (Math.floor(vi * velha.H) * velha.W + Math.floor(ui * velha.W));
       c = [velha.d[j], velha.d[j + 1], velha.d[j + 2]];
     }
-    const grao = 12 * (ale(i) - 0.5);
+    const grao = 14 * (ale(i) - 0.5);
     const cor = corPele(c, p).map((v, k) => {
       const dorso =
         S(0.237, 0.281, p[2]) * S(0.061, 0.026, ax) * S(1.324, 1.36, p[1]) * S(1.488, 1.425, p[1]);
@@ -395,18 +395,22 @@ const BASE = [240, 167, 134],
       lateral = Math.abs(p[0]);
     const asa = Math.exp(-(((lateral - 0.045) / 0.019) ** 2 + ((altura - 1.305) / 0.012) ** 2));
     const oclusao =
-      0.085 * asa + 0.112 * S(1.33, 1.299, altura) * S(1.277, 1.298, altura) * S(0.076, 0.031, lateral);
+      0.085 * asa + 0.071 * S(1.33, 1.299, altura) * S(1.277, 1.298, altura) * S(0.076, 0.031, lateral);
     const orbita =
       0.125 * Math.exp(-(((lateral - 0.032) / 0.018) ** 2 + ((altura - 1.46) / 0.031) ** 2)) +
-      0.16 * Math.exp(-(((lateral - 0.107) / 0.073) ** 2 + ((altura - 1.445) / 0.039) ** 2));
+      0.099 * Math.exp(-(((lateral - 0.107) / 0.073) ** 2 + ((altura - 1.445) / 0.039) ** 2));
     const sombra = (a, b, l, h) => Math.exp(-(((lateral - a) / l) ** 2 + ((altura - b) / h) ** 2));
     const relevo =
-      0.04 * sombra(0.018, 1.469, 0.011, 0.036) +
-      0.042 * sombra(0.12, 1.298, 0.044, 0.019) -
-      0.088 * sombra(0.149, 1.347, 0.059, 0.037) -
+      0.12 * sombra(0.018, 1.478, 0.006, 0.034) -
+      0.041 * sombra(0.005, 1.481, 0.006, 0.038) +
+      0.089 * sombra(0.157, 1.419 + 0.16 * (lateral - 0.157), 0.018, 0.004) +
+      0.072 * sombra(0.159, 1.407 - 0.11 * (lateral - 0.157), 0.021, 0.004) +
+      0.082 * sombra(0.106, 1.402 + 2 * (lateral - 0.106) ** 2, 0.044, 0.006) +
+      0.021 * sombra(0.12, 1.298, 0.044, 0.019) -
+      0.053 * sombra(0.149, 1.347, 0.064, 0.049) -
       0.036 * sombra(0.005, 1.332, 0.029, 0.026) +
-      0.16 * sombra(0.041, 1.306, 0.02, 0.012) +
-      0.08 * sombra(0.024, 1.298, 0.042, 0.015) +
+      0.083 * sombra(0.041, 1.306, 0.02, 0.012) +
+      0.05 * sombra(0.024, 1.298, 0.042, 0.015) +
       0.078 * sombra(0.114, 1.406, 0.064, 0.018);
     T.set(
       cor.map((v, k) => v * (1 - (oclusao + orbita + relevo) * S(0.115, 0.21, p[2]) * [0.73, 1, 1.08][k])),
@@ -484,7 +488,7 @@ const junto = (lado) => {
 };
 nova('sobrancelha_E', junto(1), pelo);
 nova('sobrancelha_D', junto(-1), pelo);
-const marfim = material('dentesR50', null, [232, 226, 219]);
+const marfim = material('dentesR50', null, [225, 217, 210]);
 // a fileira de baixo gira com a mandíbula: o ângulo vem do lábio de baixo. Com a boca quase fechada, as duas recuam
 {
   let li = 0,
@@ -858,8 +862,8 @@ const marfim = material('dentesR50', null, [232, 226, 219]);
     const o = 0.012 * v0[i] * S(4, 20, j) * S(cb.M, cb.M - 14, j);
     for (let c = 0; c < 3; c++) aP[3 * i + c] = NN[3 * i + c] * o;
     const fr = S(0.1, 0.24, Q[3 * i + 2]) * S(cb.M + 2, cb.M - 30, j);
-    aP[3 * i + 1] += 0.05 * fr;
-    aP[3 * i + 2] -= 0.045 * fr;
+    aP[3 * i + 1] += 0.067 * fr;
+    aP[3 * i + 2] -= 0.064 * fr;
   }
   const neutro = Q.slice();
   ajustar(neutro, 'cabelo', 'neutro');
@@ -880,6 +884,7 @@ const marfim = material('dentesR50', null, [232, 226, 219]);
         v = u + 3 * j * W;
       for (let l = 0; l < 3; l++) atlas[v + l] = atlas[v + l + 3 * W] = limita(T[u + l], 0, 255);
     }
+  acabamentoCabelo(neutro);
   pontos(h.UV, h.I, W, H, (i, j, t, w) => {
     const [x, y, z] = [0, 1, 2].map((l) => w.reduce((s, f, k) => s + f * neutro[3 * h.I[t + k] + l], 0));
     if (z < -0.065) {
@@ -890,14 +895,14 @@ const marfim = material('dentesR50', null, [232, 226, 219]);
         0.011 * Math.sin(93 * u + 3 * Math.sin(34 * y)) +
         0.013 * Math.sin(223 * u + 11 * z + Math.sin(52 * y)) +
         0.022 * Math.sin(786 * u + 23 * z) +
-        0.13 * S(1.55, 1.2, y);
+        0.42 * S(1.55, 1.2, y);
       for (let l = 0; l < 3; l++)
         atlas[m + l] = limita(atlas[m + l] * (1 + (luz - 1) * S(-0.065, -0.21, z)), 0, 255);
       if (z < -0.092) return;
     }
     const lateral = S(0.168, 0.224, Math.abs(x)) * S(1.769, 1.641, y);
-    const u = 748.5 + 437 * x + Math.sign(x) * lateral * 2,
-      v = 501 + (1.873 - y) * 437;
+    const u = 748.5 + 455 * x + Math.sign(x) * lateral * 2,
+      v = 501 + (1.873 - y) * 454;
     const off = (Math.round(v) * expressoes.W + Math.round(u)) * 3;
     const [r, g, b] = expressoes.d.subarray(off, off + 3);
     const peso =
@@ -915,7 +920,7 @@ const marfim = material('dentesR50', null, [232, 226, 219]);
     const fios = 1 + 0.025 * Math.sin(fase) + 0.022 * Math.sin(0.43 * fase + 19 * x);
     const pele = S(157, 217, r) * S(95, 141, g) * divisao * S(1.743, 1.681, y);
     for (let l = 0; l < 3; l++) {
-      const cor = mix(atlas[a + l] * (1 - 0.36 * costeleta), expressoes.d[off + l], peso);
+      const cor = mix(atlas[a + l] * (1 - 0.226 * costeleta), expressoes.d[off + l], peso);
       const raiz = S(296, 319, (i * cb.N) / W) * S(370, 345, (i * cb.N) / W) * S(0.974, 0.996, j / H);
       const fundo = [78, 42, 25][l] * fios;
       atlas[a + l] = mix(
@@ -928,12 +933,24 @@ const marfim = material('dentesR50', null, [232, 226, 219]);
       const eixo = y - 0.44 * z - 0.09 * Math.sin(9 * z) + 0.015 * Math.sin(11 * y + 3 * z);
       const ondas =
         1 +
-        0.106 * Math.sin(85 * eixo) +
-        0.058 * Math.sin(153 * eixo) +
-        0.064 * Math.sin(930 * eixo + 8 * z) +
-        0.052 * Math.sin(1415 * eixo + 4 * y);
+        0.076 * Math.sin(85 * eixo + Math.sin(19 * z + 16 * y)) +
+        0.053 * Math.sin(153 * eixo) +
+        0.017 * Math.sin(930 * eixo + 8 * z) +
+        0.014 * Math.sin(1415 * eixo + 4 * y);
       const base = [111, 65, 41][l] * fios * ondas * (1 + 0.32 * S(1.51, 1.729, y));
-      atlas[a + l] = mix(atlas[a + l], base, uniao * 0.51);
+      const vista = vl(z * 0.965 - 0.003, y - 0.007)[l];
+      const lado =
+        S(0.128, 0.246, Math.abs(x)) * S(0.223, 0.11, z) * S(-0.327, -0.195, z) * S(1.366, 1.455, y);
+      const faixa = S(0.104, 0.204, Math.abs(x)) * S(1.364, 1.497, y) * S(0.232, 0.13, z);
+      const lateralPintada = mix(atlas[a + l], vista, Math.max(lado * 0.77, faixa * 0.69));
+      const faseLateral = 104 * (y - 0.37 * z - 0.068 * Math.sin(12 * z + 2 * y)) + 0.81 * Math.sin(19 * y);
+      const luz =
+        1 +
+        faixa *
+          (0.024 * Math.cos(faseLateral) +
+            0.015 * Math.sin(3 * faseLateral) +
+            0.014 * Math.sin(16 * faseLateral));
+      atlas[a + l] = limita(luz * mix(lateralPintada, base, uniao * 0.19), 0, 255);
     }
   });
   for (let j = 0; j < H; j++)
@@ -1011,8 +1028,16 @@ import { franja } from './mechas.mjs';
       const barra = S(0.203, 0.136, y - 0.168 * z);
       P[i] -= 0.072 * barra * (x - 0.147 * Math.sign(x));
       P[i + 2] -= 0.147 * barra * (z + 0.005);
-      P[i + 1] -= 0.012 * barra;
-      P[i + 2] -= 0.03 * S(-0.045, -0.141, z) * Math.exp(-(((y - 0.474) / 0.081) ** 2));
+      P[i + 1] -= 0.007 * barra;
+      const posterior = S(-0.046, -0.123, z),
+        a = Math.abs(x);
+      P[i + 2] +=
+        posterior *
+        (0.005 * Math.exp(-((x / 0.008) ** 2)) +
+          0.006 * Math.exp(-(((y - 0.447 - 0.18 * a) / 0.012) ** 2)) -
+          0.006 * Math.exp(-(((y - 0.485) / 0.032) ** 2)));
+      P[i] += 0.006 * Math.sign(x) * S(0.285, 0.39, y) * S(0.48, 0.392, y) * S(0.059, 0.145, a);
+      P[i + 2] -= 0.019 * S(-0.045, -0.141, z) * Math.exp(-(((y - 0.474) / 0.081) ** 2));
       P[i] *= 1 - 0.061 * S(0.431, 0.519, y) * S(0.62, 0.52, y) * S(0.135, 0.224, Math.abs(x));
       const k = 1 - 0.09 * S(0.565, 0.6, P[i + 1]);
       P[i] *= k;
@@ -1027,14 +1052,19 @@ import { franja } from './mechas.mjs';
     );
     /* o cós fica por dentro da polo */ trocar('calca', P);
   }
-  for (const n of ['tenis', 'sola', 'cadarco']) for (const l of ['_D', '_E']) forma(n + l, cp.tenis);
+  for (const n of ['tenis', 'sola', 'cadarco'])
+    for (const l of ['_D', '_E'])
+      forma(n + l, (v) => {
+        const [x, y, z] = cp.tenis(v);
+        return [x, y + (n === 'cadarco' ? 0.006 : 0), z];
+      });
   for (const [n, s] of [
     ['braco_E', 1],
     ['braco_D', -1],
   ])
     forma(n, cp.braco(pos, s));
   for (const l of ['_E', '_D'])
-    prim('cadarco' + l).setMaterial(material('cadarcoR50', null, [201, 195, 194]));
+    prim('cadarco' + l).setMaterial(material('cadarcoR50', null, [181, 175, 177]));
   // A parte interna da manga fecha o vão quando o braço se afasta.
   const cava = material('cavaR50', null, [42, 41, 60]).setDoubleSided(true);
   for (const [s, lado] of [
@@ -1103,25 +1133,48 @@ import { franja } from './mechas.mjs';
         const nome = pele.listJoints()[ids[k]].getName(),
           f = Number(nome.slice(-1));
         if (nome.includes('HandMiddle') || nome.includes('HandRing')) {
-          A[i] += s * pesos[k] * [0, 0.001, 0.004, 0.009][f];
+          A[i] += s * pesos[k] * [0, 0.001, 0.004, 0.001][f];
         }
         if (nome.includes('HandThumb')) {
           const curva = pesos[k] * [0, 0.1, 0.56, 1][f];
-          A[i + 2] -= 0.013 * curva;
-          A[i + 1] -= 0.017 * curva;
-          A[i] += s * 0.009 * curva;
+          A[i + 2] += 0.002 * curva;
+          A[i + 1] += 0.001 * curva;
+          A[i] += -s * 0.002 * curva;
         }
-        if (nome.includes('HandPinky')) A[i + 2] -= pesos[k] * [0, 0.002, 0.005, 0.008][f];
+        if (nome.includes('HandPinky')) {
+          A[i + 2] -= pesos[k] * [0, 0.003, 0.007, 0.014][f];
+          A[i] -= s * pesos[k] * [0, 0.001, 0.002, 0.004][f];
+          A[i + 1] -= 0.002 * pesos[k] * S(1, 3, f);
+        }
         if (nome.includes('HandRing')) A[i + 2] -= pesos[k] * [0, 0.001, 0.003, 0.004][f];
         if (!nome.includes('HandIndex')) continue;
-        A[i] += s * pesos[k] * [0, 0.002, 0.006, 0.013][f];
+        A[i] += s * pesos[k] * [0, 0.002, 0.006, 0.006][f];
         const w = pesos[k] * [0, 0.08, 0.42, 0.78][f];
-        A[i + 2] += w * (0.112 - A[i + 2]) * 0.46;
-        A[i + 1] -= w * (0.006 + 0.009 * Math.exp(-(((A[i + 2] - 0.117) / 0.022) ** 2)));
-        A[i] += s * w * 0.011;
+        A[i + 2] += w * (0.058 - A[i + 2]) * 0.66;
+        A[i + 1] -= w * (0.001 + 0.002 * Math.exp(-(((A[i + 2] - 0.117) / 0.022) ** 2)));
+        A[i] += s * w * 0.006;
       }
     }
-    alisar(A, p.getIndices().getArray(), (i) => 0.9 * S(0.69, 0.52, A[3 * i + 1]), 10, -0.14);
+    alisar(A, p.getIndices().getArray(), (i) => 0.88 * S(0.69, 0.52, A[3 * i + 1]), 11, -0.16);
+    // Repor a espessura das falanges depois de suavizar a superfície.
+    const centros = new Map(),
+      juntas = pele.listJoints();
+    for (let passo = 0; passo < 2; passo++)
+      for (let i = 0; i < A.length; i += 3) {
+        p.getAttribute('JOINTS_0').getElement(i / 3, ids);
+        p.getAttribute('WEIGHTS_0').getElement(i / 3, pesos);
+        for (let j = 0; j < 4; j++) {
+          const w = pesos[j],
+            id = ids[j];
+          if (!w || !juntas[id].getName().match(/Hand(Thumb|Index|Middle|Ring|Pinky)[123]$/)) continue;
+          if (!centros.has(id)) centros.set(id, [0, 0, 0, 0]);
+          const c = centros.get(id);
+          if (!passo) {
+            for (let h = 0; h < 3; h++) c[h] += w * A[i + h];
+            c[3] += w;
+          } else for (const h of [0, 2]) A[i + h] += (A[i + h] - c[h] / c[3]) * w * 0.115;
+        }
+      }
     trocar(n, A);
   }
   // Combinar a rotação do tornozelo e da canela na dobra inferior. Em
@@ -1168,9 +1221,10 @@ import { franja } from './mechas.mjs';
       }
       if (n === 'calca')
         k -=
-          0.39 * g(a, 0.006) * S(-0.03, -0.11, z) * S(0.437, 0.511, y) +
-          0.23 * g(y - 0.458 - 0.28 * a, 0.013) * S(-0.03, -0.125, z);
-      if (n.startsWith('sola')) k -= 0.41 * S(0.035, 0.045, y) + 0.12 * S(0.02, 0, y);
+          0.47 * g(a, 0.005) * S(-0.03, -0.11, z) * S(0.437, 0.511, y) +
+          0.16 * g(a - 0.208, 0.004) * S(0.48, 0.27, y) +
+          0.24 * g(y - 0.458 - 0.28 * a, 0.013) * S(-0.03, -0.125, z);
+      if (n.startsWith('sola')) k -= 0.6 * S(0.035, 0.045, y) + 0.16 * S(0.02, 0, y);
       if (n.startsWith('tenis')) {
         const fora = S(0.015, 0.062, Math.abs(a - 0.155));
         k -= fora * 0.026 * g(y - 0.051, 0.01);
@@ -1190,7 +1244,7 @@ import { franja } from './mechas.mjs';
         k += S(0.217, 0.243, a) * (0.255 * S(1, 0.71, unha) - 0.25 * g(unha - 1, 0.19));
       }
       if (n === 'camisa') k -= 0.4 * g(y - 0.813 + 0.4 * (a - 0.29), 0.005) * S(0.193, 0.225, a);
-      if (n === 'botoes') k = y > 0.961 ? 0.59 : 6.25;
+      if (n === 'botoes') k = y > 0.961 ? 0.82 : 7.8;
       C.push(k, k, k);
     }
     p.setAttribute('COLOR_0', dado('VEC3', Float32Array.from(C)));
@@ -1231,8 +1285,9 @@ import { franja } from './mechas.mjs';
       const talo = g(z + 0.052 + 0.83 * (y - 0.057), 0.0021);
       const tom =
         1 -
-        0.148 * fora * (frente + meio + talo) -
-        0.093 * g(y - 0.056, 0.002) -
+        (0.084 + 0.079 * Math.sin(y * 702) ** 2) * fora * (frente + 0.71 * meio + talo) +
+        -0.126 * fora * S(-0.06, -0.081, z) * S(0.057, 0.104, y) -
+        0.122 * g(y - 0.056, 0.002) -
         0.096 * S(0.076, 0.135, y) * S(0.15, 0.092, z);
       const i = v * W + u;
       mask[i] = 1;
@@ -1277,30 +1332,15 @@ import { franja } from './mechas.mjs';
   }
 }
 // ---------------------------------------------------------------- saída
-const { mergeDocuments, meshopt, unpartition, dedup } = exigir('@gltf-transform/functions'),
+const { meshopt, unpartition, dedup } = exigir('@gltf-transform/functions'),
   { MeshoptDecoder, MeshoptEncoder } = exigir('meshoptimizer');
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready]);
 io.registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const cena = raiz.getDefaultScene() ?? raiz.listScenes()[0];
-{
-  // a pegada do notebook na defesa vem da R44, com a pele nova
-  const velho = await io.read(path.join(aqui, '../r44/animado.glb')),
-    cenas = velho.getRoot().listScenes(),
-    info = velho.getRoot().getDefaultScene().getExtras();
-  velho.getRoot().getDefaultScene().dispose();
-  void cenas;
-  mergeDocuments(doc, velho);
-  for (const m of raiz.listMaterials())
-    if (/R44$/.test(m.getName())) m.setName(m.getName().replace(/R44$/, 'R50'));
-  raiz.setDefaultScene(cena);
-  cena.setExtras({
-    variante: 'fight',
-    revisao: 'R50',
-    base: 'Original',
-    luz: 'Cycles',
-    blendSha256: info.blendSha256,
-  });
-}
+// Os três apoios são articulados pelo visualizador sobre o notebook.
+// O GLB não precisa mais de uma segunda cena com a pegada antiga.
+raiz.setDefaultScene(cena);
+cena.setExtras({ variante: 'fight', revisao: 'R50', base: 'Original', luz: 'Cycles' });
 // sai o que veio junto e nenhuma cena usa
 {
   const usa = new Set();
@@ -1315,10 +1355,16 @@ for (const m of raiz.listMeshes())
     const M2 = p.getMaterial();
     if (m.getName() === 'botoes' && M2) M2.setName('botoesR50');
   }
-import { ajustar, proporcoes, acabamento } from './proporcoes.mjs';
+import { ajustar, proporcoes, acabamento, acabamentoCabelo } from './proporcoes.mjs';
 proporcoes(raiz, dado, doc);
 import { perfil } from './perfil.mjs';
 perfil(raiz);
+import { ondas } from './ondas.mjs';
+nova(
+  'ondas',
+  ondas(prim('cabelo').getAttribute('POSITION').getArray(), expressoes),
+  material('ondasR50', null, [255, 255, 255]).setAlphaMode('BLEND').setDoubleSided(true),
+);
 // No retrato relaxado, os ombros e a gola acompanham a descida do tecido.
 for (const m of raiz.listMeshes()) {
   if (!/^(camisa|gola|vivo_|botoes|braco_)/.test(m.getName())) continue;

@@ -5,7 +5,7 @@ export function tingir(ref, original, [x, y, z], grao) {
   const a = Math.abs(x);
   if (y < 1.16) {
     const queixo = gola(y, x, z);
-    original = original.map((c, k) => c * (1 - 0.077 * queixo));
+    original = original.map((c, k) => c * (1 - 0.084 * queixo));
   }
   if (z < 0.065 || a > 0.257 || y < 1.06 || y > 1.784) return original;
   const g = (u, r) => Math.exp(-((u / r) ** 2));
@@ -37,12 +37,14 @@ export function tingir(ref, original, [x, y, z], grao) {
     const temporal = g(a - 0.198, 0.034) * g(y - 1.57, 0.104);
     const sombra = (0.26 * S(arco - 0.021, arco + 0.046, y) + 0.22 * temporal) * S(1.78, 1.735, y);
     const orbital =
-      0.109 * g(y - 1.458, 0.017) * g(a - 0.108, 0.058) + 0.024 * g(y - 1.444, 0.03) * g(a - 0.111, 0.071);
+      0.091 * g(y - 1.458, 0.017) * g(a - 0.108, 0.058) + 0.024 * g(y - 1.444, 0.03) * g(a - 0.111, 0.071);
     return (
       mix(
         c,
         tinta +
-          1.23 * grao +
+          1.82 * grao +
+          13 * g(y - 1.217, 0.008) * g(a, 0.053) -
+          5 * g(y - 1.235, 0.006) * g(a, 0.086) +
           [3, 0, -2][k] * g(a - 0.139, 0.049) * g(y - 1.337, 0.052) -
           10 * g(a - 0.042, 0.014) * g(y - 1.311, 0.011) +
           6 * g(y - 1.232, 0.009) * g(a, 0.072),

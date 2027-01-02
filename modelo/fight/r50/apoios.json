@@ -1,0 +1,338 @@
+{
+  "unidade": "mm",
+  "folgasLocais": [
+    {
+      "pose": "Janelas",
+      "lado": 1,
+      "vertices": 7344,
+      "folgaMm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pose": "Janelas",
+      "lado": -1,
+      "vertices": 7344,
+      "folgaMm": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "pose": "Carregar",
+      "lado": 1,
+      "vertices": 6048,
+      "folgaMm": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "pose": "Carregar",
+      "lado": -1,
+      "vertices": 6048,
+      "folgaMm": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "pose": "Defender",
+      "lado": 1,
+      "vertices": 7632,
+      "folgaMm": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "pose": "Defender",
+      "lado": -1,
+      "vertices": 7632,
+      "folgaMm": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "Janelas": {
+    "fase": 0.24,
+    "topoTampa": 76.2,
+    "palmaIndicadorMedioAnelarMinimoPolegar": [
+      [
+        76.2,
+        76.2,
+        76.2,
+        76.2,
+        76.2,
+        76.2
+      ],
+      [
+        76.2,
+        76.2,
+        76.2,
+        76.2,
+        76.2,
+        76.2
+      ]
+    ]
+  },
+  "solasNoMundo": {
+    "Janelas": [
+      0,
+      -0.1
+    ],
+    "Defender": [
+      -0.0,
+      -0.2
+    ],
+    "Parado": [
+      0.4,
+      0.4
+    ],
+    "Carregar": [
+      0,
+      0
+    ],
+    "Transporte": [
+      -0.0,
+      -0.0
+    ]
+  },
+  "trocas": [
+    [
+      "Defender",
+      0.676,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.7071067690849304
+      }
+    ],
+    [
+      "Defender",
+      0.683,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.7071067690849304
+      }
+    ],
+    [
+      "Defender",
+      0.686,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.6858527502341414
+      }
+    ],
+    [
+      "Defender",
+      0.689,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.6488808508012363
+      }
+    ],
+    [
+      "Defender",
+      0.692,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.6103089241399007
+      }
+    ],
+    [
+      "Defender",
+      0.695,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.5702320819071277
+      }
+    ],
+    [
+      "Defender",
+      0.698,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.5287491466197553
+      }
+    ],
+    [
+      "Defender",
+      0.701,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.4859624079753324
+      }
+    ],
+    [
+      "Defender",
+      0.705,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.4201374347473856
+      }
+    ],
+    [
+      "Defender",
+      0.71,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.3325815794671412
+      }
+    ],
+    [
+      "Defender",
+      0.719,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.1680358870155151
+      }
+    ],
+    [
+      "Defender",
+      0.736,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.017144816762149403
+      }
+    ],
+    [
+      "Carregar",
+      0.24,
+      {
+        "bracos": [
+          "carregarE",
+          "carregarD"
+        ],
+        "tampa": -0.15643446147441864
+      }
+    ],
+    [
+      "Defender",
+      0.5,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.7071067690849304
+      }
+    ],
+    [
+      "Janelas",
+      0.24,
+      {
+        "bracos": [
+          "janelasE",
+          "janelasD"
+        ],
+        "tampa": 0.7071067690849304
+      }
+    ],
+    [
+      "Defender",
+      0.5,
+      {
+        "bracos": [
+          "defesaE",
+          "defesaD"
+        ],
+        "tampa": 0.7071067690849304
+      }
+    ],
+    [
+      "Carregar",
+      0.1,
+      {
+        "bracos": [
+          "carregarE",
+          "carregarD"
+        ],
+        "tampa": -0.15643446147441864
+      }
+    ],
+    [
+      "Transporte",
+      0,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.7071067811865475
+      }
+    ],
+    [
+      "Parado",
+      0,
+      {
+        "bracos": [
+          "braco_D",
+          "braco_E"
+        ],
+        "tampa": 0.6946583704589973
+      }
+    ]
+  ]
+}

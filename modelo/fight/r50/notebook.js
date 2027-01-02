@@ -1,4 +1,4 @@
-import { apoio } from '../../../assets/js/apoios.js?v=r50';
+import { apoio } from '../../../assets/js/apoios.js?v=r50b';
 // Medidas da R43 em notebook.py. O rig usa X na direção da dobradiça e Z na largura.
 export function notebook(T, base, tampa, tela, brilho) {
   const K = 0.52 / 0.779;
@@ -11,7 +11,7 @@ export function notebook(T, base, tampa, tela, brilho) {
     );
   };
   const grafite = new T.MeshStandardMaterial({ color: 0x373744, roughness: 0.7 });
-  const junta = new T.MeshStandardMaterial({ color: 0x484655, roughness: 0.6 });
+  const junta = new T.MeshStandardMaterial({ color: 0x414253, roughness: 0.6 });
   if (!base || !tampa) throw Error('O acessório não tem os eixos de animação da R43');
   for (const o of [...base.children]) if (o !== tampa) base.remove(o);
   tampa.clear();
@@ -28,7 +28,7 @@ export function notebook(T, base, tampa, tela, brilho) {
     const b = Math.min(esp * 0.36, bisel),
       w = larg / 2 - b,
       h = prof / 2 - b;
-    const r = Math.min(w * 0.35, h * 0.4, larg > 0.32 ? 0.038 : 0.009) - b;
+    const r = Math.min(w * 0.35, h * 0.4, larg > 0.32 ? 0.045 : 0.009) - b;
     const s = new T.Shape();
     s.moveTo(-w + r, -h);
     for (let i = 0; i < 4; i++)
@@ -57,22 +57,22 @@ export function notebook(T, base, tampa, tela, brilho) {
   placa('Chassi', base, 0.779, 0.51, 0.036, metal, 0, -0.0155, 0.012);
   placa('Contorno', base, 0.773, 0.505, 0.007, junta, 0, 0.006);
   placa('Mesa', base, 0.767, 0.501, 0.006, metal, 0, 0.01);
-  placa('Pad', base, 0.22, 0.123, 0.002, junta, -0.143, 0.013);
-  placa('Área de toque', base, 0.216, 0.12, 0.002, metal, -0.143, 0.014);
-  const teclas = new T.InstancedMesh(new T.BoxGeometry(0.043 * K, 0.007 * K, 0.046 * K), grafite, 60);
+  placa('Pad', base, 0.231, 0.128, 0.002, junta, -0.143, 0.013);
+  placa('Área de toque', base, 0.213, 0.114, 0.002, metal, -0.143, 0.014);
+  const teclas = new T.InstancedMesh(new T.BoxGeometry(0.037 * K, 0.014 * K, 0.041 * K), grafite, 60);
   let n = 0;
   for (let j = 0; j < 5; j++)
     for (let i = 0; i < 13; i++) {
       if (j === 0 && i >= 4 && i <= 8) continue;
       teclas.setMatrixAt(
         n++,
-        new T.Matrix4().makeTranslation((j * 0.051 - 0.021) * K, 0.0165 * K, (i - 6) * 0.052 * K),
+        new T.Matrix4().makeTranslation((j * 0.051 - 0.021) * K, 0.02 * K, (i - 6) * 0.052 * K),
       );
     }
   teclas.name = 'Teclado';
   base.add(teclas);
-  placa('Espaço', base, 0.25, 0.043, 0.005, grafite, -0.021, 0.0155);
-  const portas = new T.InstancedMesh(new T.BoxGeometry(0.05 * K, 0.012 * K, 0.003 * K), grafite, 6);
+  placa('Espaço', base, 0.25, 0.039, 0.014, grafite, -0.021, 0.02);
+  const portas = new T.InstancedMesh(new T.BoxGeometry(0.064 * K, 0.017 * K, 0.007 * K), grafite, 6);
   n = 0;
   for (const lado of [-1, 1])
     for (const x of [0.006, 0.093, 0.16])
@@ -128,10 +128,6 @@ export function notebookAnimado(T, acessorio) {
 
 // No quadro fechado de Defender cada mão prende uma borda diferente da tampa.
 export function defesa43(T, gltf, base, dobradica) {
-  const pose = gltf.scenes?.find((o) => o.name === 'Defender');
-  if (!pose) return () => {};
-  const pegada = pose.getObjectByName('Pegada');
-  const ombros = pose.userData.ombros.map((p) => new T.Vector3(...p));
   const bracos = ['braco_E', 'braco_D'].map((n) => gltf.scene.getObjectByName(n));
   const juntas = ['Left', 'Right'].map((n) => gltf.scene.getObjectByName('mixamorig' + n + 'Arm'));
   const partida = !!dobradica;
@@ -139,37 +135,16 @@ export function defesa43(T, gltf, base, dobradica) {
   const suporte = new T.Group();
   for (const filho of [...base.children]) suporte.add(filho);
   base.add(suporte);
-  suporte.add(pegada);
-  pegada.visible = false;
-  pegada.frustumCulled = false;
-  pegada.castShadow = true;
-  pegada.material.vertexColors = true;
-  pegada.material.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace(
-      '#include <opaque_fragment>',
-      'outgoingLight = mix(diffuseColor.rgb, outgoingLight, .08);\n#include <opaque_fragment>',
-    );
-  };
-  pegada.material.customProgramCacheKey = () => 'defender43';
-  pegada.updateMatrix();
-  const pos = pegada.geometry.attributes.position,
-    w = pegada.geometry.attributes.uv;
-  // Desfaz a quantização uma única vez. O TEXCOORD_0 da segunda cena
-  // guarda as influências dos ombros esquerdo e direito, nulas nos dedos.
-  const original = new T.Float32BufferAttribute(new Float32Array(pos.count * 3), 3);
-  const v = new T.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    v.fromBufferAttribute(pos, i).applyMatrix4(pegada.matrix);
-    const lado = Math.sign(v.x);
-    const fator = T.MathUtils.smoothstep(v.y, -0.106, -0.042);
-    v.lerp(new T.Vector3(lado * 0.197, -0.043, lado > 0 ? -0.062 : -0.101), fator);
-    original.setXYZ(i, v.x, v.y, v.z);
-  }
   const maos = [-1, 1].map((lado) => {
     const mao = apoio('defesa');
+    mao.name = lado < 0 ? 'defesaE' : 'defesaD';
+    mao.castShadow = true;
     mao.scale.x = lado;
-    if (lado < 0) mao.position.z = -0.039;
-    else {
+    if (lado < 0) {
+      mao.position.z = -0.036;
+      mao.position.x = -0.005;
+      mao.scale.y = 0.97;
+    } else {
       const p = mao.geometry.attributes.position;
       for (let i = 0; i < p.count; i++) {
         const x = p.getX(i),
@@ -178,13 +153,13 @@ export function defesa43(T, gltf, base, dobradica) {
         const f = T.MathUtils.smoothstep(y, 0.012, 0.046);
         p.setXYZ(
           i,
-          x - 0.024 * f,
+          x - 0.006 * f,
           y +
             f *
-              (0.003 +
-                0.012 * Math.exp(-(((x - 0.174) / 0.033) ** 2)) -
-                0.01 * T.MathUtils.smoothstep(0.162 - x, 0, 0.045)),
-          z * 0.91 - 0.007,
+              (0.002 +
+                0.003 * Math.exp(-(((x - 0.174) / 0.033) ** 2)) -
+                0.006 * T.MathUtils.smoothstep(0.162 - x, 0, 0.045)),
+          z - (0.09 * z + 0.007) * T.MathUtils.smoothstep(y, -0.16, -0.08),
         );
       }
       mao.geometry.computeVertexNormals();
@@ -193,50 +168,36 @@ export function defesa43(T, gltf, base, dobradica) {
     suporte.add(mao);
     return mao;
   });
-  pegada.position.setScalar(0);
-  pegada.scale.setScalar(1);
-  const atributo = new T.Float32BufferAttribute(new Float32Array(pos.count * 3), 3).setUsage(
-    T.DynamicDrawUsage,
-  );
-  pegada.geometry.setAttribute('position', atributo);
-  const centro = new T.Vector3();
-  const delta = ombros.map(() => new T.Vector3());
-  const p = new T.Vector3();
+  const ponto = new T.Vector3();
+  let usando = false;
+  let recolhido = true;
   // A animação gravada e a simulação usam ângulos diferentes na defesa.
   return (ativo) => {
-    const usar = !!ativo && Math.abs(tampa.quaternion.z) > 0.69;
-    if (usar !== pegada.visible) {
-      pegada.visible = usar;
+    const peso = ativo ? T.MathUtils.smoothstep(Math.abs(tampa.quaternion.z), 0.51, 0.706) : 0;
+    if (!ativo && recolhido) return;
+    recolhido = !ativo;
+    const usar = peso > 0.015;
+    if (usar !== usando) {
+      usando = usar;
       for (const m of maos) m.visible = usar;
-      for (const o of bracos) o.visible = !usar;
-      suporte.rotation.set(
-        usar ? (partida ? -0.012 : -0.146) : 0,
-        usar ? -Math.PI / 2 + 0.114 : 0,
-        usar ? 0.134 : 0,
-        'YXZ',
-      );
-      suporte.scale.setScalar(1);
-      suporte.position.set(usar ? (partida ? -0.108 : -0.066) : 0, usar ? (partida ? -0.023 : 0.002) : 0, 0);
+      for (const o of bracos) o.visible = !usar && !o.userData.apoiado;
     }
+    // Desfaz a orientação do suporte ao longo da abertura da dobradiça.
+    suporte.rotation.set(
+      peso * (partida ? -0.012 : -0.146),
+      peso * (-Math.PI / 2 + 0.114),
+      peso * 0.134,
+      'YXZ',
+    );
+    suporte.position.set(peso * (partida ? -0.108 : -0.066), peso * (partida ? -0.023 : 0.002), 0);
+    suporte.scale.setScalar(1);
+    if (peso > 0)
+      suporte.scale.lerp(ponto.set(1.64 / base.scale.z, 1.63 / base.scale.y, 1.63 / base.scale.x), peso);
     if (!usar) return;
-    suporte.scale.set(1.64 / base.scale.z, 1.63 / base.scale.y, 1.63 / base.scale.x);
     suporte.updateWorldMatrix(true, false);
     for (const [i, j] of juntas.entries()) {
-      j.getWorldPosition(delta[i]);
-      suporte.worldToLocal(delta[i]).sub(ombros[i]);
+      const mao = maos[i];
+      mao.encaixar(mao.worldToLocal(j.getWorldPosition(ponto)));
     }
-    for (let i = 0; i < pos.count; i++) {
-      p.fromBufferAttribute(original, i)
-        .addScaledVector(delta[0], w.getX(i))
-        .addScaledVector(delta[1], w.getY(i));
-      const inf = w.getX(i) + w.getY(i);
-      if (inf > 0.15) {
-        const lado = w.getX(i) > w.getY(i) ? 0 : 1;
-        centro.copy(ombros[lado]).add(delta[lado]);
-        p.lerp(centro, T.MathUtils.smoothstep(inf, 0.38, 0.95));
-      }
-      atributo.setXYZ(i, p.x, p.y, p.z);
-    }
-    atributo.needsUpdate = true;
   };
 }

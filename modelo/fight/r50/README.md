@@ -15,7 +15,7 @@ A Escultura congela a malha da Arena antes de aplicar os clipes. Na Arena, Repou
 
 ## Comparativos
 
-As pranchas mostram as 14 referências em três colunas. À esquerda está a ficha. O centro traz a [R49](https://github.com/ElemarJR/fernandinho-3d/tree/8695b7f345378ce4458a1ba4ee900c2a6e8e88b9/modelo/fight/r49) e a direita traz a R50. A altura do corpo e a largura da cabeça são normalizadas nos respectivos recortes. As diferenças de escala da câmera devem ser verificadas no visualizador.
+As pranchas mostram as 14 referências em três colunas. À esquerda está a ficha. O centro traz a [R50 inicial](https://github.com/ElemarJR/fernandinho-3d/tree/242bcb76fed736cc7966e2ca87b346c8bfbcca6d/modelo/fight/r50) e a direita traz a revisão atual. A altura do corpo e a largura da cabeça são normalizadas nos respectivos recortes. As diferenças de escala da câmera devem ser verificadas no visualizador.
 
 | Ficha | Capturas no navegador |
 | --- | --- |
@@ -51,17 +51,29 @@ Se o personagem estiver no submódulo, use `FERNANDINHO=personagens/fernandinho-
 - `palpebras.mjs` ajusta os anéis de pele às superfícies do globo e da face em cada expressão. `pecas.mjs` gera íris, sobrancelhas, dentes e língua.
 - `cabelo.mjs` define o volume, a risca e as mechas do choque. `pintura.mjs` fornece as amostras das vistas da ficha.
 - `corpo.mjs` define as proporções da roupa, dos braços, das mãos e dos tênis. A barra acompanha a canela e o tornozelo. A parte interna da cava acompanha o tronco e o braço com pesos graduais. Em Defender, cada manga se orienta pelo eixo do braço que sustenta o notebook.
-- `animado.glb` contém a malha, o esqueleto e as expressões. O visualizador carrega os [clipes da R43](../r43/movimentos.glb) em separado. O gerador usa a pegada da R44 para Defender. O campo blendSha256 é herdado dessa origem.
+- `animado.glb` contém a malha, o esqueleto e as expressões. O visualizador carrega os [clipes da R43](../r43/movimentos.glb) em separado. Em Defender, o visualizador constrói a pegada a cada quadro. A R50 deixou de incorporar a segunda cena da R44.
 - `estudio/Livre.glb` é a versão estática para exploração livre.
 
 ## Medidas do retrato
 
-As [capturas da câmera](cameras.png) usam o canvas inteiro de 2448 × 1120 px. [Neutra](siteneutra.png) e [sorriso inclinado](sitesorriso.png) mantêm a câmera do site. A segunda coluna fixa o centro em `(0, 1.43, 0)` e o zoom em 1 para [Neutra](fixaneutra.png) e [sorriso inclinado](fixasorriso.png). A terceira coluna usa perspectiva com a mesma altura no plano do centro e distância de 5 unidades. Na ortográfica fixa, a linha média das pupilas desce de cerca de 513 para 565 px, medidos do topo do canvas.
+As [capturas da câmera](cameras.png) usam o canvas inteiro de 2448 × 1120 px. [Neutra](siteneutra.png) e [sorriso inclinado](sitesorriso.png) mantêm a câmera do site. A segunda coluna fixa o centro em `(0, 1.43, 0)` e o zoom em 1 para [Neutra](fixaneutra.png) e [sorriso inclinado](fixasorriso.png). A terceira coluna usa perspectiva com a mesma altura no plano do centro e distância de 5 unidades. Na ortográfica fixa, a linha média das pupilas desce de cerca de 512 para 586 px, medidos do topo do canvas.
 
 A [prancha de escala](escala.png) compara duas formas de enquadrar as mesmas imagens. Na primeira linha, o cabelo ocupa 276 px antes da ampliação. Na segunda, a distância entre pupilas é de 85,5 px antes da ampliação. Estimei o centro das pupilas pela média das posições dos pixels escuros em cada janela do olho, com média RGB abaixo de 31. A tabela usa o primeiro enquadramento, com alturas a partir do topo do cabelo. Os décimos de pixel representam a média após redimensionamento.
 
 | Imagem | Entre pupilas | Altura dos olhos | Altura do centro da boca |
 | --- | ---: | ---: | ---: |
 | Ficha Fight | 85,5 px | 172,8 px | 274,0 px |
-| R49 | 86,1 px | 175,0 px | 274,6 px |
-| R50 | 84,6 px | 170,6 px | 270,2 px |
+| R50 inicial | 84,6 px | 170,6 px | 270,2 px |
+| R50 | 87,0 px | 174,9 px | 274,6 px |
+
+## Apoios e movimento
+
+Na Arena, a palma e os dedos seguem o espaço do notebook ou do piso. Cada braço de apoio liga a posição animada do ombro ao punho por uma superfície contínua. A orientação do suporte acompanha a dobradiça em Defender. O teste de transição alterna Defender, Carregar, Janelas, Transporte e Parado e confere se há dois braços visíveis. Consulte a [sequência da reabertura](retorno.png) e o [registro das medições](apoios.json).
+
+Na página local, abra o console e execute o teste de geometria com a importação abaixo. Os resultados medem a menor distância da palma e de cada dedo aos planos do notebook no espaço local. Um valor negativo indica penetração. Em Defender o teste verifica se a pegada permanece fixa ao mover o ombro. A distância à borda arredondada continua sujeita a revisão visual.
+
+```js
+await import('./modelo/fight/r50/testar-apoios.mjs').then(m => m.verificar())
+```
+
+O módulo `ondas.mjs` acompanha a superfície do cabelo e cria mechas com seção fechada na frente. A pintura usa a mesma deformação da silhueta final. O cabelo levantado, as expressões e o giro livre continuam sob revisão na [issue #15](https://github.com/ElemarJR/fernandinho-3d/issues/15).

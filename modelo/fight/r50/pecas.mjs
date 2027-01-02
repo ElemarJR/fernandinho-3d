@@ -5,11 +5,11 @@ export const SOBR = {
     [0.012, 1.445],
     [0.055, 1.451],
     [0.108, 1.474],
-    [0.144, 1.491],
-    [0.176, 1.482],
-    [0.185, 1.465],
+    [0.149, 1.489],
+    [0.174, 1.483],
+    [0.189, 1.472],
   ],
-  meia: [[0.0115], [0.0145], [0.0145], [0.0115], [0.0075], [0.0008]],
+  meia: [[0.005], [0.011], [0.0118], [0.01], [0.0055], [0.0008]],
 };
 // faixa que segue a testa, grossa no meio e fina na ponta. toca(x, y) devolve a altura da pele
 export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
@@ -68,7 +68,9 @@ export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
         mix(k * 0.217, 1.05, pele * (0.84 + 0.16 * v)),
         mix(k * 0.18, 0.91, pele * (0.84 + 0.16 * v)),
         mix(k * 0.18, 0.91, pele * (0.84 + 0.16 * v)),
-        S(1, 0.29, Math.abs(v) + 0.108 * Math.sin(83 * t + v * 17)) * S(0, 0.169, t) * S(1, 0.64, t),
+        S(1, 0.29, Math.abs(v) + 0.121 * Math.sin(97 * t + v * 24 + 2 * Math.sin(t * 53))) *
+          S(0.023, 0.22, t + 0.074 * Math.sin(22 * v + t * 44)) *
+          S(0.98, 0.68, t + 0.033 * Math.sin(v * 32 + t * 45)),
       );
     }
   }
@@ -125,8 +127,8 @@ export function dentes(cima) {
             nx = uni([-(z1 - z), 0, x1 - x]),
             fora = nx[2] < 0 ? -1 : 1;
           const eu = Math.abs(2 * u - 1),
-            canto = 0.00085 * eu ** 6,
-            y = corte(mix(xm, x, 0.85)) + (cima ? 1 : -1) * (-0.00035 + canto + v * alt),
+            canto = 0.00051 * eu ** 6,
+            y = corte(mix(xm, x, 0.957)) + (cima ? 1 : -1) * (-0.00035 + canto + v * alt),
             rec = -0.0016 * eu ** 5 - 0.0016 * (1 - v) ** 6 - (cima ? 0 : 0.001); // a de baixo fica um pouco atrás
           P.push(
             s * (x + nx[0] * fora * rec),
@@ -137,8 +139,8 @@ export function dentes(cima) {
               0.005 * v * v -
               0.009 * S(0.072, 0.115, x),
           );
-          const k = (1 - 0.134 * eu ** 9) * (1 - 0.46 * (1 - v) ** 8) * (1 - 0.49 * S(0.061, 0.13, x));
-          const luminosidade = k * (cima ? 1 - 0.56 * S(0.29, 0.83, v) : 0.74 - 0.08 * v);
+          const k = (1 - 0.18 * eu ** 9) * (1 - 0.51 * (1 - v) ** 8) * (1 - 0.51 * S(0.072, 0.134, x));
+          const luminosidade = k * (cima ? 1 - 0.56 * S(0.29, 0.83, v) : 0.691 - 0.112 * v);
           const oclusao = S(0.06, 0.136, x);
           C.push(
             luminosidade * (1 + 0.17 * oclusao),
@@ -170,8 +172,8 @@ export function pintaOlho(n) {
         a = Math.atan2(v, u),
         R = OLHO.iris,
         q = r / R;
-      let c = [218, 208, 205].map((x) => x * (1 - 0.53 * S(-0.014, 0.024, v * OLHO.quadro)));
-      c = c.map((k, i) => k * (1 - [0.21, 0.29, 0.32][i] * S(1.22, 2.39, q)));
+      let c = [225, 215, 213].map((x) => x * (1 - 0.37 * S(-0.002, 0.033, v * OLHO.quadro)));
+      c = c.map((k, i) => k * (1 - [0.13, 0.18, 0.2][i] * S(1.22, 2.39, q)));
       const fio = 0.5 + 0.5 * Math.sin(a * 46 + 2.4 * Math.sin(a * 7)) * Math.sin(a * 29 + 1.3),
         baixo = 0.5 - 0.5 * Math.sin(a);
       let ir = [94, 80, 72].map(
@@ -181,8 +183,8 @@ export function pintaOlho(n) {
       c = c.map((k, i) => mix(ir[i], k, S(0.944, 1.079, q)));
       c = c.map((k, i) => mix([10, 10, 13][i], k, S(OLHO.pupila * 0.94, OLHO.pupila * 1.1, r)));
       for (const [bx, by, br, f] of [
-        [0.0065, 0.0075, 0.0033, 0.72],
-        [-0.008, -0.009, 0.0016, 0.1],
+        [0.0057, 0.0054, 0.0031, 0.81],
+        [-0.008, -0.009, 0.0019, 0.21],
       ]) {
         const d = Math.hypot(u * OLHO.quadro - bx, v * OLHO.quadro - by);
         c = c.map((k) => mix(k, 255, f * (1 - S(br * 0.75, br, d))));

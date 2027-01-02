@@ -331,7 +331,7 @@ export function moldar(P, I) {
 // expressões do jogo, com os controles faciais do Original. olhar: giro do olho em graus [para a esquerda dele, para cima]. sobr: quanto a sobrancelha sobe por dentro e por fora, em metros. canto: quanto o canto da boca cai. arcada: largura e recuo dos dentes
 export const EXPRESSOES = {
   neutro: { mouthSmile: 0.09, browDown: 0.34, eyeWide: 0.18, sobr: [0.027, -0.013], arcada: [0.87, -0.046] },
-  desafio: { ...SORRISO, eyeSquint: 0.57, sobr: [-0.004, 0.001], olhar: [0, 5] },
+  desafio: { ...SORRISO, eyeSquint: 0.57, sobr: [-0.004, 0.001], olhar: [0, 8] },
   defesa: {
     olhar: [0, 7],
     ...SORRISO,
@@ -360,7 +360,7 @@ export const EXPRESSOES = {
     mouthUpperUp: 0.5,
     mouthLowerDown: 0.9,
     mouthSmile: -0.12,
-    olhar: [0, 20],
+    olhar: [0, 23],
     sobr: [0.104, -0.01],
     canto: -0.023,
     arcada: [0.82, -0.014],

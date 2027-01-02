@@ -242,7 +242,7 @@ export function ajustar(P, n, e) {
       if (pele && ['desafio', 'frente', 'perfil', 'piscar'].includes(e)) {
         const canto = g(a - 0.117, 0.035) * g(y - 1.29, 0.046) * S(0.116, 0.203, z);
         P[i + 1] +=
-          (0.011 + 0.009 * s) * canto - 0.005 * g(a, 0.046) * g(y - 1.25, 0.016) * S(0.215, 0.261, z);
+          (0.008 + 0.005 * s) * canto - 0.005 * g(a, 0.046) * g(y - 1.25, 0.016) * S(0.215, 0.261, z);
         P[i] += s * 0.008 * canto;
         P[i + 2] -= 0.009 * canto;
         P[i + 2] += (0.015 + 0.008 * s) * g(a - 0.122, 0.051) * g(y - 1.37, 0.044) * S(0.086, 0.16, z);
@@ -250,7 +250,7 @@ export function ajustar(P, n, e) {
       if (e === 'desafio') {
         P[i + 1] += 0.024 * S(1.33, 1.4, y) * S(1.59, 1.5, y) * S(0.075, 0.17, z);
         if (olho) P[i + 1] += 0.004;
-        if (pele) P[i + 1] -= 0.022 * g(y - 1.32, 0.031) * g(a, 0.05) * S(0.198, 0.29, z);
+        if (pele) P[i + 1] -= 0.011 * g(y - 1.32, 0.047) * g(a, 0.05) * S(0.198, 0.29, z);
       }
       continue;
     }
@@ -324,6 +324,61 @@ export function ajustar(P, n, e) {
     }
   }
 }
+// A pintura e a escultura usam a mesma silhueta final.
+export function acabamentoCabelo(pos) {
+  for (let i = 0; i < pos.length; i += 3) {
+    const x = pos[i],
+      y = pos[i + 1],
+      z = pos[i + 2];
+    const lateral = S(0.165, 0.235, Math.abs(x)) * S(1.61, 1.4, y);
+    pos[i + 2] += 0.031 * lateral * S(-0.09, 0.03, z);
+    pos[i + 1] += -0.013 * lateral * g(z - 0.022, 0.05);
+    pos[i + 1] -= 0.004 * g(x - 0.081, 0.077) * g(y - 1.85, 0.031);
+    pos[i + 1] += 0.008 * g(x + 0.129, 0.082) * g(y - 1.818, 0.058);
+    pos[i + 2] -= 0.014 * g(y - 1.684, 0.059) * S(0.205, 0.296, z);
+    pos[i + 2] += 0.028 * g(y - 1.639, 0.037) * S(0.212, 0.286, z);
+    // Pequeno relevo no sentido dos feixes, entre têmpora e nuca.
+    const linha = y - 0.54 * z - 0.062 * Math.sin(9 * z + 0.6) + 0.014 * Math.sin(21 * y + 7 * z);
+    const altura =
+      (0.0026 * Math.sin(83 * linha) +
+        0.0012 * Math.sin(144 * linha - 0.56) +
+        0.0008 * Math.cos(249 * linha + 8 * y)) *
+      S(0.159, 0.229, Math.abs(x)) *
+      S(1.299, 1.52, y) *
+      S(0.235, 0.117, z);
+    pos[i] += Math.sign(x) * altura;
+    pos[i + 2] += altura * z * 3;
+    pos[i + 1] += altura * (y - 1.45) * 2;
+    const arco = S(0.18, 0.295, z) * g(y - 1.672, 0.061);
+    pos[i + 2] += 0.008 * arco;
+    pos[i + 1] += 0.009 * arco * g(x - 0.034, 0.102);
+    const nuca = S(-0.08, -0.2, z) * S(1.53, 1.2, y);
+    pos[i + 2] += 0.045 * nuca - 0.012 * S(-0.15, -0.327, z) * S(1.31, 1.47, y);
+    pos[i + 1] +=
+      0.007 * nuca * Math.sin(52 * x + 21 * z) +
+      0.005 * nuca * Math.sin(86 * x + 7 * z) +
+      0.009 * g(x - 0.139, 0.057) * g(y - 1.798, 0.069);
+    pos[i + 1] -= 0.014 * g(x + 0.161, 0.091) * g(y - 1.721, 0.058) * S(0.081, 0.169, z);
+    pos[i + 2] += 0.011 * S(0.22, 0.31, z) * S(1.606, 1.68, y);
+    pos[i] *= 1 - 0.032 * S(0.15, 0.28, Math.abs(x));
+    pos[i + 1] -= 0.012 * S(0.158, 0.264, z) * S(1.793, 1.624, y);
+    pos[i + 2] -= 0.006 * S(0.149, 0.284, z) * S(1.57, 1.677, y);
+    pos[i + 2] -= 0.009 * S(-0.116, -0.288, z);
+    const lado = g(x - 0.174, 0.055) * g(y - 1.663, 0.08) * S(0.084, 0.182, z);
+    pos[i + 1] += 0.025 * lado;
+    pos[i + 2] += 0.017 * lado;
+    pos[i] += 0.012 * lado;
+    pos[i + 1] -= 0.016 * g(y - 1.648, 0.042) * g(x - 0.154, 0.043);
+    pos[i + 2] -= 0.016 * g(y - 1.663, 0.084) * g(x - 0.053, 0.104) * S(0.185, 0.312, z);
+    pos[i + 1] -= 0.057 * S(-0.074, -0.176, z) * S(1.402, 1.14, y);
+    pos[i + 1] -= 0.014 * g(y - 1.65, 0.042) * g(Math.abs(x) - 0.165, 0.035) * S(0.107, 0.197, z);
+    pos[i] += Math.sign(x) * 0.016 * g(y - 1.371, 0.113) * S(-0.075, -0.163, z) * S(0.09, 0.18, Math.abs(x));
+    pos[i + 2] += 0.027 * g(y - 1.214, 0.089) * g(z + 0.186, 0.103);
+    pos[i + 1] += 0.011 * g(y - 1.376, 0.064) * S(0.15, 0.234, Math.abs(x)) * S(0.085, 0.022, z);
+    pos[i + 1] += 0.015 * g(y - 1.776, 0.068) * g(x + 0.175, 0.071) * S(0.08, 0.22, z);
+    pos[i + 1] += 0.005 * g(y - 1.405, 0.092) * S(0.19, 0.24, Math.abs(x));
+  }
+}
 export function proporcoes(raiz, dado, doc) {
   for (const mesh of raiz.listMeshes()) {
     const nome = mesh.getName();
@@ -342,34 +397,22 @@ export function proporcoes(raiz, dado, doc) {
       mesh.setExtras({ targetNames: [...nomes, 'neutro'] }).setWeights([0, 0]);
     }
     ajustar(pos, nome, nome === 'cabelo' ? 'neutro' : 'frente');
-    if (nome === 'cabelo')
-      for (let i = 0; i < pos.length; i += 3) {
-        const x = pos[i],
-          y = pos[i + 1],
-          z = pos[i + 2];
-        const nuca = S(-0.08, -0.2, z) * S(1.53, 1.2, y);
-        pos[i + 2] += 0.019 * nuca;
-        pos[i + 1] +=
-          0.009 * nuca * Math.sin(37 * x + 21 * z) + 0.009 * g(x - 0.139, 0.057) * g(y - 1.798, 0.069);
-        pos[i + 1] -= 0.024 * g(x + 0.161, 0.091) * g(y - 1.721, 0.058) * S(0.081, 0.169, z);
-        pos[i + 2] += 0.011 * S(0.22, 0.31, z) * S(1.606, 1.68, y);
-        pos[i] *= 1 - 0.058 * S(0.15, 0.28, Math.abs(x));
-        pos[i + 1] -= 0.034 * S(0.158, 0.264, z) * S(1.793, 1.624, y);
-        pos[i + 2] -= 0.027 * S(0.149, 0.284, z) * S(1.57, 1.677, y);
-        pos[i + 2] -= 0.009 * S(-0.116, -0.288, z);
-        const lado = g(x - 0.174, 0.055) * g(y - 1.663, 0.08) * S(0.084, 0.182, z);
-        pos[i + 1] += 0.025 * lado;
-        pos[i + 2] += 0.017 * lado;
-        pos[i] += 0.012 * lado;
-        pos[i + 1] -= 0.016 * g(y - 1.648, 0.042) * g(x - 0.154, 0.043);
-        pos[i + 2] -= 0.016 * g(y - 1.663, 0.084) * g(x - 0.053, 0.104) * S(0.185, 0.312, z);
-        pos[i + 1] -= 0.035 * S(-0.074, -0.176, z) * S(1.402, 1.14, y);
-        pos[i + 1] -= 0.014 * g(y - 1.65, 0.042) * g(Math.abs(x) - 0.165, 0.035) * S(0.107, 0.197, z);
-        pos[i + 1] += 0.037 * g(y - 1.405, 0.092) * S(0.19, 0.24, Math.abs(x));
-      }
+    if (nome === 'cabelo') acabamentoCabelo(pos);
     const N = p.getAttribute('NORMAL').getArray();
-    if (nome !== 'cabelo') N.set(normais(pos, I));
+    N.set(normais(pos, I));
     p.listTargets().forEach((t, j) => {
+      if (nome === 'cabelo' && mesh.getExtras().targetNames[j] === 'neutro') {
+        const delta = t.getAttribute('POSITION').getArray();
+        for (let i = 0; i < pos.length; i += 3) {
+          const y = pos[i + 1],
+            z = pos[i + 2],
+            x = pos[i];
+          delta[i + 1] =
+            0.01 * S(1.56, 1.33, y) * S(0.19, 0.26, Math.abs(x)) -
+            0.019 * g(x + 0.129, 0.042) * g(y - 1.71, 0.066) * S(0.12, 0.21, z);
+        }
+        return;
+      }
       const delta = t.getAttribute('POSITION').getArray();
       const Q = A.map((v, i) => v + delta[i]);
       const e = mesh.getExtras().targetNames[j];

@@ -20,11 +20,11 @@ export function auricula(s) {
       const y = 1.348 + 0.088 * v + 0.005 * u;
       const z = -0.064 + 0.076 * u * (1 + 0.123 * v) - 0.024 * v;
       const face = S(-0.02, 0.46, h);
-      const helix = g(r - 0.832, 0.15) * S(-0.78, -0.16, v);
+      const helix = g(r - 0.815, 0.169) * S(-0.78, -0.16, v);
       const cav = g(u - 0.14, 0.38) * g(v + 0.03, 0.355);
-      const bordo = g(r - 0.628, 0.111) * S(-0.62, 0.16, v);
+      const bordo = g(r - 0.614, 0.135) * S(-0.62, 0.16, v);
       const anti =
-        g(u + 0.209 - 0.55 * Math.max(0, v), 0.116) * g(v - 0.05, 0.46) +
+        g(u + 0.209 - 0.55 * Math.max(0, v), 0.14) * g(v - 0.105, 0.36) +
         g(u + 0.216 + 0.37 * v, 0.114) * g(v - 0.31, 0.25) * S(0.08, 0.35, v);
       const trago = g(u - 0.42, 0.17) * g(v + 0.12, 0.14);
       const lobo = g(v + 0.635, 0.297) * g(u, 0.54);
@@ -33,7 +33,7 @@ export function auricula(s) {
         0.04 * h -
         0.026 * u +
         0.011 * v +
-        face * (0.019 * helix - 0.021 * cav - 0.007 * bordo + 0.018 * anti + 0.026 * trago + 0.019 * lobo);
+        face * (0.021 * helix - 0.017 * cav - 0.007 * bordo + 0.018 * anti + 0.026 * trago + 0.019 * lobo);
       P.push(s * x, y, z);
       // Gira a concha em torno da inserção da orelha sem projetar o trago.
       const lateral = x - 0.22 - 0.023 * trago * face;
@@ -43,10 +43,10 @@ export function auricula(s) {
         0.016 + 0.28 * lateral - 0.003 * u,
       );
       const tom =
-        face * (0.61 * cav + 0.29 * bordo - 0.052 * helix - 0.19 * anti - 0.193 * trago) +
-        0.48 * S(0.22, -0.8, h) +
+        face * (0.49 * cav + 0.26 * bordo + 0.008 * helix - 0.19 * anti - 0.193 * trago) +
+        0.2 * S(0.22, -0.8, h) +
         0.16 * g(h + 0.31, 0.2) +
-        0.31 * g(u - 0.78, 0.195) * g(v + 0.22, 0.59);
+        0.067 * g(u - 0.78, 0.195) * g(v + 0.22, 0.59);
       const ruido = 7 * (ale(j * n + i) - 0.5);
       for (const [k, c] of [240, 158, 125].entries())
         C.push(((c * (1 - tom * [0.57, 1, 1.17][k]) + ruido) / 255) ** 2.2);

@@ -10,6 +10,10 @@ export const PASTA = `modelo/fight/${REVISAO.toLowerCase()}/`;
 // As cores vêm pintadas pela ficha. A luz da página dá volume sem lavar o tom.
 export function vestir(material) {
   material.roughness = 0.93;
+  if (material.name === 'ondasR50' || material.name === 'franjaR50') {
+    material.depthWrite = false;
+    material.alphaTest = 0.075;
+  }
   material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <opaque_fragment>',
@@ -24,7 +28,7 @@ let arquivo, movimentos;
 const ler = (bytes) => loader.parseAsync(bytes.slice(0), '');
 export async function modelo(fight) {
   if (!fight) return ler(await window.modelo);
-  arquivo ??= fetch(PASTA + 'animado.glb?v=1').then((r) => {
+  arquivo ??= fetch(PASTA + 'animado.glb?v=2').then((r) => {
     if (!r.ok) throw Error('Falha ao baixar Fernandinho ' + REVISAO);
     return r.arrayBuffer();
   });

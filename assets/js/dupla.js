@@ -1,7 +1,7 @@
-import { contatos } from './contato.js?v=r50';
-import { notebookAnimado, defesa43 } from '../../modelo/fight/r50/notebook.js?v=r50';
+import { contatos } from './contato.js?v=r50b';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r50/notebook.js?v=r50b';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r50';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r50b';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -120,8 +120,8 @@ async function carregar(fight) {
     ) {
       baseCabeca.copy(cabeca.quaternion);
       if (expr === 'sorriso') {
-        cabeca.rotateX(0.204);
-        cabeca.rotateZ(0.051);
+        cabeca.rotateX(0.215);
+        cabeca.rotateZ(0.068);
       } else cabeca.rotateX(expr === 'choque' ? -0.52 : -0.315);
       inclinada = true;
     }
@@ -178,7 +178,7 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync(PASTA + 'estudio/Livre.glb?v=1');
+  const { scene: cena } = await gltf.loadAsync(PASTA + 'estudio/Livre.glb?v=2');
   const info = cena.userData;
   cena.traverse((o) => {
     if (o.isMesh) vestir(o.material);
@@ -193,6 +193,64 @@ async function abrirEstudio() {
     centro: () => new T.Vector3().fromArray(info.rosto),
     quadro() {},
   };
+}
+// A sombra usa a sola articulada e o chassi, no mesmo plano do piso.
+// O mapa é compartilhado pelas duas cenas e não afeta o Original.
+const sombras = new WeakMap();
+let texturaPiso;
+function atualizarPiso(cena, visivel) {
+  if (!sombras.has(cena)) {
+    if (!visivel) return;
+    if (!texturaPiso) {
+      const lona = document.createElement('canvas');
+      lona.width = lona.height = 128;
+      const ctx = lona.getContext('2d'),
+        grad = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      grad.addColorStop(0, 'rgba(0,0,0,.86)');
+      grad.addColorStop(0.55, 'rgba(0,0,0,.49)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      texturaPiso = new T.CanvasTexture(lona);
+    }
+    const itens = [];
+    for (const nome of ['sola_D', 'sola_E', 'Chassi']) {
+      const alvo = cena.getObjectByName(nome);
+      if (!alvo) continue;
+      const sombra = new T.Mesh(
+        new T.PlaneGeometry(1, 1),
+        new T.MeshBasicMaterial({ map: texturaPiso, transparent: true, depthWrite: false }),
+      );
+      sombra.name = 'Contato_' + nome;
+      sombra.rotation.x = -Math.PI / 2;
+      cena.add(sombra);
+      itens.push({ alvo, sombra });
+    }
+    sombras.set(cena, itens);
+  }
+  const v = new T.Vector3(),
+    box = new T.Box3();
+  for (const { sombra, alvo } of sombras.get(cena)) {
+    sombra.visible = false;
+    let raiz = alvo;
+    while (raiz?.visible) raiz = raiz.parent;
+    if (!visivel || raiz) continue;
+    alvo.updateWorldMatrix(true, false);
+    alvo.skeleton?.update();
+    box.makeEmpty();
+    for (let i = 0; i < alvo.geometry.attributes.position.count; i += 9) {
+      alvo.getVertexPosition(i, v).applyMatrix4(alvo.matrixWorld);
+      box.expandByPoint(v);
+    }
+    const altura = box.min.y;
+    if (altura > 0.22) continue;
+    box.getCenter(sombra.position);
+    sombra.position.y = 0.0001;
+    box.getSize(v);
+    sombra.scale.set(v.x * 1.45 + 0.062, v.z * 1.42 + 0.051, 1);
+    sombra.material.opacity = 0.48 * (1 - T.MathUtils.smoothstep(altura, 0, 0.22));
+    sombra.visible = true;
+  }
 }
 let renderer,
   modo = 'dupla',
@@ -349,6 +407,7 @@ function pintar(agora) {
   const lista = quantos === 2 ? dados : [dados[modo === 'fight' ? 1 : 0]];
   lista.forEach((d, i) => {
     d.quadro(tempo);
+    if (d === dados[1]) atualizarPiso(d.cena, !rosto && elevacao > 0.01);
     const k = d.altura / 2;
     const centro = rosto
       ? d.centro()
