@@ -1,6 +1,6 @@
 # Fernandinho Fight R49
 
-A [issue #14](https://github.com/ElemarJR/fernandinho-3d/issues/14) registra 140 itens de revisão da R49. Os itens em aberto apontam as diferenças que persistem nas imagens. Usa a topologia articulada de `modelo/fernandinho_jogo.glb` e a [ficha Fight](../ficha.png) como referência de forma e cor. O Original permanece disponível separadamente.
+A [issue #14](https://github.com/ElemarJR/fernandinho-3d/issues/14) registra 140 itens de revisão da R49. A lista registra as correções em relação à R48. As pranchas permitem conferir as diferenças artísticas que ainda existem em relação à ficha. Usa a topologia articulada de `modelo/fernandinho_jogo.glb` e a [ficha Fight](../ficha.png) como referência de forma e cor. O Original permanece disponível separadamente.
 
 ## Conferir localmente
 
@@ -25,7 +25,7 @@ As pranchas mostram as 14 referências em três colunas. À esquerda está a fic
 
 ### Vistas de controle
 
-- [Ombros](axilas.png) · [Dedos em repouso](dedos.png) · [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
+- [Perfis das duas fichas](lateral.png) · [Ombros](axilas.png) · [Dedos em repouso](dedos.png) · [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
 - [Escultura e Arena](comparacao.jpg) · [21 poses e movimentos](poses.jpg) · [Barra e calcanhar](pes.png)
 - [Defender em seis ângulos](defesas.png) · [12 instantes de Defender](fases.png) · [Transporte e volta ao repouso](transporte.png) · [Ângulos inversos em movimento](inversos.png)
 

@@ -157,7 +157,7 @@ function expressao(A, I, n, e) {
       A[i + 2] += 0.014 * g(y - 1.39, 0.064) * g(a, 0.038) * frente;
       A[i + 1] -= 0.005 * g(y - 1.32, 0.034) * g(a, 0.059) * frente;
       const canto = g(a - 0.115, 0.046) * g(y - 1.284, 0.042) * S(0.075, 0.174, z);
-      A[i + 2] -= 0.024 * canto;
+      A[i + 2] -= 0.026 * canto;
       A[i + 1] -= 0.002 * canto;
       A[i] += s * 0.01 * canto;
       A[i + 1] += (-0.004 * g(a, 0.039) - 0.004 * g(a - 0.059, 0.033)) * g(y - 1.255, 0.021) * frente;
@@ -184,8 +184,14 @@ function expressao(A, I, n, e) {
     }
     if (dente) {
       A[i + 2] -= 0.008 * g(a, 0.055);
-      A[i + 1] -= 0.009 * g(a, 0.065);
+      A[i + 1] -= 0.012 * g(a, 0.064);
       A[i + 2] += 0.015 * S(0.067, 0.106, a) + 0.011 * S(0.094, 0.116, a);
+    }
+    // A linha da boca sobe menos bruscamente na vista lateral.
+    if (pele || dente) {
+      const arco = g(y - 1.275, 0.054) * S(0.068, 0.118, a) * S(0.075, 0.161, z);
+      A[i + 1] -= 0.004 * arco;
+      A[i + 2] -= 0.004 * arco;
     }
     // Inclina o plano facial sem mover a base do pescoço.
     const giro = S(0.042, 0.205, z) * S(1.046, 1.13, y) * S(1.664, 1.528, y);
@@ -203,13 +209,16 @@ function expressao(A, I, n, e) {
     if (riso && pele) {
       const canto = g(a - 0.094, 0.032) * g(y - 1.262, 0.038) * S(0.138, 0.231, z);
       const meio = 1.226 + 3.12 * a * a;
-      A[i + 1] += 0.01 * Math.tanh((y - meio) / 0.011) * canto;
+      A[i + 1] += 0.006 * Math.tanh((y - meio) / 0.011) * canto;
       A[i + 2] -= 0.009 * canto;
       A[i + 1] += 0.013 * g(a - 0.144, 0.048) * g(y - 1.345, 0.056) * frente;
       A[i + 2] += 0.013 * g(a - 0.147, 0.047) * g(y - 1.355, 0.052) * frente;
       A[i + 2] -= 0.008 * g(a, 0.049) * g(y - 1.254, 0.015) * S(0.217, 0.288, z);
     }
-    if (riso && dente) A[i] += s * 0.005 * S(0.068, 0.116, a) * S(0.253, 0.194, z);
+    if (riso && dente) {
+      A[i] += s * 0.003 * S(0.068, 0.116, a) * S(0.253, 0.194, z);
+      A[i + 2] -= 0.009 * S(0.057, 0.097, a);
+    }
     if (e === 'susto' && pele) {
       A[i] += s * 0.014 * g(a - 0.084, 0.05) * g(y - 1.083, 0.059) * frente;
       A[i + 1] -= 0.019 * g(a - 0.108, 0.026) * g(y - 1.186, 0.052) * frente;
@@ -275,7 +284,11 @@ function expressao(A, I, n, e) {
       if (w > 0) A[i + 2] += w * (profundidade(a, y) - z + 0.018 * g(y - 1.337, 0.029) * g(a - 0.051, 0.019));
       A[i + 2] += 0.024 * g(y - 1.354, 0.051) * g(a - 0.151, 0.056) * S(0.083, 0.191, z);
       A[i + 2] -= 0.018 * g(y - 1.19, 0.032) * g(a, 0.067) * S(0.214, 0.29, z);
-      A[i + 1] -= (e === 'janelas' ? 0.003 : 0.015) * g(y - 1.215, 0.028) * g(a, 0.113) * S(0.22, 0.29, z);
+      A[i + 1] -=
+        (e === 'janelas' ? 0.003 : e === 'desafio' ? 0.005 : 0.011) *
+        g(y - 1.215, 0.028) *
+        g(a, 0.113) *
+        S(0.22, 0.29, z);
       A[i + 1] -= 0.014 * g(y - 1.111, 0.034) * g(z - 0.246, 0.06);
       A[i + 2] -= 0.018 * g(y - 1.096, 0.034) * g(z - 0.172, 0.053);
     }
@@ -286,6 +299,15 @@ function expressao(A, I, n, e) {
       (i) => 0.97 * g(A[3 * i + 1] - 1.335, 0.042) * g(A[3 * i], 0.081) * S(0.215, 0.286, A[3 * i + 2]),
       42,
       -0.04,
+    );
+  // Dissipa o ressalto do dorso na transição para a glabela no sorriso inclinado.
+  if (pele && e === 'desafio')
+    alisar(
+      A,
+      I,
+      (i) => 0.94 * g(A[3 * i + 1] - 1.401, 0.037) * g(A[3 * i], 0.044) * S(0.22, 0.263, A[3 * i + 2]),
+      42,
+      0,
     );
   // Arredonda a borda livre do lábio sem alisar a superfície dos dentes.
   if (pele && (riso || e === 'carregar')) {

@@ -137,9 +137,14 @@ export function dentes(cima) {
               0.005 * v * v -
               0.009 * S(0.072, 0.115, x),
           );
-          const k = (1 - 0.087 * eu ** 10) * (1 - 0.36 * (1 - v) ** 10) * (1 - 0.63 * S(0.063, 0.13, x));
-          const luminosidade = k * (cima ? 1 - 0.53 * S(0.29, 0.83, v) : 0.78);
-          C.push(luminosidade, luminosidade * 0.98, luminosidade * 0.95);
+          const k = (1 - 0.087 * eu ** 10) * (1 - 0.36 * (1 - v) ** 10) * (1 - 0.66 * S(0.061, 0.13, x));
+          const luminosidade = k * (cima ? 1 - 0.56 * S(0.29, 0.83, v) : 0.79 - 0.11 * v);
+          const oclusao = S(0.06, 0.136, x);
+          C.push(
+            luminosidade * (1 + 0.17 * oclusao),
+            luminosidade * (0.98 - 0.09 * oclusao),
+            luminosidade * (0.95 - 0.15 * oclusao),
+          );
         }
       for (let j = 0; j < NY; j++)
         for (let i = 0; i < NX; i++) {
