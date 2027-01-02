@@ -1,7 +1,7 @@
-import { contatos } from './contato.js?v=r48';
-import { notebookAnimado, defesa43 } from '../../modelo/fight/r48/notebook.js?v=r48';
+import { contatos } from './contato.js?v=r49';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r49/notebook.js?v=r49';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r48';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r49';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -75,6 +75,9 @@ async function carregar(fight) {
   const repouso = rostos.map((o) => o.morphTargetInfluences.slice());
   let acao, objeto;
   function pose(n = controle('gesto').value) {
+    // Transporte é uma pose da Fight. O Original fica de pé no comparativo.
+    const transporte = n === 'Transporte' && fight;
+    if (n === 'Transporte') n = 'Parado';
     apoio?.restaurar();
     corpo.stopAllAction();
     acessorio.stopAllAction();
@@ -87,7 +90,7 @@ async function carregar(fight) {
     acao = corpo.clipAction(T.AnimationClip.findByName(g.animations, n)).reset().play();
     const clipe = T.AnimationClip.findByName(arma.animations, n);
     objeto = clipe && acessorio.clipAction(clipe).reset().play();
-    arma.scene.visible = !['Acenar', 'Andar', 'Falar', 'Parado', 'Joinha'].includes(n);
+    arma.scene.visible = transporte || !['Acenar', 'Andar', 'Falar', 'Parado', 'Joinha'].includes(n);
   }
   pose();
   // A mesma fase de movimento nos dois lados, mesmo se a duração dos clipes mudar.
@@ -119,7 +122,7 @@ async function carregar(fight) {
       if (expr === 'sorriso') {
         cabeca.rotateX(0.196);
         cabeca.rotateZ(0.065);
-      } else cabeca.rotateX(expr === 'choque' ? -0.659 : -0.263);
+      } else cabeca.rotateX(expr === 'choque' ? -0.465 : -0.29);
       inclinada = true;
     }
     if (fight) return expressao43(rostos, controle('gesto').value, expr, acao.time);
@@ -295,6 +298,11 @@ function enquadrar(b) {
   pedir();
 }
 for (const b of vistas) b.onclick = () => enquadrar(b);
+if (params.get('fonte') === 'arena' && params.get('movimento') === 'Transporte') {
+  controle('gesto').value = 'Transporte';
+  rodando = false;
+  girar((Math.PI * 35) / 180, 0);
+}
 if (params.get('vista') === 'rosto') {
   const retrato = area.querySelector('[data-vista="rosto"]');
   if (retrato) enquadrar(retrato);
@@ -386,7 +394,13 @@ controle('pausa').onclick = () => {
 controle('gesto').onchange = () => {
   tempo = 0;
   dados.forEach((d) => d.pose());
-  rodando = controle('gesto').value !== 'Parado';
+  const url = new URL(location.href);
+  if (controle('gesto').value === 'Transporte') {
+    url.searchParams.set('movimento', 'Transporte');
+    girar((Math.PI * 35) / 180, 0);
+  } else url.searchParams.delete('movimento');
+  history.replaceState(history.state, '', url);
+  rodando = !['Parado', 'Transporte'].includes(controle('gesto').value);
   pausar();
 };
 controle('humor').onchange = () => {

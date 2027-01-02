@@ -4,7 +4,7 @@ import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
 // A revisão do Fight que o site mostra. Trocar de versão começa por aqui.
-export const REVISAO = 'R48';
+export const REVISAO = 'R49';
 export const PASTA = `modelo/fight/${REVISAO.toLowerCase()}/`;
 
 // As cores vêm pintadas pela ficha. A luz da página dá volume sem lavar o tom.
@@ -63,7 +63,7 @@ export function expressao43(malhas, movimento, escolha, tempo) {
       surpresa: { susto: 1 },
       choque: { choque: 1, arrepio: 1 },
       piscar: { piscar: 1 },
-      defesa: { defesa: 0.93 },
+      defesa: { defesa: 0.61 },
       bravo: { janelas: 0.86 },
       janelas: { janelas: 0.86 },
       boca: { choque: 0.82 },
@@ -71,10 +71,10 @@ export function expressao43(malhas, movimento, escolha, tempo) {
       falar: { susto: 0.24 + 0.22 * Math.sin(tempo * 19) },
     }[nome] || {};
   for (const o of malhas) {
-    if (o.material?.name === 'sobrancelhaR48') o.material.opacity = nome === 'neutra' ? 0.45 : 1;
-    if (o.material?.name === 'palpebraR48') o.material.color.setHex(nome === 'neutra' ? 0xb87155 : 0xcf866f);
-    if (['cabecaR48', 'cabeloR48'].includes(o.material?.name))
-      o.material.map.offset.x = nome === 'neutra' ? 0.5 : 0;
+    if (o.material?.name === 'sobrancelhaR49') o.material.opacity = nome === 'neutra' ? 0.45 : 1;
+    if (o.material?.name === 'palpebraR49') o.material.color.setHex(nome === 'neutra' ? 0xb87155 : 0xcf866f);
+    if (o.material?.name === 'cabeloR49') o.material.map.offset.x = nome === 'choque' ? 0.5 : 0;
+    if (o.material?.name === 'cabecaR49') o.material.map.offset.x = nome === 'neutra' ? 0.5 : 0;
     for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = pesos[k] || 0;
   }
 }

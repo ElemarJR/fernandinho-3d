@@ -32,12 +32,18 @@ export function apoio(carga) {
           .addScaledVector(b, y * r.z);
         p.push(pos.x * 0.001, pos.y * 0.001, pos.z * 0.001);
         const face = T.MathUtils.smoothstep(x, -0.65, 0.86);
-        const sulco = 0.13 * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
+        const sulco = 0.17 * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
         const clara = unha
           ? 0.108 * T.MathUtils.smoothstep(x, 0.48, 0.88) * Math.exp(-(((u - 0.765) / 0.108) ** 4))
           : 0;
-        const l = 0.76 + 0.24 * face - sulco + 0.7 * clara + 0.017 * Math.sin(32 * i + 18 * j);
-        if (carga === 'defesa') cores.push(0.957 * l, 0.354 * l + 0.11 * clara, 0.164 * l + 0.12 * clara);
+        const l =
+          0.45 +
+          0.55 * face -
+          sulco -
+          (unha ? 0.17 * (1 - x * x) * Math.sin(Math.PI * u) : 0) +
+          0.43 * clara +
+          0.017 * Math.sin(32 * i + 18 * j);
+        if (carga === 'defesa') cores.push(0.93 * l, 0.35 * l + 0.11 * clara, 0.164 * l + 0.12 * clara);
         else cores.push(0.849 * l, 0.362 * l + 0.21 * clara, 0.217 * l + 0.27 * clara);
         if (i === n) continue;
         const k = inicio + i * m + j,
@@ -101,12 +107,12 @@ export function apoio(carga) {
   } else if (!carga) {
     parte(
       [
-        [161, 237, 379, 11],
-        [151, 175, 426, 48, 52],
-        [140, 133, 465, 52, 68],
-        [136, 119, 516, 46, 83],
-        [138, 118, 548, 35, 78],
-        [135, 115, 571, 4, 55],
+        [155, 241, 372, 19],
+        [151, 175, 426, 52, 51],
+        [140, 129, 465, 54, 68],
+        [136, 114, 516, 40, 83],
+        [138, 110, 548, 35, 78],
+        [135, 108, 571, 4, 55],
       ],
       up,
     );
@@ -118,14 +124,14 @@ export function apoio(carga) {
     ]) {
       parte(
         [
-          [x, 124, 508, 3],
-          [x, 124, 535, r + 5],
+          [x, 117, 508, 3],
+          [x, 117, 535, r + 5],
           [x + dx * 0.33, 119, 563, r + 2],
           [x + dx * 0.68, 105, z - 31, r - 0.5],
-          [x + dx, 69 + r, z - 14, r],
-          [x + dx, 69 + r, z - 6, r * 0.86],
-          [x + dx, 69 + r, z - 1, r * 0.56],
-          [x + dx, 69 + r, z + 2, 0.35],
+          [x + dx, 74 + r, z - 14, r],
+          [x + dx, 74 + r, z - 6, r * 0.86],
+          [x + dx, 74 + r, z - 1, r * 0.56],
+          [x + dx, 74 + r, z + 2, 0.35],
         ],
         up,
         true,
@@ -148,8 +154,8 @@ export function apoio(carga) {
     const frente = V(0, 0, 1);
     parte(
       [
-        [217, -60, 261, 11],
-        [153, -39, 269, 40, 43],
+        [211, -42, 261, 22],
+        [155, -38, 269, 41, 42],
         [103, -31, 282, 42, 41],
         [56, -24, 277, 42, 42],
         [24, -27, 267, 36, 34],
@@ -160,9 +166,9 @@ export function apoio(carga) {
     parte(
       [
         [72, -26, 276, 5],
-        [52, -5, 284, 25],
+        [56, -3, 282, 28],
         [34, 13, 270, 21],
-        [14, 24, 254, 17],
+        [13, 22, 254, 19],
         [1, 24, 237, 14],
         [-8, 23, 230, 0.2],
       ],
@@ -198,7 +204,7 @@ export function apoio(carga) {
   mat.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <opaque_fragment>',
-      `outgoingLight=mix(diffuseColor.rgb,outgoingLight,${carga === 'defesa' ? '.16' : '.63'});\n#include <opaque_fragment>`,
+      `outgoingLight=mix(diffuseColor.rgb,outgoingLight,${carga === 'defesa' ? '.54' : '.63'});\n#include <opaque_fragment>`,
     );
   };
   return new T.Mesh(geo, mat);

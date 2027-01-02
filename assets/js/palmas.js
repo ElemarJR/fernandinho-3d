@@ -1,4 +1,4 @@
-import { apoio } from './apoios.js?v=r48';
+import { apoio } from './apoios.js?v=r49';
 import * as T from 'three';
 // A tampa é rígida. O contato é calculado nas coordenadas da tampa
 // depois da animação dos ossos e volta ao espaço de repouso da pele.
@@ -33,6 +33,45 @@ export function apoioDaMao(raiz, base, lado) {
     }
     if (total > 0.001) pontos.push({ i, juntas, total });
   }
+  // Sombra de contato sobre o metal no apoio de Janelas.
+  const lona = document.createElement('canvas');
+  lona.width = 256;
+  lona.height = 192;
+  const ctx = lona.getContext('2d');
+  function mancha(x, z, rx, rz, alpha) {
+    ctx.save();
+    ctx.translate(x, z);
+    ctx.scale(rx, rz);
+    const cor = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    cor.addColorStop(0, 'rgba(63,33,29,' + alpha + ')');
+    cor.addColorStop(1, 'rgba(63,33,29,0)');
+    ctx.fillStyle = cor;
+    ctx.fillRect(-1, -1, 2, 2);
+    ctx.restore();
+  }
+  mancha(142, 100, 118, 81, 0.47);
+  for (const [x, z] of [
+    [62, 94],
+    [119, 71],
+    [166, 86],
+    [211, 109],
+    [34, 132],
+  ])
+    mancha(x, z, 31, 39, 0.64);
+  const sombra = new T.Mesh(
+    new T.PlaneGeometry(0.272, 0.216),
+    new T.MeshBasicMaterial({
+      map: new T.CanvasTexture(lona),
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+    }),
+  );
+  sombra.rotation.x = -Math.PI / 2;
+  sombra.scale.x = lado;
+  sombra.position.set(0.024 + 0.128 * lado, 0.078, 0.569);
+  sombra.visible = false;
+  raiz.add(sombra);
   const mesa = apoio(false),
     carga = apoio(true);
   mesa.scale.x = carga.scale.z = lado;
@@ -44,7 +83,7 @@ export function apoioDaMao(raiz, base, lado) {
   geo.setAttribute('position', atual);
   let alterou = false;
   function limpar() {
-    mesa.visible = carga.visible = false;
+    mesa.visible = carga.visible = sombra.visible = false;
     if (!alterou) return;
     atual.array.set(inicial.array);
     atual.needsUpdate = true;
@@ -52,7 +91,7 @@ export function apoioDaMao(raiz, base, lado) {
     geo.attributes.normal.needsUpdate = true;
     alterou = false;
   }
-  function moldar(janela, w) {
+  function moldar(janela, w, transporte = false) {
     if (w <= 0.45) return;
     raiz.updateWorldMatrix(true, true);
     base.updateWorldMatrix(true, true);
@@ -60,7 +99,9 @@ export function apoioDaMao(raiz, base, lado) {
     const sistema = janela ? raiz : base;
     local.copy(sistema.matrixWorld).invert();
     const alvo = janela ? mesa : carga;
-    alvo.visible = true;
+    alvo.visible = !transporte;
+    sombra.visible = janela && w > 0.93;
+    sombra.material.opacity = T.MathUtils.smoothstep(w, 0.93, 1);
     const k = T.MathUtils.smoothstep(w, 0.45, 0.95);
     alvo.scale.set(janela ? k * lado : k, k, janela ? k : k * lado);
     alvo.position.set(
@@ -82,6 +123,17 @@ export function apoioDaMao(raiz, base, lado) {
       // O Meshopt normaliza o espaço de cada malha. Os pesos do esqueleto
       // preservam o limite do punho mesmo quando o encaixe dos braços muda.
       const fator = k * T.MathUtils.smoothstep(total, 0.12, 0.83);
+      if (transporte) {
+        // A espessura do tampo e a volta na borda são medidas no espaço do laptop.
+        const curva = lado === 1 ? T.MathUtils.smoothstep(-a, 0.152, 0.202) : 0;
+        const encosto = lado === 1 ? 0.073 : 0.056;
+        const palma = Math.max(0.031, 0.049 + 0.013 * Math.tanh((b - encosto) / 0.028) + 0.2 * (b - encosto));
+        v.y = T.MathUtils.lerp(b, palma - curva * 0.042, fator);
+        v.x = T.MathUtils.lerp(a, Math.min(a, -0.171) + 0.008 * curva * curva, fator * curva);
+        v.applyMatrix4(temp.copy(mundo).invert());
+        atual.setXYZ(i, v.x, v.y, v.z);
+        continue;
+      }
       if (janela) v.set(0.024 + 0.145 * lado, 0.152, 0.447);
       else v.set(0.13, -0.034, 0.278 * lado);
       v.set(

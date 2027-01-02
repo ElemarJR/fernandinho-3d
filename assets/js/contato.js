@@ -1,5 +1,5 @@
 // As correções de contato são relativas ao personagem, inclusive no laboratório.
-import { apoioDaMao } from './palmas.js?v=r48';
+import { apoioDaMao } from './palmas.js?v=r49';
 import * as T from 'three';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const Q = () => new T.Quaternion();
@@ -61,7 +61,7 @@ export function contatos(g, base) {
   }
   function colocar(o, p, q, w) {
     salvar(o);
-    if (p) o.position.lerp(o.parent.worldToLocal(raiz.localToWorld(p)), w);
+    if (p) o.position.lerp(o.parent.worldToLocal(raiz.localToWorld(p.clone())), w);
     if (q) o.quaternion.slerp(rot(o.parent).invert().multiply(q), w);
   }
   function mover(n, p, w) {
@@ -131,8 +131,9 @@ export function contatos(g, base) {
     }
   }
   function aplicar(n, t) {
-    if (n === 'Parado') {
-      const w = 1 - 0.35 * Math.sin(t * Math.PI) ** 2;
+    const transporte = n === 'Transporte';
+    if (n === 'Parado' || transporte) {
+      const w = transporte ? 1 : 1 - 0.35 * Math.sin(t * Math.PI) ** 2;
       for (const [k, o] of ossos) {
         if (!/Arm|Hand|Leg|Toe|Foot/.test(k)) continue;
         salvar(o);
@@ -152,6 +153,37 @@ export function contatos(g, base) {
           );
         } else o.quaternion.slerp(q, w);
       }
+      if (transporte) {
+        // X do computador aponta para a dobradiça, Z acompanha a largura.
+        const l = V(0.78, 0.31, -0.55).normalize(),
+          frente = V(0.54, 0, 0.84).projectOnPlane(l).normalize();
+        const alto = frente.clone().cross(l).normalize();
+        const m = new T.Matrix4().makeBasis(alto, frente, l);
+        const tampa = base.getObjectByName('tampa');
+        salvar(tampa);
+        tampa.rotation.set(0, 0, Math.PI / 2);
+        tampa.scale.setScalar(1);
+        const alvo = V(0.202, 0.648, 0.176);
+        for (const [nome, cotovelo, punho, direcao] of [
+          ['Right', V(-0.168, 0.827, 0.182), V(-0.007, 0.826, 0.355), V(0.72, -0.56, -0.42)],
+          ['Left', V(0.404, 0.863, 0.157), V(0.348, 0.667, 0.158), V(-0.219, -0.91, 0.066)],
+        ]) {
+          const mao = ossos.get(nome + 'Hand'),
+            s = nome === 'Left' ? 1 : -1;
+          const repouso = rot(mao);
+          const vertical = direcao.clone().normalize().negate();
+          const dorso = frente.clone().multiplyScalar(s).projectOnPlane(vertical).normalize();
+          const lateral = dorso.clone().cross(vertical);
+          const giro = Q().setFromRotationMatrix(new T.Matrix4().makeBasis(dorso, vertical, lateral));
+          orientar(nome + 'Arm', nome + 'ForeArm', cotovelo, 1);
+          orientar(nome + 'ForeArm', nome + 'Hand', punho, 1);
+          colocar(mao, punho, giro.multiply(repouso), 1);
+        }
+        colocar(base, alvo, Q().setFromRotationMatrix(m), 1);
+        base.scale.setScalar(1.13);
+        for (const a of palmas) a.moldar(false, 1, true);
+        assentar(1);
+      }
       return;
     }
     if (!['Janelas', 'Carregar', 'Defender'].includes(n)) return;
@@ -166,7 +198,7 @@ export function contatos(g, base) {
     const p = pos(base),
       q = rot(base);
     if (janela) {
-      mover('Hips', V(0, 0.397, -0.038), w);
+      mover('Hips', V(0, 0.35, -0.038), w);
       for (const [lado, s] of [
         ['Left', 1],
         ['Right', -1],
@@ -177,7 +209,7 @@ export function contatos(g, base) {
           o = ossos.get(pe),
           r = rot(o);
         orientar(c, j, V(s > 0 ? 0.277 : -0.162, s > 0 ? 0.29 : 0.366, 0.175), w);
-        orientar(j, pe, V(s > 0 ? 0.329 : -0.143, 0.092, s > 0 ? 0.125 : 0.044), w);
+        orientar(j, pe, V(s > 0 ? 0.293 : -0.064, 0.092, s > 0 ? 0.056 : 0.044), w);
         colocar(
           o,
           null,
@@ -193,7 +225,7 @@ export function contatos(g, base) {
         ['Left', 1],
         ['Right', -1],
       ]) {
-        mover(l + 'ForeArm', V(0.199 * s, 0.389, 0.29), w);
+        mover(l + 'ForeArm', V(0.158 * s, 0.382, 0.322), w);
         const mao = ossos.get(l + 'Hand');
         colocar(
           mao,
@@ -219,7 +251,7 @@ export function contatos(g, base) {
         const a = pos(ossos.get(lado + 'Arm')),
           b = pos(ossos.get(lado + 'ForeArm'));
         m.visible = w > 0.1;
-        m.position.copy(a).add(V(0, 0.063 * w, 0.051));
+        m.position.copy(a).add(V(0, 0.045 * w, 0.048));
         m.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize());
         m.scale.setScalar(1.04 * suave(w, 0.1, 0.8));
         const centro = pos(ossos.get(lado + 'Shoulder')).lerp(pos(ossos.get(lado + 'Arm')), 0.65);
@@ -227,42 +259,55 @@ export function contatos(g, base) {
         m.children[0].position.copy(centro.sub(m.position).applyQuaternion(m.quaternion.clone().invert()));
       }
       const pp = pos(ossos.get('Hips'));
-      mover('Hips', pp.add(V(0, 0.103, 0)), w);
-      mover('LeftLeg', V(0.051, 0.318, -0.136), w);
-      mover('LeftFoot', V(-0.024, 0.096, -0.458), w);
-      girar('LeftFoot', 0.41, 0, 0, w);
-      mover('RightLeg', V(-0.104, 0.391, 0.266), w);
-      mover('RightFoot', V(-0.077, 0.086, 0.291), w);
-      girar('Head', -0.068, 0, 0, w);
-      colocar(base, p.add(V(0, 0.074, -0.029)), q, w);
+      mover('Hips', pp.add(V(0, 0.102, 0)), w);
+      mover('LeftLeg', V(0.051, 0.302, -0.189), w);
+      mover('LeftFoot', V(-0.024, 0.096, -0.55), w);
+      girar('LeftFoot', -0.09, 0, 0, w);
+      mover('RightLeg', V(-0.104, 0.382, 0.304), w);
+      mover('RightFoot', V(-0.077, 0.086, 0.328), w);
+      girar('Head', 0.031, 0, 0, w);
+      colocar(base, p.add(V(0, 0.037, -0.018)), q, w);
     } else {
       const quadril = ossos.get('Hips');
-      mover('Hips', pos(quadril).add(V(0, 0.02, 0)), w);
+      mover('Hips', pos(quadril).add(V(0, 0.036, 0)), w);
       for (const l of ['Left', 'Right']) {
         const k = l + 'Foot',
           o = ossos.get(k),
           u = pos(o);
         u.y += l === 'Left' ? -0.003 : 0.003;
-        u.z *= 0.72;
+        u.z *= 0.591;
         const joelho = pos(ossos.get(l + 'Leg'));
-        joelho.z *= 0.82;
+        joelho.z *= 0.723;
         mover(l + 'Leg', joelho, w);
         mover(k, u, w);
       }
-      girar('Head', -0.047, 0.032, 0, w);
-      const ponto = pos(ossos.get('LeftHand')).add(V(0.01, 0.009, -0.008));
-      mover('LeftForeArm', pos(ossos.get('LeftForeArm')).add(V(-0.027, 0.059, 0.008)), w);
-      mover('LeftHand', ponto, w);
+      girar('Spine2', -0.172, 0, 0, w);
+      girar('Head', 0.142, 0.032, 0, w);
       colocar(
         base,
-        p.add(V(0.008, 0.034, 0.024)),
+        p.add(V(0.008, 0.083, -0.011)),
         Q()
-          .setFromAxisAngle(V(0, 1, 0), -0.31)
+          .setFromAxisAngle(V(0, 1, 0), -0.201)
           .multiply(q),
         w,
       );
-      base.scale.z *= 0.92;
-      mover('RightHand', pos(ossos.get('RightHand')).add(V(0.089, 0.018, 0.024)), w);
+      base.scale.z *= 0.899;
+      // O cotovelo segue a mão de apoio enquanto a base vira.
+      const localBase = pos(base),
+        orientacao = rot(base);
+      // O computador é filho da mão esquerda. Os dois alvos precisam
+      // ser medidos antes de resolver o braço que move essa mão.
+      for (const [lado, s] of [
+        ['Right', -1],
+        ['Left', 1],
+      ]) {
+        const pulso = raiz.worldToLocal(base.localToWorld(V(0.135, -0.04, 0.274 * s)));
+        const ombro = pos(ossos.get(lado + 'Arm'));
+        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.033, -0.036, 0));
+        orientar(lado + 'Arm', lado + 'ForeArm', meio, w);
+        orientar(lado + 'ForeArm', lado + 'Hand', pulso, w);
+      }
+      colocar(base, localBase, orientacao, 1);
     }
     assentar(w);
     if (!defesa) for (const a of palmas) a.moldar(janela, w);
