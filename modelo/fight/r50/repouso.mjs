@@ -5,7 +5,7 @@ export function tingir(ref, original, [x, y, z], grao) {
   const a = Math.abs(x);
   if (y < 1.16) {
     const queixo = gola(y, x, z);
-    original = original.map((c, k) => c * (1 - 0.084 * queixo));
+    original = original.map((c, k) => c * (1 - 0.134 * queixo));
   }
   if (z < 0.065 || a > 0.257 || y < 1.06 || y > 1.784) return original;
   const g = (u, r) => Math.exp(-((u / r) ** 2));
@@ -42,8 +42,8 @@ export function tingir(ref, original, [x, y, z], grao) {
       mix(
         c,
         tinta +
-          1.82 * grao +
-          13 * g(y - 1.217, 0.008) * g(a, 0.053) -
+          1.57 * grao +
+          24 * g(y - 1.217, 0.007) * g(a, 0.053) -
           5 * g(y - 1.235, 0.006) * g(a, 0.086) +
           [3, 0, -2][k] * g(a - 0.139, 0.049) * g(y - 1.337, 0.052) -
           10 * g(a - 0.042, 0.014) * g(y - 1.311, 0.011) +

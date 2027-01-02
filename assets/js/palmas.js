@@ -1,4 +1,4 @@
-import { apoio } from './apoios.js?v=r50b';
+import { apoio } from './apoios.js?v=r50c';
 import * as T from 'three';
 // A tampa é rígida. O contato é calculado nas coordenadas da tampa
 // depois da animação dos ossos e volta ao espaço de repouso da pele.

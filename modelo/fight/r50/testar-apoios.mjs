@@ -1,7 +1,7 @@
 // Execute no console da página local com a Arena aberta.
 // await import('/modelo/fight/r50/testar-apoios.mjs').then(m=>m.verificar())
 import * as T from 'three';
-import { apoio } from '../../../assets/js/apoios.js?v=r50b';
+import { apoio } from '../../../assets/js/apoios.js?v=r50c';
 
 export function verificar() {
   const resultados = [];
@@ -31,11 +31,18 @@ export function verificar() {
         for (let i = inicio; i < fim; i++) {
           v.fromBufferAttribute(pos, i);
           if (tipo === false) dist = Math.min(dist, v.y - 0.0762);
+          if (tipo === 'defesa' && j === 0 && v.y > -0.014 && v.y < -0.007 && Math.abs(v.z) < 0.23)
+            dist = Math.min(dist, v.x - (0.255 * 0.52) / 0.779);
+          if (tipo === 'defesa' && j > 0 && v.x < 0.165 && Math.abs(v.z) < 0.23) {
+            dist = Math.min(dist, j === 5 ? (-0.0335 * 0.52) / 0.779 - v.y : v.y - (0.0455 * 0.52) / 0.779);
+          }
           if (tipo === true && Math.abs(v.z) < 0.256 && Math.abs(v.x) < 0.158) {
             if (j === 1 && Math.abs(v.z) < 0.223) throw Error('Polegar sobre as teclas');
             dist = Math.min(dist, j === 1 ? v.y - 0.0087 : -0.0224 - v.y);
           }
         }
+        if (tipo === 'defesa' && (!Number.isFinite(dist) || dist < 0 || dist > 0.0005))
+          throw Error('Folga incorreta em Defender ' + j + ' ' + dist);
         if (tipo === false && Math.abs(dist) > 0.0001) throw Error('Contato incorreto em Janelas');
         if (tipo === true && (!Number.isFinite(dist) || dist < -0.0001 || dist > 0.001))
           throw Error('Apoio incorreto em Carregar ' + j + ': ' + dist);

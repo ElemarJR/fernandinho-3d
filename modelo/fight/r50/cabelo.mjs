@@ -223,6 +223,10 @@ export function chamas(pele) {
     [-0.48, 58, 182, 6],
     [0.777, 84, 179, 5],
     [-0.777, 84, 179, 5],
+    [0.34, 194, 218, 2],
+    [-0.34, 194, 218, 2],
+    [0.825, 121, 194, 4],
+    [-0.825, 121, 194, 4],
   ]) {
     for (let k = 0; k < n; k++) fileiras.push([x, mix(comeco, fim, k / (n - 1))]);
   }
@@ -232,30 +236,32 @@ export function chamas(pele) {
       d = [x, h * Math.sin(a), h * Math.cos(a)],
       r = Math.max(pele(d) - 0.052, raio(d) * 0.71),
       raizP = som(C, d, r),
-      b = a + 0.082 + 0.18 * Math.abs(x) + 0.09 * (alea(i + 26) - 0.5),
-      sai = uni([x * 0.38, Math.sin(b), Math.cos(b)]),
+      b = a + 0.13 + 0.131 * Math.abs(x) + 0.09 * (alea(i + 26) - 0.5),
+      sai = uni([x * (0.69 + 0.28 * S(101, 174, grau)), Math.sin(b), Math.cos(b)]),
       lado = uni([1, -sai[0] * Math.sin(b), -sai[0] * Math.cos(b)]),
       up = [0, Math.cos(b), -Math.sin(b)];
     for (const faixa of [0]) {
       const comp =
-          0.266 +
-          0.084 * alea(i + 1) -
-          0.075 * Math.abs(x) -
-          0.063 * S(116, 188, grau) -
+          0.248 +
+          0.071 * alea(i + 1) -
+          0.045 * Math.abs(x) -
+          0.117 * S(178, 214, grau) -
+          0.029 * S(116, 188, grau) -
           Math.abs(faixa) * 0.058,
-        onda = 0.034 + 0.011 * alea(i + 2),
-        f0 = alea(i + 4) * 1.13,
-        larg = 0.059 + 0.017 * alea(i + 5),
+        onda = 0.027 + 0.013 * alea(i + 2),
+        f0 = alea(i + 4) * 1.87,
+        larg = 0.051 + 0.015 * alea(i + 5),
         base = P.length / 3,
         u0 = (((Math.atan2(d[0], d[2]) / (2 * Math.PI)) % 1) + 1) % 1,
         eixo = (t) => {
-          const w = faixa * 0.017 * Math.sin(t * 2.8) + 0.023 * Math.sin(f0 + t * 6.12) * t;
+          const w = faixa * 0.017 * Math.sin(t * 2.8) + 0.021 * Math.sin(f0 * 1.9 + t * 6.54) * t;
           const q =
             onda *
               (1 - 0.18 * S(132, 185, grau)) *
               Math.sin(f0 + faixa * 0.19 + t * 7.22) *
               S(0.01, 0.39, t) +
-            0.012 * Math.sin(2.9 * t) * t;
+            0.014 * Math.sin(2.9 * t) * t +
+            0.039 * Math.sin(t * 11.9 + f0) * t * t * t;
           return som(som(som(raizP, sai, comp * t), lado, w), up, q);
         };
       for (let s = 0; s <= NS; s++) {
@@ -269,13 +275,13 @@ export function chamas(pele) {
               (faixa ? 0.42 : 1) *
               mix(1.29, 0.83, S(0.19, 0.9, t)) *
               (0.88 + 0.257 * Math.sin(Math.min(1, t * 1.7) * Math.PI)) *
-              (1 - t ** 2.55) ** 1.1 *
+              (1 - t ** 2.36) ** 1.23 *
               (1 - 0.1 * S(0.5, 1, t)) +
             0.00092;
         for (let k = 0; k <= L; k++) {
           const w = (k / L) * 2 * Math.PI,
             o = som(
-              som(p, n1, Math.cos(w) * g * (1 + 0.031 * Math.cos(6 * w + 1.1 * t))),
+              som(p, n1, Math.cos(w) * g * (1 + 0.074 * Math.cos(6 * w + 1.1 * t))),
               n2,
               Math.sin(w) * g * 0.66 * (0.96 + 0.04 * Math.cos(7 * w)),
             ),

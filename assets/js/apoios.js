@@ -25,7 +25,13 @@ export function apoio(carga, lado = 1) {
         d = curva.getTangent(u),
         q = curva.getPoint(u),
         r = raio.getPoint(u);
-      const a = normal.clone().projectOnPlane(d).normalize(),
+      // Quando a tangente do dedo fica vertical, projetar o eixo Y
+      // inverte a seção de uma falange para a seguinte. A perpendicular
+      // local conserva a orientação desde a palma até a unha.
+      const a =
+          carga === 'defesa' && unha
+            ? V(d.y, -d.x, 0).normalize().multiplyScalar(normal.y)
+            : normal.clone().projectOnPlane(d).normalize(),
         b = d.clone().cross(a);
       for (let j = 0; j < m; j++) {
         const v = (j * 2 * Math.PI) / m,
@@ -40,25 +46,45 @@ export function apoio(carga, lado = 1) {
           // Não invade a mesa nem a parte inferior do chassi.
           pos.y = unha && normal.y > 0 ? Math.max(8.8, pos.y) : Math.min(-22.5, pos.y);
         }
+        if (carga === 'defesa' && unha && normal.y > 0) {
+          const distal = T.MathUtils.smoothstep(u, 0.23, 0.87);
+          // O indicador e o médio avançam mais sobre a tampa.
+          const flexao = 1 - Math.min(1, Math.abs(q.z + 60) / 58);
+          pos.x -= distal * ((lado > 0 ? 16 : 6) + 8 * flexao);
+          pos.z += distal * (lado > 0 ? -16 : 7);
+          pos.y += Math.sin(u * Math.PI) * (0.6 + 3 * flexao);
+        }
+        if (carga === 'defesa' && segmento) {
+          // A tenar toca o flanco do chassi e não dobra por baixo da tampa.
+          const faixa = T.MathUtils.smoothstep(pos.y, -48, -20) * (1 - T.MathUtils.smoothstep(pos.y, 23, 39));
+          pos.x += faixa * (Math.max(170.4, pos.x - 5.6) - pos.x);
+        }
+        if (carga === 'defesa' && unha && pos.x < 171) {
+          // O tampo fechado chega a 30,37 mm e o chassi termina a -22,36 mm.
+          const contato = T.MathUtils.smoothstep(171 - pos.x, 0, 5);
+          const yContato = unha && normal.y > 0 ? Math.max(30.5, pos.y - 2.8) : Math.min(-22.5, pos.y);
+          pos.y += contato * (yContato - pos.y);
+        }
         if (!carga) {
           const distal = T.MathUtils.smoothstep(pos.z, 432, 626);
           pos.x += distal * ((lado > 0 ? -1 : 1) * 9 - 0.032 * (pos.x - 103));
-          pos.z += lado * (pos.x - 130) * 0.255 * distal;
+          pos.z += lado * (pos.x - 130) * (lado > 0 ? 0.294 : 0.172) * distal;
           pos.y = 76.2 + Math.max(0, pos.y - 75.8);
         }
         p.push(pos.x * 0.001, pos.y * 0.001, pos.z * 0.001);
         const face = T.MathUtils.smoothstep(x, -0.86, 0.98);
-        const sulco = 0.091 * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
+        const sulco =
+          (carga === 'defesa' ? 0.032 : 0.074) * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
         const clara = unha
-          ? 0.108 * T.MathUtils.smoothstep(x, 0.48, 0.88) * Math.exp(-(((u - 0.765) / 0.108) ** 4))
+          ? 0.15 * T.MathUtils.smoothstep(x, 0.48, 0.88) * Math.exp(-(((u - 0.765) / 0.108) ** 4))
           : 0;
         const l =
           (segmento ? 0.89 : 0.78) +
           (segmento ? 0.11 : 0.22) * face -
           sulco * (unha ? 1 : 0.25) -
-          (unha ? 0.152 * (1 - x * x) * Math.sin(Math.PI * u) : 0) +
+          (unha ? (carga === 'defesa' ? 0.32 : 0.152) * (1 - x * x) * Math.sin(Math.PI * u) : 0) +
           0.77 * clara +
-          0.008 * Math.sin(32 * i + 18 * j);
+          0.005 * Math.sin(32 * i + 18 * j);
         if (carga === 'defesa') cores.push(0.89 * l, 0.342 * l + 0.11 * clara, 0.191 * l + 0.12 * clara);
         else
           cores.push(
@@ -89,28 +115,28 @@ export function apoio(carga, lado = 1) {
         [193, -72, -62, 37, 40],
         [198, -41, -62, 38, 44],
         [201, -29, -62, 33, 48],
-        [205, 2, -62, 30, 58],
-        [201, 21, -62, 27, 58],
-        [195, 32, -62, 9, 43],
+        [200, 2, -62, 27, 56],
+        [197, 21, -62, 23, 55],
+        [193, 30, -62, 7, 41],
       ],
       lateral,
     );
     for (const [z, r, x] of [
-      [-108, 13.6, 153],
-      [-76, 14.4, 136],
-      [-45, 13.8, 142],
-      [-16, 12.3, 161],
+      [-109, 13.3, 149],
+      [-76, 14.3, 134],
+      [-44, 13.9, 140],
+      [-14, 12.6, 156],
     ]) {
       parte(
         [
           [204, -9, z, 7],
-          [211, 10, z, r + 4, r + 4],
-          [202, 28, z, r + 3],
-          [183, 40 + (r - 14) * 1.3, z, r + 1.3, r + 1.5],
-          [x + 10, 28 + r, z + 0.024 * (z + 45), r + 0.4, r + 0.35],
-          [x, 29.4 + r, z, r * 0.88, r * 0.85],
-          [x - 6, 29 + r, z, r * 0.57],
-          [x - 8, 29 + r, z, 0.5],
+          [208, 8, z, r + 4.9, r + 4.4],
+          [201, 24 + (r - 13) * 2, z, r + 3.1],
+          [184, 39 + (r - 14) * 2, z, r + 1.1, r + 1.25],
+          [x + 10, 30 + r, z + 0.024 * (z + 45), r + 0.4, r + 0.35],
+          [x, 29.8 + r, z, r * 0.95, r * 0.94],
+          [x - 7, 29.4 + r, z, r * 0.63],
+          [x - 10, 29.2 + r, z, 0.5],
         ],
         up,
         true,
@@ -119,13 +145,13 @@ export function apoio(carga, lado = 1) {
     parte(
       [
         [204, -7, -62, 4],
-        [201, -25, -52, 23, 30],
-        [192, -31, -38, 23, 28],
-        [175, -32, -20, 23, 28],
-        [155, -35, -3, 19, 21],
-        [141, -30, 7, 17, 18],
-        [131, -30, 13, 14, 15],
-        [121, -29, 17, 0.25],
+        [197, -27, -54, 21, 26],
+        [190, -35, -39, 21, 26],
+        [176, -40, -22, 21, 24],
+        [155, -40, -3, 18, 20],
+        [141, -38, 7, 16, 17],
+        [131, -35, 13, 13, 14],
+        [121, -33, 17, 0.25],
       ],
       V(0, -1, 0),
       true,
@@ -193,9 +219,10 @@ export function apoio(carga, lado = 1) {
         [196, -83, 280, 43, 45],
         [125, -52, 279, 38, 40],
         [84, -41, 280, 37, 40],
-        [56, -31, 280, 42, 40],
-        [24, -38, 268, 32, 35],
-        [-5, -38, 259, 7, 16],
+        [56, -35, 277, 44, 43],
+        [25, -41, 266, 35, 37],
+        [-8, -40, 259, 14, 18],
+        [-12, -39, 256, 4, 9],
       ],
       frente,
     );
@@ -212,18 +239,19 @@ export function apoio(carga, lado = 1) {
       true,
     );
     for (const [x, r, z] of [
-      [9, 14, 161],
-      [45, 15, 139],
-      [83, 14, 162],
-      [117, 12, 184],
+      [6, 14, 161],
+      [46, 15, 137],
+      [85, 14, 158],
+      [120, 12.8, 184],
     ]) {
       parte(
         [
           [x, -29, 287, 5],
           [x, -42, 272, r + 5],
           [x - 8, -42, 243, r + 1],
-          [x - 14, -42, 210, r + 0.4],
+          [x - 14, -46 + (x - 60) * 0.029, 210, r + 0.1],
           [x - 19, -22 - r, z + 15, r],
+          [x - 20, -22 - r, z + 7, 0.88 * r],
           [x - 20, -23 - r, z, 0.25],
         ],
         V(0, -1, 0),
@@ -237,6 +265,7 @@ export function apoio(carga, lado = 1) {
   geo.setAttribute('color', new T.Float32BufferAttribute(cores, 3));
   geo.computeVertexNormals();
   const mat = new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 });
+  mat.customProgramCacheKey = () => (carga === 'defesa' ? 'defesa-r50' : 'apoio-r50');
   mat.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <opaque_fragment>',
@@ -245,6 +274,7 @@ export function apoio(carga, lado = 1) {
   };
   const mesh = new T.Mesh(geo, mat);
   mesh.userData.partes = partes;
+  mesh.userData.amostrasPorAnel = braco.m;
   {
     // Do ombro à mão, uma única superfície. A cada quadro a raiz
     // acompanha o osso e a extremidade segue as coordenadas do apoio.
@@ -253,7 +283,7 @@ export function apoio(carga, lado = 1) {
     const base = P.array.slice(0, (n + 1) * m * 3);
     const origem = V(...fila[0]),
       ax = V(0, 0, 0);
-    mesh.encaixar = (ombro) => {
+    mesh.encaixar = (ombro, atualizar = true) => {
       const delta = ombro.clone().multiplyScalar(1000).sub(origem);
       for (let i = 0; i <= n; i++) {
         const t = i / n;
@@ -266,7 +296,7 @@ export function apoio(carga, lado = 1) {
         }
       }
       P.needsUpdate = true;
-      geo.computeVertexNormals();
+      if (atualizar) geo.computeVertexNormals();
     };
     mesh.frustumCulled = false;
   }

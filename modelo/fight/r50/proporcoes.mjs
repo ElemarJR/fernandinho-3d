@@ -280,7 +280,7 @@ export function ajustar(P, n, e) {
       P[i + 1] += 0.005 * g(a - 0.071, 0.04) * g(y - 1.441, 0.021) * S(0.18, 0.225, z);
       if (n.startsWith('palpebra')) {
         const u = ((i / 3) % 13) / 12;
-        P[i + 2] -= 0.012 * (1 - u) * g(y - 1.418, 0.017);
+        P[i + 2] -= 0.008 * (1 - u) * g(y - 1.418, 0.017);
         P[i + 2] -= 0.009 * g(a - 0.152, 0.014) * g(y - 1.427, 0.018);
       }
     }
@@ -334,9 +334,24 @@ export function acabamentoCabelo(pos) {
     pos[i + 2] += 0.031 * lateral * S(-0.09, 0.03, z);
     pos[i + 1] += -0.013 * lateral * g(z - 0.022, 0.05);
     pos[i + 1] -= 0.004 * g(x - 0.081, 0.077) * g(y - 1.85, 0.031);
-    pos[i + 1] += 0.008 * g(x + 0.129, 0.082) * g(y - 1.818, 0.058);
-    pos[i + 2] -= 0.014 * g(y - 1.684, 0.059) * S(0.205, 0.296, z);
+    pos[i + 1] += 0.019 * g(x + 0.129, 0.082) * g(y - 1.818, 0.058);
+    pos[i + 2] -= 0.002 * g(y - 1.684, 0.059) * S(0.205, 0.296, z);
     pos[i + 2] += 0.028 * g(y - 1.639, 0.037) * S(0.212, 0.286, z);
+    const topete = S(0.166, 0.281, z) * g(y - 1.691, 0.079);
+    pos[i + 1] -= 0.01 * topete * g(x + 0.062, 0.083);
+    pos[i + 2] += 0.011 * topete;
+    // A franja retorna à têmpora em arco, com uma dobra sob a ponta.
+    const t = S(0.139, 0.271, z) * g(y - 1.641, 0.06);
+    pos[i + 1] += t * (0.031 * g(Math.abs(x) - 0.173, 0.066) - 0.005 * g(x - 0.059, 0.062));
+    pos[i + 2] += t * (0.012 * g(x - 0.073, 0.095) - 0.026 * g(Math.abs(x) - 0.167, 0.051));
+    const costeleta = S(0.175, 0.22, Math.abs(x)) * g(y - 1.379, 0.048) * g(z - 0.068, 0.06);
+    pos[i + 1] -= 0.005 * costeleta;
+    pos[i + 2] += 0.014 * costeleta;
+    const base = S(0.165, 0.227, Math.abs(x)) * g(y - 1.37, 0.072) * g(z + 0.018, 0.059);
+    pos[i + 1] -= 0.004 * base;
+    pos[i + 2] += 0.01 * base;
+    pos[i + 2] += 0.014 * S(-0.063, -0.214, z) * S(1.47, 1.19, y);
+    pos[i + 2] += 0.023 * S(-0.193, -0.361, z) * g(y - 1.55, 0.182);
     // Pequeno relevo no sentido dos feixes, entre têmpora e nuca.
     const linha = y - 0.54 * z - 0.062 * Math.sin(9 * z + 0.6) + 0.014 * Math.sin(21 * y + 7 * z);
     const altura =
@@ -353,11 +368,11 @@ export function acabamentoCabelo(pos) {
     pos[i + 2] += 0.008 * arco;
     pos[i + 1] += 0.009 * arco * g(x - 0.034, 0.102);
     const nuca = S(-0.08, -0.2, z) * S(1.53, 1.2, y);
-    pos[i + 2] += 0.045 * nuca - 0.012 * S(-0.15, -0.327, z) * S(1.31, 1.47, y);
+    pos[i + 2] += 0.052 * nuca - 0.012 * S(-0.15, -0.327, z) * S(1.31, 1.47, y);
     pos[i + 1] +=
-      0.007 * nuca * Math.sin(52 * x + 21 * z) +
-      0.005 * nuca * Math.sin(86 * x + 7 * z) +
-      0.009 * g(x - 0.139, 0.057) * g(y - 1.798, 0.069);
+      0.008 * nuca * Math.sin(52 * x + 21 * z) +
+      0.006 * nuca * Math.sin(86 * x + 7 * z) +
+      0.014 * g(x - 0.139, 0.069) * g(y - 1.798, 0.069);
     pos[i + 1] -= 0.014 * g(x + 0.161, 0.091) * g(y - 1.721, 0.058) * S(0.081, 0.169, z);
     pos[i + 2] += 0.011 * S(0.22, 0.31, z) * S(1.606, 1.68, y);
     pos[i] *= 1 - 0.032 * S(0.15, 0.28, Math.abs(x));
@@ -369,14 +384,14 @@ export function acabamentoCabelo(pos) {
     pos[i + 2] += 0.017 * lado;
     pos[i] += 0.012 * lado;
     pos[i + 1] -= 0.016 * g(y - 1.648, 0.042) * g(x - 0.154, 0.043);
-    pos[i + 2] -= 0.016 * g(y - 1.663, 0.084) * g(x - 0.053, 0.104) * S(0.185, 0.312, z);
-    pos[i + 1] -= 0.057 * S(-0.074, -0.176, z) * S(1.402, 1.14, y);
+    pos[i + 2] -= 0.005 * g(y - 1.663, 0.084) * g(x - 0.053, 0.104) * S(0.185, 0.312, z);
+    pos[i + 1] -= 0.031 * S(-0.074, -0.176, z) * S(1.402, 1.14, y);
     pos[i + 1] -= 0.014 * g(y - 1.65, 0.042) * g(Math.abs(x) - 0.165, 0.035) * S(0.107, 0.197, z);
     pos[i] += Math.sign(x) * 0.016 * g(y - 1.371, 0.113) * S(-0.075, -0.163, z) * S(0.09, 0.18, Math.abs(x));
     pos[i + 2] += 0.027 * g(y - 1.214, 0.089) * g(z + 0.186, 0.103);
     pos[i + 1] += 0.011 * g(y - 1.376, 0.064) * S(0.15, 0.234, Math.abs(x)) * S(0.085, 0.022, z);
     pos[i + 1] += 0.015 * g(y - 1.776, 0.068) * g(x + 0.175, 0.071) * S(0.08, 0.22, z);
-    pos[i + 1] += 0.005 * g(y - 1.405, 0.092) * S(0.19, 0.24, Math.abs(x));
+    pos[i + 1] += -0.003 * g(y - 1.405, 0.092) * S(0.19, 0.24, Math.abs(x));
   }
 }
 export function proporcoes(raiz, dado, doc) {
@@ -392,6 +407,7 @@ export function proporcoes(raiz, dado, doc) {
       p.addTarget(
         doc
           .createPrimitiveTarget('neutro')
+          .setAttribute('NORMAL', dado('VEC3', new Float32Array(A.length)))
           .setAttribute('POSITION', dado('VEC3', new Float32Array(A.length))),
       );
       mesh.setExtras({ targetNames: [...nomes, 'neutro'] }).setWeights([0, 0]);
@@ -411,6 +427,11 @@ export function proporcoes(raiz, dado, doc) {
             0.01 * S(1.56, 1.33, y) * S(0.19, 0.26, Math.abs(x)) -
             0.019 * g(x + 0.129, 0.042) * g(y - 1.71, 0.066) * S(0.12, 0.21, z);
         }
+        const outro = normais(
+          pos.map((v, i) => v + delta[i]),
+          I,
+        );
+        t.getAttribute('NORMAL').setArray(outro.map((v, i) => v - N[i]));
         return;
       }
       const delta = t.getAttribute('POSITION').getArray();

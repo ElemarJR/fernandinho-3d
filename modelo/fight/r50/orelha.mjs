@@ -34,7 +34,8 @@ export function auricula(s) {
         0.026 * u +
         0.011 * v +
         face * (0.021 * helix - 0.017 * cav - 0.007 * bordo + 0.018 * anti + 0.026 * trago + 0.019 * lobo);
-      P.push(s * x, y, z);
+      const uniao = g(v + 0.72, 0.33) * S(0.24, 0.87, h);
+      P.push(s * (x - 0.009 * uniao), y + 0.006 * uniao, z + 0.009 * uniao);
       // Gira a concha em torno da inserção da orelha sem projetar o trago.
       const lateral = x - 0.22 - 0.023 * trago * face;
       D.push(
@@ -43,9 +44,9 @@ export function auricula(s) {
         0.016 + 0.28 * lateral - 0.003 * u,
       );
       const tom =
-        face * (0.49 * cav + 0.26 * bordo + 0.008 * helix - 0.19 * anti - 0.193 * trago) +
-        0.2 * S(0.22, -0.8, h) +
-        0.16 * g(h + 0.31, 0.2) +
+        face * (0.43 * cav + 0.23 * bordo + 0.008 * helix - 0.19 * anti - 0.193 * trago) +
+        0.125 * S(0.22, -0.8, h) +
+        0.085 * g(h + 0.31, 0.2) +
         0.067 * g(u - 0.78, 0.195) * g(v + 0.22, 0.59);
       const ruido = 7 * (ale(j * n + i) - 0.5);
       for (const [k, c] of [240, 158, 125].entries())

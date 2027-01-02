@@ -33,10 +33,10 @@ export function palpebra(lado, cab, I, olho, io, alvos, deltasOlho) {
       const z0 = espanto
         ? Math.max(0.169, iris.frente(lado * Math.min(0.147, Math.abs(x0)), 1.435 + (y0 - 1.435) * 0.72)[2])
         : fecha
-          ? pele.frente(x0, y0)[2] + (cima ? 0.015 : 0.009)
+          ? pele.frente(x0, y0)[2] + (cima ? 0.019 : 0.015)
           : iris.frente(lado * Math.min(0.151, Math.abs(x0)), y0)[2] - Math.max(0, Math.abs(x0) - 0.151);
-      const x1 = x0 + lado * (0.014 + 0.004 * S(-0.61, -1, u)) * u,
-        y1 = fecha ? y0 + (cima ? 0.023 : 0.032) * v : y0 + (cima ? 0.017 : 0.019) * v;
+      const x1 = x0 + lado * (0.014 + 0.001 * S(-0.61, -1, u)) * u,
+        y1 = fecha ? y0 + (cima ? 0.034 : 0.038) * v : y0 + (cima ? 0.017 : 0.019) * v;
       const z1 = pele.frente(x1, y1)[2];
       for (let j = 0; j <= m; j++) {
         const t = j / m;
@@ -44,10 +44,10 @@ export function palpebra(lado, cab, I, olho, io, alvos, deltasOlho) {
           y = mix(y0, y1, t * t);
         const z =
           mix(z0, z1, t * t) +
-          (fecha ? 0.0055 : 0.0052) * Math.sin(Math.PI * t) +
+          (fecha ? 0.008 : 0.0047) * Math.sin(Math.PI * t) +
           -0.0004 * S(-0.72, -1, u) -
           0.0005 -
-          (fecha ? 0.009 : 0.005) * S(fecha ? 0.35 : 0.66, 1, t);
+          (fecha ? 0.007 : 0.005) * S(fecha ? 0.62 : 0.66, 1, t);
         P.push(x, y, z);
         if (nome) continue;
         const k = mix(

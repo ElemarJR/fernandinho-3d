@@ -30,7 +30,7 @@
     {
       "pose": "Carregar",
       "lado": 1,
-      "vertices": 6048,
+      "vertices": 6768,
       "folgaMm": [
         0.1,
         0.1,
@@ -43,7 +43,7 @@
     {
       "pose": "Carregar",
       "lado": -1,
-      "vertices": 6048,
+      "vertices": 6768,
       "folgaMm": [
         0.1,
         0.1,
@@ -58,12 +58,12 @@
       "lado": 1,
       "vertices": 7632,
       "folgaMm": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
+        0.2,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
       ]
     },
     {
@@ -71,12 +71,12 @@
       "lado": -1,
       "vertices": 7632,
       "folgaMm": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
+        0.2,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
       ]
     }
   ],
@@ -207,8 +207,8 @@
       0.701,
       {
         "bracos": [
-          "braco_D",
-          "braco_E"
+          "defesaE",
+          "defesaD"
         ],
         "tampa": 0.4859624079753324
       }
@@ -218,8 +218,8 @@
       0.705,
       {
         "bracos": [
-          "braco_D",
-          "braco_E"
+          "defesaE",
+          "defesaD"
         ],
         "tampa": 0.4201374347473856
       }
@@ -229,8 +229,8 @@
       0.71,
       {
         "bracos": [
-          "braco_D",
-          "braco_E"
+          "defesaE",
+          "defesaD"
         ],
         "tampa": 0.3325815794671412
       }
@@ -240,8 +240,8 @@
       0.719,
       {
         "bracos": [
-          "braco_D",
-          "braco_E"
+          "defesaE",
+          "defesaD"
         ],
         "tampa": 0.1680358870155151
       }

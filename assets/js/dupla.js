@@ -1,7 +1,7 @@
-import { contatos } from './contato.js?v=r50b';
-import { notebookAnimado, defesa43 } from '../../modelo/fight/r50/notebook.js?v=r50b';
+import { contatos } from './contato.js?v=r50c';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r50/notebook.js?v=r50c';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r50b';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r50c';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -122,7 +122,10 @@ async function carregar(fight) {
       if (expr === 'sorriso') {
         cabeca.rotateX(0.215);
         cabeca.rotateZ(0.068);
-      } else cabeca.rotateX(expr === 'choque' ? -0.52 : -0.315);
+      } else {
+        cabeca.rotateX(expr === 'choque' ? -0.65 : -0.256);
+        cabeca.rotateY(expr === 'choque' ? 0.139 : 0.056);
+      }
       inclinada = true;
     }
     if (fight) return expressao43(rostos, controle('gesto').value, expr, acao.time);
@@ -178,7 +181,7 @@ let estudio = true,
   escultura,
   solicitacao = 0;
 async function abrirEstudio() {
-  const { scene: cena } = await gltf.loadAsync(PASTA + 'estudio/Livre.glb?v=2');
+  const { scene: cena } = await gltf.loadAsync(PASTA + 'estudio/Livre.glb?v=3');
   const info = cena.userData;
   cena.traverse((o) => {
     if (o.isMesh) vestir(o.material);

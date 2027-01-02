@@ -1,5 +1,5 @@
 // As correções de contato são relativas ao personagem, inclusive no laboratório.
-import { apoioDaMao } from './palmas.js?v=r50b';
+import { apoioDaMao } from './palmas.js?v=r50c';
 import * as T from 'three';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const Q = () => new T.Quaternion();
@@ -161,7 +161,7 @@ export function contatos(g, base) {
         tampa.scale.setScalar(1);
         const alvo = V(0.194, 0.693, 0.161);
         for (const [nome, cotovelo, punho, direcao] of [
-          ['Right', V(-0.14, 0.785, 0.213), V(-0.011, 0.85, 0.343), V(0.69, -0.62, -0.43)],
+          ['Right', V(-0.178, 0.741, 0.236), V(-0.013, 0.844, 0.334), V(0.763, -0.566, -0.385)],
           ['Left', V(0.39, 0.862, 0.153), V(0.339, 0.657, 0.147), V(-0.42, -0.91, 0.109)],
         ]) {
           const mao = ossos.get(nome + 'Hand'),
@@ -177,15 +177,15 @@ export function contatos(g, base) {
         }
         colocar(base, alvo, Q().setFromRotationMatrix(m), 1);
         base.scale.setScalar(1.1);
-        girar('Head', -0.029, -0.094, 0.026, 1);
+        girar('Head', -0.029, -0.176, 0.026, 1);
         for (const [l, s] of [
           ['Left', 1],
           ['Right', -1],
         ]) {
           const pe = ossos.get(l + 'Foot'),
             q = rot(pe);
-          orientar(l + 'UpLeg', l + 'Leg', pos(ossos.get(l + 'Leg')).add(V(-s * 0.028, 0, s * 0.026)), 1);
-          orientar(l + 'Leg', l + 'Foot', V(s * 0.138, 0.093, s * 0.087), 1);
+          orientar(l + 'UpLeg', l + 'Leg', pos(ossos.get(l + 'Leg')).add(V(-s * 0.045, 0, s * 0.036)), 1);
+          orientar(l + 'Leg', l + 'Foot', V(s * 0.121, 0.096 + s * 0.009, s * 0.105), 1);
           colocar(
             pe,
             null,
@@ -273,27 +273,32 @@ export function contatos(g, base) {
       mover('RightLeg', V(-0.104, 0.382, 0.304), w);
       mover('RightFoot', V(-0.077, 0.086, 0.328), w);
       // Na volta ao repouso a tampa já abriu e os braços originais voltam a segurar a base.
-      const volta = suave(Math.abs(base.getObjectByName('tampa').quaternion.z), 0.51, 0.706);
+      const volta = suave(Math.abs(base.getObjectByName('tampa').quaternion.z), 0.088, 0.706);
       const fechado = volta > 0.015;
       if (fechado)
         for (const [i, m] of mangas.entries()) {
           const lado = i ? 'Right' : 'Left';
           const local = pos(ossos.get(lado + 'Arm'));
-          mover(lado + 'Arm', local.add(V(0, -0.053, 0.007)), w);
+          mover(lado + 'Arm', local.add(V(0, -0.053, 0.007)), w * volta);
           const a = pos(ossos.get(lado + 'Arm'));
           const eixo = i ? V(-0.084, 0.048, 0.27) : V(0.102, -0.042, 0.293);
-          orientar(lado + 'Arm', lado + 'ForeArm', a.clone().addScaledVector(eixo, 0.63), w);
+          orientar(lado + 'Arm', lado + 'ForeArm', a.clone().addScaledVector(eixo, 0.63), w * volta);
           // Recolhe a manga de repouso por dentro da bainha durante a troca de braços.
-          const fator = 1 - 0.34 * w;
+          const fator = 1 - 0.34 * w * volta;
           ossos.get(lado + 'Arm').scale.multiplyScalar(fator);
           // Preserva a transformação global do antebraço e do notebook, filho da mão.
           const antebraco = ossos.get(lado + 'ForeArm');
           antebraco.scale.divideScalar(fator);
           antebraco.position.divideScalar(fator);
           m.visible = w > 0.1;
-          m.position.copy(a).addScaledVector(eixo, 0.065);
+          const atual = pos(antebraco).sub(a).normalize();
+          eixo
+            .normalize()
+            .lerp(atual, 1 - volta)
+            .normalize();
+          m.position.copy(a).addScaledVector(eixo, 0.042);
           m.quaternion.setFromUnitVectors(V(0, 1, 0), eixo.normalize());
-          m.scale.setScalar(0.941 * suave(w, 0.1, 0.8));
+          m.scale.setScalar(0.964 * suave(w, 0.1, 0.8) * suave(volta, 0, 0.045));
         }
       girar('Head', 0.075, 0, 0, w);
       if (fechado)
@@ -312,14 +317,14 @@ export function contatos(g, base) {
         const k = l + 'Foot',
           o = ossos.get(k),
           u = pos(o);
-        u.y += l === 'Left' ? -0.003 : 0.003;
-        u.z *= 0.821;
+        u.y += l === 'Left' ? -0.003 : 0.005;
+        u.z *= 0.884;
         const joelho = pos(ossos.get(l + 'Leg'));
-        joelho.z *= 0.749;
+        joelho.z *= 0.805;
         mover(l + 'Leg', joelho, w);
         mover(k, u, w);
       }
-      girar('Spine', -0.18, 0, 0, w);
+      girar('Spine', -0.22, 0, 0, w);
       girar('Spine2', -0.105, 0, 0, w);
       girar('Head', 0.178, 0.042, 0, w);
       colocar(

@@ -194,7 +194,7 @@ export function pele(c, p) {
   const tom = [240, 168, 141];
   const maça = bell(a - 0.131, 0.052) * bell(y - 1.326, 0.046);
   return c.map((v, j) => {
-    const cor = mix(v, tom[j], 0.35 * maça + 0.24 * bell(a, 0.05) * bell(y - 1.276, 0.032));
+    const cor = mix(v, tom[j], 0.69 * maça + 0.24 * bell(a, 0.05) * bell(y - 1.276, 0.032));
     const ruga = bell(y - 1.412 + 0.15 * (a - 0.16), 0.003) * bell(a - 0.173, 0.018);
     const grad =
       0.045 * bell(y - 1.325 + 3.6 * (a - 0.094) ** 2, 0.01) * bell(a - 0.115, 0.026) +
@@ -203,7 +203,7 @@ export function pele(c, p) {
       0.025 * ponta +
       0.05 * asa +
       0.024 * bell(y - 1.3, 0.018) * bell(a, 0.046) +
-      0.23 * sulco +
+      0.1 * sulco +
       0.09 * peso * bell(y - lab + 0.029, 0.01);
     const valor = mix(cor, [228, 126, 108][j], 0.26 * labioInf);
     const luz =
@@ -214,7 +214,7 @@ export function pele(c, p) {
         -0.033 * bell(y - 1.082, 0.069));
     return (
       (1 - luz) *
-      mix(valor, [245, 170, 138][j], janela * 0.45) *
+      mix(valor, [245, 170, 138][j], janela * 0.31) *
       (1 - (sombra + grad + dente) * [0.78, 1.13, 1.2][j]) *
       [0.997, 0.991, 0.987][j]
     );

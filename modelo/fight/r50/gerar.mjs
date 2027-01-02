@@ -401,17 +401,17 @@ const BASE = [240, 167, 134],
       0.099 * Math.exp(-(((lateral - 0.107) / 0.073) ** 2 + ((altura - 1.445) / 0.039) ** 2));
     const sombra = (a, b, l, h) => Math.exp(-(((lateral - a) / l) ** 2 + ((altura - b) / h) ** 2));
     const relevo =
-      0.12 * sombra(0.018, 1.478, 0.006, 0.034) -
+      0.236 * sombra(0.018, 1.478, 0.006, 0.034) -
       0.041 * sombra(0.005, 1.481, 0.006, 0.038) +
-      0.089 * sombra(0.157, 1.419 + 0.16 * (lateral - 0.157), 0.018, 0.004) +
-      0.072 * sombra(0.159, 1.407 - 0.11 * (lateral - 0.157), 0.021, 0.004) +
-      0.082 * sombra(0.106, 1.402 + 2 * (lateral - 0.106) ** 2, 0.044, 0.006) +
+      0.166 * sombra(0.157, 1.419 + 0.16 * (lateral - 0.157), 0.018, 0.004) +
+      0.126 * sombra(0.159, 1.407 - 0.11 * (lateral - 0.157), 0.021, 0.004) +
+      0.143 * sombra(0.106, 1.402 + 2 * (lateral - 0.106) ** 2, 0.044, 0.006) +
       0.021 * sombra(0.12, 1.298, 0.044, 0.019) -
-      0.053 * sombra(0.149, 1.347, 0.064, 0.049) -
+      0.028 * sombra(0.149, 1.347, 0.064, 0.065) -
       0.036 * sombra(0.005, 1.332, 0.029, 0.026) +
       0.083 * sombra(0.041, 1.306, 0.02, 0.012) +
       0.05 * sombra(0.024, 1.298, 0.042, 0.015) +
-      0.078 * sombra(0.114, 1.406, 0.064, 0.018);
+      0.043 * sombra(0.114, 1.406, 0.064, 0.022);
     T.set(
       cor.map((v, k) => v * (1 - (oclusao + orbita + relevo) * S(0.115, 0.21, p[2]) * [0.73, 1, 1.08][k])),
       3 * i,
@@ -862,8 +862,8 @@ const marfim = material('dentesR50', null, [225, 217, 210]);
     const o = 0.012 * v0[i] * S(4, 20, j) * S(cb.M, cb.M - 14, j);
     for (let c = 0; c < 3; c++) aP[3 * i + c] = NN[3 * i + c] * o;
     const fr = S(0.1, 0.24, Q[3 * i + 2]) * S(cb.M + 2, cb.M - 30, j);
-    aP[3 * i + 1] += 0.067 * fr;
-    aP[3 * i + 2] -= 0.064 * fr;
+    aP[3 * i + 1] += 0.095 * fr;
+    aP[3 * i + 2] -= 0.101 * fr;
   }
   const neutro = Q.slice();
   ajustar(neutro, 'cabelo', 'neutro');
@@ -892,10 +892,10 @@ const marfim = material('dentesR50', null, [225, 217, 210]);
       const u = x + 0.061 * Math.sin((y - 1.15) * 11 + x * 13) + 0.23 * z;
       const luz =
         1 +
-        0.011 * Math.sin(93 * u + 3 * Math.sin(34 * y)) +
-        0.013 * Math.sin(223 * u + 11 * z + Math.sin(52 * y)) +
-        0.022 * Math.sin(786 * u + 23 * z) +
-        0.42 * S(1.55, 1.2, y);
+        0.026 * Math.sin(93 * u + 3 * Math.sin(34 * y)) +
+        0.021 * Math.sin(223 * u + 11 * z + Math.sin(52 * y)) +
+        0.034 * Math.sin(786 * u + 23 * z + 3 * Math.sin(53 * x + 61 * y)) +
+        0.49 * S(1.55, 1.2, y);
       for (let l = 0; l < 3; l++)
         atlas[m + l] = limita(atlas[m + l] * (1 + (luz - 1) * S(-0.065, -0.21, z)), 0, 255);
       if (z < -0.092) return;
@@ -942,13 +942,13 @@ const marfim = material('dentesR50', null, [225, 217, 210]);
       const lado =
         S(0.128, 0.246, Math.abs(x)) * S(0.223, 0.11, z) * S(-0.327, -0.195, z) * S(1.366, 1.455, y);
       const faixa = S(0.104, 0.204, Math.abs(x)) * S(1.364, 1.497, y) * S(0.232, 0.13, z);
-      const lateralPintada = mix(atlas[a + l], vista, Math.max(lado * 0.77, faixa * 0.69));
+      const lateralPintada = mix(atlas[a + l], vista, Math.max(lado * 0.9, faixa * 0.79));
       const faseLateral = 104 * (y - 0.37 * z - 0.068 * Math.sin(12 * z + 2 * y)) + 0.81 * Math.sin(19 * y);
       const luz =
         1 +
         faixa *
-          (0.024 * Math.cos(faseLateral) +
-            0.015 * Math.sin(3 * faseLateral) +
+          (0.043 * Math.cos(faseLateral) +
+            0.027 * Math.sin(3 * faseLateral) +
             0.014 * Math.sin(16 * faseLateral));
       atlas[a + l] = limita(luz * mix(lateralPintada, base, uniao * 0.19), 0, 255);
     }
@@ -969,7 +969,34 @@ const marfim = material('dentesR50', null, [225, 217, 210]);
     atlas.set(primeiro, k + v);
   }
   for (let i = 0; i < h.UV.length; i += 2) h.UV[i] = (0.002 + 0.996 * h.UV[i]) * 0.5;
-  for (let i = 0; i < ch.UV.length; i += 2) ch.UV[i] = 0.5 * ((ch.UV[i] + 1) % 1);
+  // O arrepio precisa de fios no sentido da curva de cada tufo. A
+  // projeção da calota criava manchas nas pontas quando a mecha girava.
+  const extra = 256,
+    altura = H + extra;
+  const cabelo = new Uint8Array(altura * 2 * W * 3);
+  cabelo.set(atlas);
+  for (let j = 0; j < extra; j++) {
+    const t = j / extra;
+    for (let i = 0; i < W; i++) {
+      const v = i / W;
+      const u = v + 0.004 * Math.sin(26 * v + 7 * t) + 0.003 * Math.cos(78 * v - 9 * t);
+      const fio =
+        0.105 * Math.sin(678 * u) + 0.06 * Math.cos(1810 * u) + 0.07 * (ale(Math.floor(u * W)) - 0.5);
+      const tom = 1 + fio + 0.098 * Math.cos(115 * u - 3 * t) + 0.073 * Math.sin(12 * t + 28 * v);
+      const k = 3 * (2 * W * (H + j) + i);
+      for (const [c, b] of [158, 99, 65].entries())
+        cabelo[k + c] = cabelo[k + 3 * W + c] = limita(tom * b, 0, 255);
+    }
+  }
+  for (let i = 1; i < h.UV.length; i += 2) h.UV[i] *= (H - 2) / altura;
+  for (let i = 0; i < ch.UV.length; i += 2) {
+    const id = i / 2,
+      mecha = Math.floor(id / (17 * 33)),
+      u = (id % 17) / 16,
+      t = (Math.floor(id / 17) % 33) / 32;
+    ch.UV[i] = 0.5 * (0.02 + 0.67 * ale(mecha) + 0.3 * u);
+    ch.UV[i + 1] = (H + 6 + t * (extra - 12)) / altura;
+  }
   nova(
     'cabelo',
     {
@@ -984,13 +1011,13 @@ const marfim = material('dentesR50', null, [225, 217, 210]);
             t = (Math.floor(id / 17) % 33) / 32,
             k = id % 17;
           const luz =
-            0.45 + 0.54 * S(0.12, 0.8, t) + 0.15 * Math.cos(k * 2.23 + 3 * t) + 0.15 * Math.cos(k * 1.78);
+            0.48 + 0.87 * S(0.12, 0.8, t) + 0.16 * Math.cos(k * 2.23 + 3 * t) + 0.19 * Math.cos(k * 1.78);
           return luz * [1.02, 0.92, 0.85][i % 3];
         }),
       ),
-      alvos: { arrepio: { P: aP } },
+      alvos: { arrepio: { P: aP, N: zero } },
     },
-    material('cabeloR50', await textura('Cabelo', atlas, W * 2, H, 96)),
+    material('cabeloR50', await textura('Cabelo', cabelo, W * 2, altura, 96)),
   );
 }
 import { franja } from './mechas.mjs';
@@ -1033,11 +1060,11 @@ import { franja } from './mechas.mjs';
         a = Math.abs(x);
       P[i + 2] +=
         posterior *
-        (0.005 * Math.exp(-((x / 0.008) ** 2)) +
+        (0.009 * Math.exp(-((x / 0.008) ** 2)) +
           0.006 * Math.exp(-(((y - 0.447 - 0.18 * a) / 0.012) ** 2)) -
           0.006 * Math.exp(-(((y - 0.485) / 0.032) ** 2)));
       P[i] += 0.006 * Math.sign(x) * S(0.285, 0.39, y) * S(0.48, 0.392, y) * S(0.059, 0.145, a);
-      P[i + 2] -= 0.019 * S(-0.045, -0.141, z) * Math.exp(-(((y - 0.474) / 0.081) ** 2));
+      P[i + 2] -= 0.031 * S(-0.045, -0.141, z) * Math.exp(-(((y - 0.474) / 0.081) ** 2));
       P[i] *= 1 - 0.061 * S(0.431, 0.519, y) * S(0.62, 0.52, y) * S(0.135, 0.224, Math.abs(x));
       const k = 1 - 0.09 * S(0.565, 0.6, P[i + 1]);
       P[i] *= k;
@@ -1047,8 +1074,8 @@ import { franja } from './mechas.mjs';
       P,
       p.getIndices().getArray(),
       (i) => 0.95 * S(0.395, 0.472, P[3 * i + 1]) * S(0.62, 0.551, P[3 * i + 1]),
-      22,
-      -0.17,
+      42,
+      -0.08,
     );
     /* o cós fica por dentro da polo */ trocar('calca', P);
   }
@@ -1056,7 +1083,13 @@ import { franja } from './mechas.mjs';
     for (const l of ['_D', '_E'])
       forma(n + l, (v) => {
         const [x, y, z] = cp.tenis(v);
-        return [x, y + (n === 'cadarco' ? 0.006 : 0), z];
+        return [
+          x,
+          y +
+            (n === 'cadarco' ? 0.011 : 0) +
+            (n === 'sola' ? 0 : 0.011) * S(0.043, 0.106, y) * Math.exp(-(((z - 0.13) / 0.071) ** 2)),
+          z,
+        ];
       });
   for (const [n, s] of [
     ['braco_E', 1],
@@ -1116,6 +1149,28 @@ import { franja } from './mechas.mjs';
   }
 
   for (const s of [-1, 1]) costurar('vivo_' + s, 'camisa');
+  // Assenta os botões na própria polo. O perfil da frente muda com a
+  // altura da carcela, portanto os dois botões têm inclinações distintas.
+  {
+    const camisa = prim('camisa'),
+      tecido = mirar(camisa.getAttribute('POSITION').getArray(), camisa.getIndices().getArray());
+    const botoes = prim('botoes'),
+      A = botoes.getAttribute('POSITION').getArray();
+    for (const alta of [true, false]) {
+      const centro = alta ? [-0.034, 0.963] : [0, 0.931];
+      const pontos = [];
+      for (let i = 0; i < A.length; i += 3) if (Boolean(A[i + 1] > 0.972) === alta) pontos.push(i);
+      const eixo = [0, 1, 2].map((k) => pontos.reduce((s, i) => s + A[i + k], 0) / pontos.length);
+      for (const i of pontos) {
+        const dz = (A[i + 2] - eixo[2]) * 0.84;
+        A[i] += centro[0] - eixo[0];
+        A[i + 1] = centro[1] + (A[i + 1] - eixo[1]) * 1.16;
+        A[i + 2] = tecido.frente(A[i], A[i + 1])[2] + dz + 0.0019;
+      }
+    }
+    trocar('botoes', A);
+    costurar('botoes', 'camisa');
+  }
   // A ponta do indicador em repouso acompanha a curva do médio.
   for (const [n, s] of [
     ['braco_E', 1],
@@ -1133,29 +1188,29 @@ import { franja } from './mechas.mjs';
         const nome = pele.listJoints()[ids[k]].getName(),
           f = Number(nome.slice(-1));
         if (nome.includes('HandMiddle') || nome.includes('HandRing')) {
-          A[i] += s * pesos[k] * [0, 0.001, 0.004, 0.001][f];
+          A[i] += s * pesos[k] * [0, 0.001, 0.001, -0.007][f];
         }
         if (nome.includes('HandThumb')) {
           const curva = pesos[k] * [0, 0.1, 0.56, 1][f];
-          A[i + 2] += 0.002 * curva;
-          A[i + 1] += 0.001 * curva;
-          A[i] += -s * 0.002 * curva;
+          A[i + 2] += -0.012 * curva;
+          A[i + 1] -= 0.006 * curva;
+          A[i] += -s * 0.009 * curva;
         }
         if (nome.includes('HandPinky')) {
-          A[i + 2] -= pesos[k] * [0, 0.003, 0.007, 0.014][f];
+          A[i + 2] -= pesos[k] * [0, 0.002, 0.007, 0.013][f];
           A[i] -= s * pesos[k] * [0, 0.001, 0.002, 0.004][f];
-          A[i + 1] -= 0.002 * pesos[k] * S(1, 3, f);
+          A[i + 1] -= 0.004 * pesos[k] * S(1, 3, f);
         }
         if (nome.includes('HandRing')) A[i + 2] -= pesos[k] * [0, 0.001, 0.003, 0.004][f];
         if (!nome.includes('HandIndex')) continue;
         A[i] += s * pesos[k] * [0, 0.002, 0.006, 0.006][f];
         const w = pesos[k] * [0, 0.08, 0.42, 0.78][f];
-        A[i + 2] += w * (0.058 - A[i + 2]) * 0.66;
+        A[i + 2] += w * (0.063 - A[i + 2]) * 0.51;
         A[i + 1] -= w * (0.001 + 0.002 * Math.exp(-(((A[i + 2] - 0.117) / 0.022) ** 2)));
         A[i] += s * w * 0.006;
       }
     }
-    alisar(A, p.getIndices().getArray(), (i) => 0.88 * S(0.69, 0.52, A[3 * i + 1]), 11, -0.16);
+    alisar(A, p.getIndices().getArray(), (i) => 0.93 * S(0.72, 0.55, A[3 * i + 1]), 19, -0.11);
     // Repor a espessura das falanges depois de suavizar a superfície.
     const centros = new Map(),
       juntas = pele.listJoints();
@@ -1172,7 +1227,10 @@ import { franja } from './mechas.mjs';
           if (!passo) {
             for (let h = 0; h < 3; h++) c[h] += w * A[i + h];
             c[3] += w;
-          } else for (const h of [0, 2]) A[i + h] += (A[i + h] - c[h] / c[3]) * w * 0.115;
+          } else
+            for (const h of [0, 2])
+              A[i + h] +=
+                (A[i + h] - c[h] / c[3]) * w * (juntas[id].getName().includes('Pinky') ? 0.27 : 0.15);
         }
       }
     trocar(n, A);
@@ -1217,26 +1275,26 @@ import { franja } from './mechas.mjs';
       let k = 1;
       if (n.startsWith('braco')) {
         const sulcos = [-0.021, 0.018, 0.057].reduce((v, t) => v + g(z - t, 0.006), 0);
-        k -= 0.31 * sulcos * S(0.537, 0.472, y) * S(0.405, 0.436, y);
+        k -= 0.22 * sulcos * S(0.537, 0.472, y) * S(0.405, 0.436, y);
       }
       if (n === 'calca')
         k -=
-          0.47 * g(a, 0.005) * S(-0.03, -0.11, z) * S(0.437, 0.511, y) +
+          0.66 * g(a, 0.007) * S(-0.03, -0.11, z) * S(0.437, 0.511, y) +
           0.16 * g(a - 0.208, 0.004) * S(0.48, 0.27, y) +
           0.24 * g(y - 0.458 - 0.28 * a, 0.013) * S(-0.03, -0.125, z);
-      if (n.startsWith('sola')) k -= 0.6 * S(0.035, 0.045, y) + 0.16 * S(0.02, 0, y);
+      if (n.startsWith('sola')) k -= 0.69 * S(0.035, 0.045, y) + 0.16 * S(0.02, 0, y);
       if (n.startsWith('tenis')) {
         const fora = S(0.015, 0.062, Math.abs(a - 0.155));
         k -= fora * 0.026 * g(y - 0.051, 0.01);
       }
       if (n.startsWith('tenis'))
         k -=
-          0.22 * g(y - 0.044, 0.007) +
+          0.35 * g(y - 0.044, 0.006) +
           0.105 * S(0.08, 0.139, y) * S(0.144, 0.064, z) +
           0.15 * g(a - 0.184, 0.045) * g(z - 0.132, 0.066) * S(0.06, 0.096, y);
       if (n.startsWith('braco'))
         k -=
-          0.04 * g(y - 0.564, 0.031) +
+          0.009 * g(y - 0.564, 0.043) +
           0.3 * g(y - 0.83, 0.045) +
           0.12 * g(a - 0.195, 0.015) * g(y - 0.519, 0.017);
       if (n.startsWith('braco')) {
@@ -1244,7 +1302,7 @@ import { franja } from './mechas.mjs';
         k += S(0.217, 0.243, a) * (0.255 * S(1, 0.71, unha) - 0.25 * g(unha - 1, 0.19));
       }
       if (n === 'camisa') k -= 0.4 * g(y - 0.813 + 0.4 * (a - 0.29), 0.005) * S(0.193, 0.225, a);
-      if (n === 'botoes') k = y > 0.961 ? 0.82 : 7.8;
+      if (n === 'botoes') k = y > 0.952 ? 1.45 : 19.5;
       C.push(k, k, k);
     }
     p.setAttribute('COLOR_0', dado('VEC3', Float32Array.from(C)));
@@ -1285,8 +1343,8 @@ import { franja } from './mechas.mjs';
       const talo = g(z + 0.052 + 0.83 * (y - 0.057), 0.0021);
       const tom =
         1 -
-        (0.084 + 0.079 * Math.sin(y * 702) ** 2) * fora * (frente + 0.71 * meio + talo) +
-        -0.126 * fora * S(-0.06, -0.081, z) * S(0.057, 0.104, y) -
+        (0.104 + 0.15 * Math.sin(y * 702) ** 2) * fora * (frente + 0.71 * meio + talo) +
+        -0.201 * fora * S(-0.06, -0.081, z) * S(0.057, 0.104, y) -
         0.122 * g(y - 0.056, 0.002) -
         0.096 * S(0.076, 0.135, y) * S(0.15, 0.092, z);
       const i = v * W + u;

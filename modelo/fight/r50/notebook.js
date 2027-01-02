@@ -1,4 +1,4 @@
-import { apoio } from '../../../assets/js/apoios.js?v=r50b';
+import { apoio } from '../../../assets/js/apoios.js?v=r50c';
 // Medidas da R43 em notebook.py. O rig usa X na direção da dobradiça e Z na largura.
 export function notebook(T, base, tampa, tela, brilho) {
   const K = 0.52 / 0.779;
@@ -10,7 +10,7 @@ export function notebook(T, base, tampa, tela, brilho) {
        #include <opaque_fragment>`,
     );
   };
-  const grafite = new T.MeshStandardMaterial({ color: 0x373744, roughness: 0.7 });
+  const grafite = new T.MeshStandardMaterial({ color: 0x343444, roughness: 0.54 });
   const junta = new T.MeshStandardMaterial({ color: 0x414253, roughness: 0.6 });
   if (!base || !tampa) throw Error('O acessório não tem os eixos de animação da R43');
   for (const o of [...base.children]) if (o !== tampa) base.remove(o);
@@ -59,7 +59,7 @@ export function notebook(T, base, tampa, tela, brilho) {
   placa('Mesa', base, 0.767, 0.501, 0.006, metal, 0, 0.01);
   placa('Pad', base, 0.231, 0.128, 0.002, junta, -0.143, 0.013);
   placa('Área de toque', base, 0.213, 0.114, 0.002, metal, -0.143, 0.014);
-  const teclas = new T.InstancedMesh(new T.BoxGeometry(0.037 * K, 0.014 * K, 0.041 * K), grafite, 60);
+  const teclas = new T.InstancedMesh(new T.BoxGeometry(0.035 * K, 0.016 * K, 0.04 * K), grafite, 60);
   let n = 0;
   for (let j = 0; j < 5; j++)
     for (let i = 0; i < 13; i++) {
@@ -136,37 +136,115 @@ export function defesa43(T, gltf, base, dobradica) {
   for (const filho of [...base.children]) suporte.add(filho);
   base.add(suporte);
   const maos = [-1, 1].map((lado) => {
-    const mao = apoio('defesa');
+    const mao = apoio('defesa', lado);
     mao.name = lado < 0 ? 'defesaE' : 'defesaD';
     mao.castShadow = true;
     mao.scale.x = lado;
-    if (lado < 0) {
-      mao.position.z = -0.036;
-      mao.position.x = -0.005;
-      mao.scale.y = 0.97;
-    } else {
-      const p = mao.geometry.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i),
-          y = p.getY(i),
-          z = p.getZ(i);
-        const f = T.MathUtils.smoothstep(y, 0.012, 0.046);
-        p.setXYZ(
-          i,
-          x - 0.006 * f,
-          y +
-            f *
-              (0.002 +
-                0.003 * Math.exp(-(((x - 0.174) / 0.033) ** 2)) -
-                0.006 * T.MathUtils.smoothstep(0.162 - x, 0, 0.045)),
-          z - (0.09 * z + 0.007) * T.MathUtils.smoothstep(y, -0.16, -0.08),
-        );
-      }
-      mao.geometry.computeVertexNormals();
-    }
+    if (lado < 0) mao.position.z = -0.036;
     mao.visible = false;
     suporte.add(mao);
     return mao;
+  });
+  // Quando a tampa abre, a pegada acompanha a mão do esqueleto.
+  // Cada seção mantém o raio e gira com a tangente ao osso. As duas
+  // mãos chegam aos punhos animados antes da troca de superfície.
+  const encaixes = maos.map((mao, i) => {
+    const osso = (n) => gltf.scene.getObjectByName('mixamorig' + (i ? 'Right' : 'Left') + n);
+    const cadeias = [
+      ['Arm', 'ForeArm', 'Hand', 'HandMiddle1'],
+      ...['Pinky', 'Ring', 'Middle', 'Index', 'Thumb'].map((d) => [1, 2, 3, 4].map((k) => 'Hand' + d + k)),
+    ].map((ns) => ns.map(osso).filter(Boolean));
+    const p = mao.geometry.attributes.position,
+      original = p.array.slice();
+    const ax = new T.Vector3(),
+      giro = new T.Quaternion(),
+      inv = new T.Matrix4();
+    const anel = mao.userData.amostrasPorAnel;
+    const curvas = mao.userData.partes.map(({ inicio, fim }) => {
+      const n = (fim - inicio) / anel;
+      const centros = Array.from({ length: n }, (_, a) => {
+        const c = new T.Vector3();
+        for (let j = 0; j < anel; j++) c.add(ax.fromBufferAttribute(p, inicio + a * anel + j));
+        return c.multiplyScalar(1 / anel);
+      });
+      return { inicio, centros, destinos: centros.map((c) => c.clone()) };
+    });
+    const tangente = (lista, a, v) =>
+      v.subVectors(lista[Math.min(a + 1, lista.length - 1)], lista[Math.max(0, a - 1)]).normalize();
+    const da = new T.Vector3(),
+      para = new T.Vector3();
+    let anterior = 0;
+    return (k) => {
+      if (anterior !== 0) p.array.set(original);
+      anterior = k;
+      mao.encaixar(mao.worldToLocal(juntas[i].getWorldPosition(ax)), k === 0);
+      if (k === 0) return;
+      inv.copy(mao.matrixWorld).invert();
+      for (const [parte, { inicio, centros, destinos }] of curvas.entries()) {
+        const pontos = cadeias[parte].map((b) => b.getWorldPosition(new T.Vector3()).applyMatrix4(inv));
+        if (pontos.length < 2) continue;
+        if (parte && pontos.length === 3) pontos.push(pontos[2].clone().lerp(pontos[1], -0.93));
+        const alvo = new T.CatmullRomCurve3(pontos);
+        for (const [a, d] of destinos.entries()) {
+          const t = a / (centros.length - 1),
+            u = parte
+              ? t
+              : t < 0.26
+                ? t / (3 * 0.26)
+                : t < 0.5
+                  ? (1 + (t - 0.26) / 0.24) / 3
+                  : (2 + (t - 0.5) / 0.5) / 3;
+          d.set(0, 0, 0);
+          for (let j = 0; j < anel; j++) d.add(ax.fromBufferAttribute(p, inicio + a * anel + j));
+          d.multiplyScalar(1 / anel).lerp(alvo.getPoint(u), k);
+          const arco = Math.sin(Math.PI * k) * T.MathUtils.smoothstep(parte ? 1 : t, 0.23, 0.5);
+          d.z += (i ? 1 : -1) * arco * 0.061;
+          d.y -= arco * 0.042;
+          // Com a tampa aberta a mão prende a borda lateral. A dobra
+          // digital começa na palma mesmo quando os eixos do clipe giram.
+          const apoio = T.MathUtils.smoothstep(k, 0.154, 0.76);
+          const lado = i ? 1 : -1;
+          const centro = i ? -0.022 : 0.012;
+          const borda = (z) => lado * z + (i ? 0 : 0.036);
+          if (parte) {
+            const desloc = (parte - 2.5) * 0.033;
+            const u = T.MathUtils.smoothstep(t, 0.05, 0.68);
+            const polegar = parte === 5;
+            const x = centro + (polegar ? 0.046 - 0.081 * t : desloc - 0.014 * t);
+            const y = polegar ? -0.037 + 0.059 * u : -0.046 + 0.011 * t;
+            const z = polegar
+              ? 0.272 + 0.008 * Math.sin(t * Math.PI) - 0.041 * t * t
+              : 0.253 - (0.077 + 0.029 * Math.sin(parte * 0.67)) * t;
+            d.lerp(ax.set(x, y, borda(z)), apoio);
+          } else {
+            const peso = apoio * T.MathUtils.smoothstep(t, 0.273, 0.56);
+            const u = T.MathUtils.smoothstep(t, 0.47, 1);
+            d.lerp(ax.set(centro + 0.081 * (1 - u), -0.059 + 0.011 * u, borda(0.271 - 0.051 * u)), peso);
+          }
+        }
+        // Gira a seção original para a tangente da trajetória intermediária.
+        // A interpolação direta dos vértices achatava o antebraço.
+        for (const [a, d] of destinos.entries()) {
+          giro.setFromUnitVectors(tangente(centros, a, da), tangente(destinos, a, para));
+          for (let j = 0; j < anel; j++) {
+            const l = inicio + a * anel + j;
+            ax.fromArray(original, 3 * l)
+              .sub(centros[a])
+              .multiplyScalar(
+                1 +
+                  (parte === 0 ? 0.16 : parte === 5 ? 0.12 : 0.035) *
+                    T.MathUtils.smoothstep(k, 0.33, 0.86) *
+                    T.MathUtils.smoothstep(a / (centros.length - 1), 0.12, 0.51),
+              )
+              .applyQuaternion(giro)
+              .add(d);
+            p.setXYZ(l, ax.x, ax.y, ax.z);
+          }
+        }
+      }
+      p.needsUpdate = true;
+      mao.geometry.computeVertexNormals();
+    };
   });
   const ponto = new T.Vector3();
   let usando = false;
@@ -176,7 +254,8 @@ export function defesa43(T, gltf, base, dobradica) {
     const peso = ativo ? T.MathUtils.smoothstep(Math.abs(tampa.quaternion.z), 0.51, 0.706) : 0;
     if (!ativo && recolhido) return;
     recolhido = !ativo;
-    const usar = peso > 0.015;
+    const soltar = ativo ? 1 - T.MathUtils.smoothstep(Math.abs(tampa.quaternion.z), 0.052, 0.681) : 1;
+    const usar = soltar < 0.999;
     if (usar !== usando) {
       usando = usar;
       for (const m of maos) m.visible = usar;
@@ -195,9 +274,6 @@ export function defesa43(T, gltf, base, dobradica) {
       suporte.scale.lerp(ponto.set(1.64 / base.scale.z, 1.63 / base.scale.y, 1.63 / base.scale.x), peso);
     if (!usar) return;
     suporte.updateWorldMatrix(true, false);
-    for (const [i, j] of juntas.entries()) {
-      const mao = maos[i];
-      mao.encaixar(mao.worldToLocal(j.getWorldPosition(ponto)));
-    }
+    for (const encaixar of encaixes) encaixar(soltar);
   };
 }

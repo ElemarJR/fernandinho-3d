@@ -167,9 +167,9 @@ export function ondas(cabelo, ref) {
           phase = 3.6 * v + idx * 29 + t * 3,
           fio = ale(i + idx * 117) * 2 - 1;
         const perfil = 1 - v * v,
-          alto = perfil * (0.33 + 0.042 * Math.sin(phase * 3) + 0.026 * fio);
+          alto = perfil * (0.412 + 0.042 * Math.sin(phase * 3) + 0.026 * fio);
         const base = som(p, a, w * v);
-        const h = w * alto - 0.01 - 0.022 * (1 - lift);
+        const h = w * alto - 0.006 - 0.022 * (1 - lift);
         P.push(...som(base, e, h));
         const tonalidade =
           (0.66 + 0.31 * perfil + 0.125 * Math.cos(phase) + 0.06 * Math.sin(phase * 4) + 0.068 * fio) *
@@ -180,7 +180,7 @@ export function ondas(cabelo, ref) {
           (1 - S(0.095, 0.172, p[2]) * S(1.74, 1.65, p[1])) *
             lift *
             S(1, 0.55, Math.abs(v)) *
-            (frente ? 0.15 : 0.17),
+            (frente ? 0.37 : 0.32),
         );
         const o = off + j * (m + 1) + i;
         if (j < n && i < m) I.push(o, o + m + 1, o + 1, o + 1, o + m + 1, o + m + 2);
@@ -191,12 +191,12 @@ export function ondas(cabelo, ref) {
   // e faz a curva de volta à têmpora sem depender da textura frontal.
   for (const guia of [
     [
-      [-150, 1686, 196, 0.5],
-      [-94, 1736, 265, 28],
-      [-20, 1703, 302, 33],
-      [49, 1660, 308, 35],
-      [107, 1656, 292, 23],
-      [154, 1671, 267, 14],
+      [-161, 1656, 166, 2],
+      [-98, 1722, 282, 41],
+      [-20, 1691, 316, 47],
+      [49, 1654, 323, 42],
+      [107, 1663, 304, 32],
+      [154, 1687, 264, 21],
       [175, 1635, 198, 0.3],
     ],
     [
@@ -258,7 +258,7 @@ export function ondas(cabelo, ref) {
           const tom = (1 - peso) * c + peso * cor[k];
           Cores.push(((tom * l) / 255) ** 2.2);
         }
-        Cores.push(S(0, 0.34, t) * S(1, 0.63, t) * (0.7 + 0.1 * fio));
+        Cores.push(S(0, 0.34, t) * S(1, 0.63, t) * (0.86 + 0.12 * fio));
         const k = inicio + i * MF + j,
           prox = inicio + i * MF + ((j + 1) % MF);
         if (i < NF) I.push(k, k + MF, prox, prox, k + MF, prox + MF);
