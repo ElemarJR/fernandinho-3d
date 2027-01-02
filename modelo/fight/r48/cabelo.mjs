@@ -61,7 +61,9 @@ function anel(pts, c0) {
           B = p(i),
           D = p(i + 1),
           E = p(i + 2);
-        return 0.5 * (2 * B + (D - A) * t + (2 * A - 5 * B + 4 * D - E) * t * t + (3 * B - A - 3 * D + E) * t ** 3);
+        return (
+          0.5 * (2 * B + (D - A) * t + (2 * A - 5 * B + 4 * D - E) * t * t + (3 * B - A - 3 * D + E) * t ** 3)
+        );
       }
     }
     return a < q[0][0] ? q[0][1] : q[q.length - 1][1];
@@ -81,13 +83,13 @@ export function raio(d) {
 const LADO = [
   [0.211, 1.631, 0.124, 0.9],
   [0.215, 1.605, 0.145, 1],
-  [0.225, 1.562, 0.149, 1],
-  [0.235, 1.47, 0.128, 1],
-  [0.238, 1.366, 0.132, 1],
-  [0.237, 1.37, 0.02, 1],
-  [0.228, 1.392, -0.016, 1],
-  [0.226, 1.42, -0.066, 1],
-  [0.222, 1.443, -0.108, 1],
+  [0.223, 1.563, 0.159, 1],
+  [0.231, 1.476, 0.105, 1],
+  [0.237, 1.382, 0.111, 1],
+  [0.237, 1.351, 0.033, 1],
+  [0.228, 1.406, -0.016, 1],
+  [0.226, 1.422, -0.066, 1],
+  [0.222, 1.417, -0.108, 1],
   [0.214, 1.4, -0.118, 1],
   [0.205, 1.33, -0.122, 1],
   [0.185, 1.27, -0.122, 0.7],
@@ -118,7 +120,8 @@ export function volume(pele) {
   // pele(dir): raio da cabeça sem cabelo
   const nb = BORDA.length,
     com = [0];
-  for (let i = 0; i < nb; i++) com.push(com[i] + tam(sub(BORDA[(i + 1) % nb].slice(0, 3), BORDA[i].slice(0, 3))));
+  for (let i = 0; i < nb; i++)
+    com.push(com[i] + tam(sub(BORDA[(i + 1) % nb].slice(0, 3), BORDA[i].slice(0, 3))));
   const tot = com[nb],
     bd = [];
   for (let k = 0; k <= N; k++) {
@@ -185,7 +188,7 @@ export function volume(pele) {
         dd = j > M ? uni(som(d, sub([0, 1, 0], d), 0.012 * Math.sin(((j - M) / DOBRA) * Math.PI) * -0.4)) : d;
       P.set(som(C, dd, r), 3 * i);
       UV[2 * i] = (k + 0.0) / N;
-      UV[2 * i + 1] = (Math.min(j, M) / M) * 0.985 + (j > M ? 0.012 : 0) + 0.002;
+      UV[2 * i + 1] = (Math.min(j, M) / M) * 0.985 + (j > M ? (0.012 * (j - M)) / DOBRA : 0) + 0.002;
     }
   const L = M + DOBRA + 1;
   for (let k = 0; k < N; k++)
@@ -211,68 +214,98 @@ export function chamas(pele) {
       return x - Math.floor(x);
     };
   let c = 0;
-  for (let i = 0; i < 118; i++) {
-    const y = 1 - ((i + 0.5) / 118) * 1.78,
-      h = Math.sqrt(1 - y * y),
-      a = i * 2.39996 + alea(i) * 0.3,
-      d = uni([Math.sin(a) * h, y, Math.cos(a) * h]),
-      z = (Math.abs(Math.atan2(d[0], d[2])) * 180) / Math.PI,
-      e = (Math.asin(d[1]) * 180) / Math.PI;
-    if ((z < 62 && e < 33 - (z > 45 ? 6 : 0)) || (z < 118 && e < -2 + (z < 78 ? 12 : 0)) || e < -15) continue; // nem na testa, nem na orelha
-    const r = Math.max(pele(d) + 0.01, raio(d) * 0.9),
-      raizP = som(C, d, r),
-      sai = uni([d[0] * 1.0, d[1] * 0.95 + 0.31, d[2] * 0.9 - 0.3 + (z < 40 ? 0.12 : 0)]),
-      lado = uni([sai[2], 0.25 * (alea(i + 9) - 0.5), -sai[0]]),
-      up = uni([
-        sai[1] * lado[2] - sai[2] * lado[1],
-        sai[2] * lado[0] - sai[0] * lado[2],
-        sai[0] * lado[1] - sai[1] * lado[0],
-      ]);
-    const comp = 0.147 + 0.117 * alea(i + 1) + 0.05 * Math.max(0, d[1]),
-      onda = (0.024 + 0.017 * alea(i + 2)) * (alea(i + 3) > 0.5 ? 1 : -1),
-      f0 = alea(i + 4) * 1.4,
-      larg = 0.045 + 0.026 * alea(i + 5),
-      base = P.length / 3,
-      u0 = (((Math.atan2(d[0], d[2]) / (2 * Math.PI)) % 1) + 1) % 1,
-      eixo = (t) => {
-        const w = onda * Math.sin(f0 + t * 7.96) * S(0, 0.45, t) * (0.7 + 0.6 * t),
-          q = onda * 0.7 * Math.cos(f0 + t * 5.2) * S(0, 0.5, t);
-        return som(som(som(raizP, sai, comp * t), lado, w), up, q + 0.028 * t * t);
-      };
-    for (let s = 0; s <= NS; s++) {
-      const t = s / NS,
-        p = eixo(t),
-        T = uni(sub(eixo(Math.min(1, t + 0.02)), eixo(Math.max(0, t - 0.02)))),
-        n1 = uni(sub(lado, vez(T, lado[0] * T[0] + lado[1] * T[1] + lado[2] * T[2]))),
-        n2 = [T[1] * n1[2] - T[2] * n1[1], T[2] * n1[0] - T[0] * n1[2], T[0] * n1[1] - T[1] * n1[0]],
-        g =
-          larg *
-            mix(1.22, .85, S(0, 0.63, t)) *
-            (0.95 + 0.315 * Math.sin(Math.min(1, t * 1.7) * Math.PI)) *
-            (1 - t ** 1.41) ** 0.9 *
-            (1 - 0.3 * S(0.5, 1, t)) +
-          0.0006;
-      for (let k = 0; k <= L; k++) {
-        const w = (k / L) * 2 * Math.PI,
-          o = som(som(p, n1, Math.cos(w) * g), n2, Math.sin(w) * g * .33*(.91+.09*Math.cos(7*w))),
-          dentro = som(C, d, r * 0.8);
-        P.push(...som(dentro, sub(o, dentro), 0.02));
-        A.push(...o);
-        UV.push(
-          u0 + 0.045 * Math.cos(w) + (0.004 * k) / L,
-          limita(0.63 - 0.49 * t + 0.03 * Math.sin(w), 0.02, 0.98),
-        );
-      }
-    }
-    for (let s = 0; s < NS; s++)
-      for (let k = 0; k < L; k++) {
-        const a = base + s * (L + 1) + k,
-          b = a + L + 1;
-        I.push(a, a + 1, b, a + 1, b + 1, b);
-      }
-    c++;
+  // Fileiras da franja até a nuca. A ponta de cada onda aponta
+  // progressivamente para trás, com continuidade na vista lateral.
+  const fileiras = [];
+  for (const [x, comeco, fim, n] of [
+    [0, 48, 181, 8],
+    [0.44, 45, 184, 8],
+    [-0.44, 45, 184, 8],
+    [0.78, 51, 167, 6],
+    [-0.78, 51, 167, 6],
+    [0.963, 65, 153, 4],
+    [-0.963, 65, 153, 4],
+  ]) {
+    for (let k = 0; k < n; k++) fileiras.push([x, mix(comeco, fim, k / (n - 1))]);
   }
-  return { P: Float32Array.from(P), A: Float32Array.from(A), UV: Float32Array.from(UV), I: Uint32Array.from(I), c };
+  for (const [i, [x, grau]] of fileiras.entries()) {
+    const a = ((grau + (alea(i) - 0.5) * 6) * Math.PI) / 180,
+      h = Math.sqrt(1 - x * x),
+      d = [x, h * Math.sin(a), h * Math.cos(a)],
+      r = Math.max(pele(d) - 0.036, raio(d) * 0.775),
+      raizP = som(C, d, r),
+      b = a + 0.082 + 0.18 * Math.abs(x) + 0.09 * (alea(i + 26) - 0.5),
+      sai = uni([x * 0.46, Math.sin(b), Math.cos(b)]),
+      lado = uni([1, -sai[0] * Math.sin(b), -sai[0] * Math.cos(b)]),
+      up = [0, Math.cos(b), -Math.sin(b)];
+    for (const faixa of grau > 126 || Math.abs(x) > 0.87 ? [0] : [0, i % 2 ? 1 : -1]) {
+      const comp =
+          0.28 +
+          0.055 * alea(i + 1) -
+          0.052 * Math.abs(x) -
+          0.111 * S(116, 188, grau) -
+          Math.abs(faixa) * 0.058,
+        onda = 0.028 + 0.009 * alea(i + 2),
+        f0 = alea(i + 4) * 1.13,
+        larg = 0.077 + 0.014 * alea(i + 5),
+        base = P.length / 3,
+        u0 = (((Math.atan2(d[0], d[2]) / (2 * Math.PI)) % 1) + 1) % 1,
+        eixo = (t) => {
+          const w = faixa * 0.029 * Math.sin(t * 2.8) + 0.019 * Math.sin(f0 + t * 6.52) * t;
+          const q =
+            onda *
+              (1 - 0.43 * S(132, 185, grau)) *
+              Math.sin(f0 + faixa * 0.19 + t * 8.81) *
+              S(0.03, 0.46, t) +
+            0.017 * t * t;
+          return som(som(som(raizP, sai, comp * t), lado, w), up, q);
+        };
+      for (let s = 0; s <= NS; s++) {
+        const t = s / NS,
+          p = eixo(t),
+          T = uni(sub(eixo(Math.min(1, t + 0.02)), eixo(Math.max(0, t - 0.02)))),
+          n1 = uni(sub(lado, vez(T, lado[0] * T[0] + lado[1] * T[1] + lado[2] * T[2]))),
+          n2 = [T[1] * n1[2] - T[2] * n1[1], T[2] * n1[0] - T[0] * n1[2], T[0] * n1[1] - T[1] * n1[0]],
+          g =
+            larg *
+              (faixa ? 0.54 : 1) *
+              mix(1.25, 0.73, S(0.15, 0.86, t)) *
+              (0.95 + 0.315 * Math.sin(Math.min(1, t * 1.7) * Math.PI)) *
+              (1 - t ** 2.88) ** 0.95 *
+              (1 - 0.1 * S(0.5, 1, t)) +
+            0.0006;
+        for (let k = 0; k <= L; k++) {
+          const w = (k / L) * 2 * Math.PI,
+            o = som(
+              som(p, n1, Math.cos(w) * g * (1 + 0.1 * Math.cos(6 * w + 1.1 * t))),
+              n2,
+              Math.sin(w) * g * 0.49 * (0.91 + 0.09 * Math.cos(7 * w)),
+            ),
+            dentro = som(C, d, r * 0.8);
+          P.push(...som(dentro, sub(o, dentro), 0.02));
+          A.push(...o);
+          UV.push(
+            u0 + 0.045 * Math.cos(w) + (0.004 * k) / L,
+            limita(0.63 - 0.49 * t + 0.03 * Math.sin(w), 0.02, 0.98),
+          );
+        }
+      }
+      for (let s = 0; s < NS; s++)
+        for (let k = 0; k < L; k++) {
+          const a = base + s * (L + 1) + k,
+            b = a + L + 1;
+          I.push(a, a + 1, b, a + 1, b + 1, b);
+        }
+      c++;
+    }
+  }
+  return {
+    P: Float32Array.from(P),
+    A: Float32Array.from(A),
+    UV: Float32Array.from(UV),
+    I: Uint32Array.from(I),
+    c,
+  };
 }
 
 // Sulco da repartição e fluxo das mechas laterais. A frente é x,y, com +z para fora.
@@ -296,11 +329,15 @@ export function risca(P) {
     P[i + 1] += 0.013 * g(x - 0.126, 0.037) * g(y - 1.62, 0.042) * S(0.09, 0.18, z);
     P[i + 1] += 0.01 * t * g(x - 0.148, 0.03) * g(y - 1.614, 0.053);
     P[i + 1] += 0.007 * t * g(x + 0.141, 0.048) * g(y - 1.709, 0.036);
+    const crista = x - 0.061 + 0.069 * Math.sin((y - 1.674) * 17);
+    P[i + 2] -=
+      S(-0.1, -0.187, z) * S(1.53, 1.703, y) * (0.018 * g(crista, 0.044) - 0.009 * g(crista + 0.067, 0.02));
     const fim = S(1.49, 1.39, y) * S(0.15, 0.202, a);
     P[i + 1] += fim * 0.016 * S(0.225, 0.253, a);
     P[i + 2] -= fim * 0.024 * S(1.435, 1.39, y);
-    P[i]*=1+.066*S(.036,-.21,z)*S(1.349,1.54,y)-.049*g(y-1.76,.084)*S(-.09,-.213,x);
-    P[i+2]+=.038*g(y-1.17,.044)*g(z+.16,.096);
+    P[i] *=
+      1 + 0.066 * S(0.036, -0.21, z) * S(1.349, 1.54, y) - 0.049 * g(y - 1.76, 0.084) * S(-0.09, -0.213, x);
+    P[i + 2] += 0.038 * g(y - 1.17, 0.044) * g(z + 0.16, 0.096);
     P[i] *= 1 - 0.021 * g(y - 1.616, 0.104) * S(0.178, 0.27, a);
   }
 }

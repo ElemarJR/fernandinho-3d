@@ -33,10 +33,10 @@ export async function modelo(fight) {
   if (g.scene.userData.revisao !== REVISAO || g.scene.userData.luz !== 'Cycles')
     throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
-  g.repouso=new Map();
+  g.repouso = new Map();
   g.scene.traverse((o) => {
     if (o.isMesh) vestir(o.material);
-    if(o.isBone)g.repouso.set(o,[o.position.clone(),o.quaternion.clone()]);
+    if (o.isBone) g.repouso.set(o, [o.position.clone(), o.quaternion.clone()]);
   });
   return g;
 }
@@ -63,15 +63,18 @@ export function expressao43(malhas, movimento, escolha, tempo) {
       surpresa: { susto: 1 },
       choque: { choque: 1, arrepio: 1 },
       piscar: { piscar: 1 },
-      defesa: { defesa: .93 },
-      bravo: { janelas: .86 },
-      janelas: { janelas: .86 },
+      defesa: { defesa: 0.93 },
+      bravo: { janelas: 0.86 },
+      janelas: { janelas: 0.86 },
       boca: { choque: 0.82 },
       o: { susto: 0.68 },
       falar: { susto: 0.24 + 0.22 * Math.sin(tempo * 19) },
     }[nome] || {};
   for (const o of malhas) {
-    if(o.material?.name==='cabecaR48') o.material.map.offset.x=nome==='neutra'?.5:0;
+    if (o.material?.name === 'sobrancelhaR48') o.material.opacity = nome === 'neutra' ? 0.45 : 1;
+    if (o.material?.name === 'palpebraR48') o.material.color.setHex(nome === 'neutra' ? 0xb87155 : 0xcf866f);
+    if (['cabecaR48', 'cabeloR48'].includes(o.material?.name))
+      o.material.map.offset.x = nome === 'neutra' ? 0.5 : 0;
     for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = pesos[k] || 0;
   }
 }

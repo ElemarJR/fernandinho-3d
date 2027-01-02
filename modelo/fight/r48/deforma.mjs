@@ -45,7 +45,8 @@ export function deformador(pares, macio = 0.0015) {
       const f = d(p, pares[j][0]);
       for (let k = 0; k < 3; k++) r[k] += f * W[j][k];
     }
-    for (let k = 0; k < 3; k++) r[k] += W[n][k] + p[0] * W[n + 1][k] + p[1] * W[n + 2][k] + p[2] * W[n + 3][k];
+    for (let k = 0; k < 3; k++)
+      r[k] += W[n][k] + p[0] * W[n + 1][k] + p[1] * W[n + 2][k] + p[2] * W[n + 3][k];
     return r;
   };
 }
@@ -56,7 +57,11 @@ export function mirar(P, I) {
     const faixas = new Map();
     for (let t = 0; t < I.length; t += 3) {
       const y = [0, 1, 2].map((j) => P[I[t + j] * 3 + b]);
-      for (let k = Math.floor(Math.min(...y) * 200 - 0.02); k <= Math.floor(Math.max(...y) * 200 + 0.02); k++) {
+      for (
+        let k = Math.floor(Math.min(...y) * 200 - 0.02);
+        k <= Math.floor(Math.max(...y) * 200 + 0.02);
+        k++
+      ) {
         if (!faixas.has(k)) faixas.set(k, []);
         faixas.get(k).push(t);
       }

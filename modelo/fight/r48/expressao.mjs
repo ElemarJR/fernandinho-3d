@@ -31,7 +31,13 @@ export function forma(P, estado) {
       P[i + 2] += S(0.047, 0.116, z) * S(1.099, 1.029, y) * (0.019 - 0.031 * S(0.01, 0.092, a));
     }
     if (z < -0.06) continue;
-    if (a > 0.038 && a < 0.19 && y > 1.36 && y < 1.52 && !['piscar', 'choque', 'susto','carregar'].includes(estado)) {
+    if (
+      a > 0.038 &&
+      a < 0.19 &&
+      y > 1.36 &&
+      y < 1.52 &&
+      !['piscar', 'choque', 'susto', 'carregar'].includes(estado)
+    ) {
       const t = (a - 0.075) * 100,
         inf = linha(neutra ? infRep : borda, t),
         sup = linha(neutra ? supRep : superior, t);
@@ -49,7 +55,8 @@ export function forma(P, estado) {
 
     // Arredondar o queixo e unir a transição com a mandíbula.
     const maxilar = S(1.316, 1.17, y) * S(1.055, 1.115, y) * S(0.065, 0.19, a);
-    P[i] *= 1 - 0.05 * maxilar - 0.046 * S(1.19, 1.075, y) - 0.023 * bell(y - 1.59, 0.077) * S(0.138, 0.21, a);
+    P[i] *=
+      1 - 0.05 * maxilar - 0.046 * S(1.19, 1.075, y) - 0.023 * bell(y - 1.59, 0.077) * S(0.138, 0.21, a);
     P[i + 1] += 0.003 * bell(a - 0.062, 0.031) * bell(y - 1.11, 0.05);
     P[i + 1] += 0.001 * bell(a - 0.12, 0.045) * bell(y - 1.129, 0.046);
     P[i + 2] -= 0.009 * bell(a - 0.113, 0.063) * bell(y - 1.149, 0.051);
@@ -63,7 +70,8 @@ export function forma(P, estado) {
     P[i + 2] +=
       0.002 * bell(a, 0.035) * bell(y - 1.323, 0.023) * nariz +
       nariz * (0.008 * bell(a - 0.05, 0.021) * bell(y - 1.335, 0.024) + 0.0005 * bell(a, 0.028));
-    P[i + 2] += 0.006 * bell(a - 0.145, 0.043) * bell(y - 1.347 + 0.36 * (a - 0.109), 0.019) * S(0.156, 0.219, z);
+    P[i + 2] +=
+      0.006 * bell(a - 0.145, 0.043) * bell(y - 1.347 + 0.36 * (a - 0.109), 0.019) * S(0.156, 0.219, z);
     P[i + 2] -= 0.011 * bell(a, 0.126) * bell(y - 1.125, 0.055) * S(0.174, 0.252, z) * S(1.195, 1.147, y);
     if (neutra) {
       const zona = S(0.163, 0.245, z) * S(0.183, 0.088, a) * S(1.16, 1.212, y) * S(1.38, 1.302, y);
@@ -135,7 +143,8 @@ export function expressar(cab, DX, I) {
     const Q = base.map((x, i) => x + D[i]);
     if (nome === 'neutro') {
       for (let i = 0; i < Q.length; i += 3) {
-        const k = S(1.265, 1.3, base[i + 1]) * S(1.4, 1.355, base[i + 1]) * S(0.105, 0.061, Math.abs(base[i]));
+        const k =
+          S(1.265, 1.3, base[i + 1]) * S(1.4, 1.355, base[i + 1]) * S(0.105, 0.061, Math.abs(base[i]));
         for (let j = i; j < i + 3; j++) Q[j] = mix(Q[j], base[j], k);
       }
     }
@@ -190,7 +199,7 @@ export function pele(c, p) {
     const grad =
       0.045 * bell(y - 1.325 + 3.6 * (a - 0.094) ** 2, 0.01) * bell(a - 0.115, 0.026) +
       0.182 * ruga +
-      0.56 * bell(a - 0.041, 0.014) * bell(y - 1.309, 0.006) +
+      0.27 * bell(a - 0.041, 0.014) * bell(y - 1.309, 0.006) +
       0.025 * ponta +
       0.05 * asa +
       0.024 * bell(y - 1.3, 0.018) * bell(a, 0.046) +

@@ -1,5 +1,9 @@
 # Variante Fight
 
+A versão atual do site é a [R48](r48/README.md). Abaixo estão a documentação da primeira montagem e os arquivos de referência.
+
+## Montagem inicial
+
 O [vídeo do jogo](https://elemarjr.github.io/eximia-fight/assets/video/referencia.mp4) orienta as proporções. As pranchas de estúdio são reconstruções de apoio. Veja o modelo real na [bancada](bancada.jpg).
 
 O corpo parte da versão Original e mantém seu esqueleto. A cabeça, as orelhas e o cabelo são construídos no [gerador de retrato](../montagem/retrato.mjs). A geometria do rosto reúne pálpebras, íris, sobrancelhas, bochechas, lábios e dentes. As cores por vértice e a oclusão fazem parte do modelo. O cabelo combina uma superfície contínua, mechas e uma textura orientada pelos fios.

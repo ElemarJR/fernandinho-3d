@@ -1,3 +1,4 @@
+import { apoio } from '../../../assets/js/apoios.js?v=r48';
 // Medidas da R43 em notebook.py. O rig usa X na direção da dobradiça e Z na largura.
 export function notebook(T, base, tampa, tela, brilho) {
   const K = 0.52 / 0.779;
@@ -159,30 +160,46 @@ export function defesa43(T, gltf, base, dobradica) {
   const v = new T.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i).applyMatrix4(pegada.matrix);
-    const r=Math.exp(-(((v.y-.019)/.052)**2));
-    const l=v.x>0?1:-1;
-    v.z+=(v.z+.075)*.08*r;
-    v.x-=.003*l*r;
-    v.y-=.011*r;
-    v.y+=.012*r*T.MathUtils.smoothstep(Math.abs(v.x),.112,.165);
-    if(v.x<0){
-      v.x+=.017*r;
-      v.z-=.006*r;
-    }else{
-      const topo=T.MathUtils.smoothstep(v.y,.013,.04);
-      v.y-=.014*topo;
-      v.x-=.01*topo;
-    }
-    v.x+=r*(.003*l-.009*T.MathUtils.smoothstep(v.y,.018,.052)*l);
-    v.y+=.004*r*(l>0?1:-1);
+    const lado = Math.sign(v.x);
+    const fator = T.MathUtils.smoothstep(v.y, -0.106, -0.042);
+    v.lerp(new T.Vector3(lado * 0.197, -0.043, lado > 0 ? -0.062 : -0.101), fator);
     original.setXYZ(i, v.x, v.y, v.z);
   }
+  const maos = [-1, 1].map((lado) => {
+    const mao = apoio('defesa');
+    mao.scale.x = lado;
+    if (lado < 0) mao.position.z = -0.039;
+    else {
+      const p = mao.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i),
+          y = p.getY(i),
+          z = p.getZ(i);
+        const f = T.MathUtils.smoothstep(y, 0.012, 0.046);
+        p.setXYZ(
+          i,
+          x - 0.024 * f,
+          y +
+            f *
+              (0.003 +
+                0.012 * Math.exp(-(((x - 0.174) / 0.033) ** 2)) -
+                0.01 * T.MathUtils.smoothstep(0.162 - x, 0, 0.045)),
+          z * 0.91 - 0.007,
+        );
+      }
+      mao.geometry.computeVertexNormals();
+    }
+    mao.visible = false;
+    suporte.add(mao);
+    return mao;
+  });
   pegada.position.setScalar(0);
   pegada.scale.setScalar(1);
   const atributo = new T.Float32BufferAttribute(new Float32Array(pos.count * 3), 3).setUsage(
     T.DynamicDrawUsage,
   );
   pegada.geometry.setAttribute('position', atributo);
+  const centro = new T.Vector3();
   const delta = ombros.map(() => new T.Vector3());
   const p = new T.Vector3();
   // A animação gravada e a simulação usam ângulos diferentes na defesa.
@@ -190,6 +207,7 @@ export function defesa43(T, gltf, base, dobradica) {
     const usar = !!ativo && Math.abs(tampa.quaternion.z) > 0.69;
     if (usar !== pegada.visible) {
       pegada.visible = usar;
+      for (const m of maos) m.visible = usar;
       for (const o of bracos) o.visible = !usar;
       suporte.rotation.set(
         usar ? (partida ? -0.012 : -0.146) : 0,
@@ -211,6 +229,12 @@ export function defesa43(T, gltf, base, dobradica) {
       p.fromBufferAttribute(original, i)
         .addScaledVector(delta[0], w.getX(i))
         .addScaledVector(delta[1], w.getY(i));
+      const inf = w.getX(i) + w.getY(i);
+      if (inf > 0.15) {
+        const lado = w.getX(i) > w.getY(i) ? 0 : 1;
+        centro.copy(ombros[lado]).add(delta[lado]);
+        p.lerp(centro, T.MathUtils.smoothstep(inf, 0.38, 0.95));
+      }
       atributo.setXYZ(i, p.x, p.y, p.z);
     }
     atributo.needsUpdate = true;

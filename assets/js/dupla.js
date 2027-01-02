@@ -69,7 +69,7 @@ async function carregar(fight) {
   });
   mao.add(arma.scene);
   const pegada = fight && defesa43(T, g, arma.scene.getObjectByName('laptop'));
-  const apoio=fight ? contatos(g,arma.scene.getObjectByName('laptop')):null;
+  const apoio = fight ? contatos(g, arma.scene.getObjectByName('laptop')) : null;
   const corpo = new T.AnimationMixer(g.scene),
     acessorio = new T.AnimationMixer(arma.scene);
   const repouso = rostos.map((o) => o.morphTargetInfluences.slice());
@@ -104,10 +104,17 @@ async function carregar(fight) {
       objeto.time = fase * objeto.getClip().duration;
       acessorio.update(0);
     }
-    apoio?.aplicar(controle('gesto').value,fase);
+    apoio?.aplicar(controle('gesto').value, fase);
     if (pegada) pegada(controle('gesto').value === 'Defender');
-    const expr = estudio ? '' : controle('humor').value;
-    if (cabeca && fight && ['susto', 'choque', 'sorriso'].includes(expr) && controle('gesto').value === 'Parado') {
+    const expr = estudio
+      ? ''
+      : controle('humor').value || (fight && controle('gesto').value === 'Parado' ? 'neutra' : '');
+    if (
+      cabeca &&
+      fight &&
+      ['susto', 'choque', 'sorriso'].includes(expr) &&
+      controle('gesto').value === 'Parado'
+    ) {
       baseCabeca.copy(cabeca.quaternion);
       if (expr === 'sorriso') {
         cabeca.rotateX(0.196);
@@ -202,9 +209,11 @@ function mostrar(valor) {
     b.setAttribute('aria-pressed', b.dataset.modelo === valor);
   tela.setAttribute(
     'aria-label',
-    { original: 'Original', fight: 'Fight ' + REVISAO, dupla: `Original à esquerda e Fight ${REVISAO} à direita` }[
-      valor
-    ],
+    {
+      original: 'Original',
+      fight: 'Fight ' + REVISAO,
+      dupla: `Original à esquerda e Fight ${REVISAO} à direita`,
+    }[valor],
   );
   const lab = controle('lab');
   if (lab) lab.href = 'laboratorio.html?versao=' + (modo === 'original' ? 'original' : 'fight') + '#mexa';
@@ -333,7 +342,11 @@ function pintar(agora) {
   lista.forEach((d, i) => {
     d.quadro(tempo);
     const k = d.altura / 2;
-    const centro = rosto ? d.centro() : d.info ? new T.Vector3().fromArray(d.info.alvo) : new T.Vector3(0, k, 0);
+    const centro = rosto
+      ? d.centro()
+      : d.info
+        ? new T.Vector3().fromArray(d.info.alvo)
+        : new T.Vector3(0, k, 0);
     const salto = !estudio && controle('gesto').value === 'Saltar';
     if (salto && !rosto) centro.y += 0.44;
     const choque = !estudio && controle('humor').value === 'choque';
@@ -341,7 +354,12 @@ function pintar(agora) {
     const v = rosto
       ? Math.max(0.565, (0.55 * h) / w) * (choque ? 1.21 : 1)
       : Math.max(salto ? 1.78 : 1.16, (0.68 * h) / w);
-    const retratoNeutro = rosto && d === dados[1] && !estudio && controle('humor').value === 'neutra';
+    const retratoNeutro =
+      rosto &&
+      d === dados[1] &&
+      !estudio &&
+      (controle('humor').value === 'neutra' ||
+        (!controle('humor').value && controle('gesto').value === 'Parado'));
     camera.top = (v * k) / (zoom * (retratoNeutro ? 0.93 : 1));
     camera.bottom = -camera.top;
     camera.right = (camera.top * w) / h;
@@ -406,7 +424,8 @@ tela.onpointermove = (e) => {
 tela.addEventListener(
   'wheel',
   (e) => {
-    if (controle('viewer') && !e.ctrlKey && !e.metaKey && !controle('viewer').classList.contains('amplo')) return;
+    if (controle('viewer') && !e.ctrlKey && !e.metaKey && !controle('viewer').classList.contains('amplo'))
+      return;
     e.preventDefault();
     ampliar(Math.exp(-limitar(e.deltaY, -200, 200) * 0.002));
   },

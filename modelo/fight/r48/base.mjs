@@ -9,7 +9,11 @@ export const som = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const vez = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 export const esc = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-export const cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const cruz = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
 export const tam = (a) => Math.hypot(a[0], a[1], a[2]);
 export const uni = (a) => {
   const l = tam(a) || 1;
