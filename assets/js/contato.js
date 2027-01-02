@@ -165,8 +165,8 @@ export function contatos(g, base) {
         tampa.scale.setScalar(1);
         const alvo = V(0.202, 0.648, 0.176);
         for (const [nome, cotovelo, punho, direcao] of [
-          ['Right', V(-0.168, 0.827, 0.182), V(-0.007, 0.826, 0.355), V(0.72, -0.56, -0.42)],
-          ['Left', V(0.404, 0.863, 0.157), V(0.348, 0.667, 0.158), V(-0.219, -0.91, 0.066)],
+          ['Right', V(-0.168, 0.827, 0.182), V(-0.007, 0.826, 0.355), V(0.69, -0.62, -0.43)],
+          ['Left', V(0.404, 0.863, 0.157), V(0.345, 0.659, 0.154), V(-0.219, -0.91, 0.066)],
         ]) {
           const mao = ossos.get(nome + 'Hand'),
             s = nome === 'Left' ? 1 : -1;
@@ -209,7 +209,7 @@ export function contatos(g, base) {
           o = ossos.get(pe),
           r = rot(o);
         orientar(c, j, V(s > 0 ? 0.277 : -0.162, s > 0 ? 0.29 : 0.366, 0.175), w);
-        orientar(j, pe, V(s > 0 ? 0.293 : -0.064, 0.092, s > 0 ? 0.056 : 0.044), w);
+        orientar(j, pe, V(s > 0 ? 0.258 : -0.132, 0.092, s > 0 ? 0.072 : -0.111), w);
         colocar(
           o,
           null,
@@ -225,7 +225,7 @@ export function contatos(g, base) {
         ['Left', 1],
         ['Right', -1],
       ]) {
-        mover(l + 'ForeArm', V(0.158 * s, 0.382, 0.322), w);
+        mover(l + 'ForeArm', V(0.018 + 0.173 * s, 0.375, 0.331), w);
         const mao = ossos.get(l + 'Hand');
         colocar(
           mao,
@@ -251,43 +251,44 @@ export function contatos(g, base) {
         const a = pos(ossos.get(lado + 'Arm')),
           b = pos(ossos.get(lado + 'ForeArm'));
         m.visible = w > 0.1;
-        m.position.copy(a).add(V(0, 0.045 * w, 0.048));
+        m.position.copy(a).add(V(0, 0.021 * w, 0.059));
         m.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize());
-        m.scale.setScalar(1.04 * suave(w, 0.1, 0.8));
+        m.scale.setScalar(1.115 * suave(w, 0.1, 0.8));
         const centro = pos(ossos.get(lado + 'Shoulder')).lerp(pos(ossos.get(lado + 'Arm')), 0.65);
         centro.add(V(0, -0.039, 0.099));
         m.children[0].position.copy(centro.sub(m.position).applyQuaternion(m.quaternion.clone().invert()));
       }
+      girar('Spine2', -0.075, 0, 0, w);
       const pp = pos(ossos.get('Hips'));
-      mover('Hips', pp.add(V(0, 0.102, 0)), w);
+      mover('Hips', pp.add(V(0, 0.086, 0)), w);
       mover('LeftLeg', V(0.051, 0.302, -0.189), w);
       mover('LeftFoot', V(-0.024, 0.096, -0.55), w);
       girar('LeftFoot', -0.09, 0, 0, w);
       mover('RightLeg', V(-0.104, 0.382, 0.304), w);
       mover('RightFoot', V(-0.077, 0.086, 0.328), w);
-      girar('Head', 0.031, 0, 0, w);
+      girar('Head', 0.075, 0, 0, w);
       colocar(base, p.add(V(0, 0.037, -0.018)), q, w);
     } else {
       const quadril = ossos.get('Hips');
-      mover('Hips', pos(quadril).add(V(0, 0.036, 0)), w);
+      mover('Hips', pos(quadril).add(V(0, 0.055, 0)), w);
       for (const l of ['Left', 'Right']) {
         const k = l + 'Foot',
           o = ossos.get(k),
           u = pos(o);
         u.y += l === 'Left' ? -0.003 : 0.003;
-        u.z *= 0.591;
+        u.z *= 0.621;
         const joelho = pos(ossos.get(l + 'Leg'));
-        joelho.z *= 0.723;
+        joelho.z *= 0.724;
         mover(l + 'Leg', joelho, w);
         mover(k, u, w);
       }
       girar('Spine2', -0.172, 0, 0, w);
-      girar('Head', 0.142, 0.032, 0, w);
+      girar('Head', 0.169, 0.032, 0, w);
       colocar(
         base,
-        p.add(V(0.008, 0.083, -0.011)),
+        p.add(V(0.008, 0.098, -0.027)),
         Q()
-          .setFromAxisAngle(V(0, 1, 0), -0.201)
+          .setFromAxisAngle(V(0, 1, 0), -0.132)
           .multiply(q),
         w,
       );
@@ -301,9 +302,9 @@ export function contatos(g, base) {
         ['Right', -1],
         ['Left', 1],
       ]) {
-        const pulso = raiz.worldToLocal(base.localToWorld(V(0.135, -0.04, 0.274 * s)));
+        const pulso = raiz.worldToLocal(base.localToWorld(V(0.119, -0.038, 0.276 * s)));
         const ombro = pos(ossos.get(lado + 'Arm'));
-        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.033, -0.036, 0));
+        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.027, -0.018, 0));
         orientar(lado + 'Arm', lado + 'ForeArm', meio, w);
         orientar(lado + 'ForeArm', lado + 'Hand', pulso, w);
       }

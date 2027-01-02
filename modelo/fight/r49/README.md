@@ -25,7 +25,7 @@ As pranchas mostram as 14 referências em três colunas. À esquerda está a fic
 
 ### Vistas de controle
 
-- [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
+- [Dedos em repouso](dedos.png) · [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
 - [Escultura e Arena](comparacao.jpg) · [21 poses e movimentos](poses.jpg) · [Barra e calcanhar](pes.png)
 - [Defender em seis ângulos](defesas.png) · [Transporte e volta ao repouso](transporte.png) · [Ângulos inversos em movimento](inversos.png)
 

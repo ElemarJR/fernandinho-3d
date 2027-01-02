@@ -125,16 +125,17 @@ export function apoioDaMao(raiz, base, lado) {
       const fator = k * T.MathUtils.smoothstep(total, 0.12, 0.83);
       if (transporte) {
         // A espessura do tampo e a volta na borda são medidas no espaço do laptop.
-        const curva = lado === 1 ? T.MathUtils.smoothstep(-a, 0.152, 0.202) : 0;
+        const curva = lado === 1 ? T.MathUtils.smoothstep(-a, 0.162, 0.202) : 0;
+        if (lado < 0) v.x -= 0.017 * fator * T.MathUtils.smoothstep(a, 0.132, 0.174);
         const encosto = lado === 1 ? 0.073 : 0.056;
         const palma = Math.max(0.031, 0.049 + 0.013 * Math.tanh((b - encosto) / 0.028) + 0.2 * (b - encosto));
-        v.y = T.MathUtils.lerp(b, palma - curva * 0.042, fator);
-        v.x = T.MathUtils.lerp(a, Math.min(a, -0.171) + 0.008 * curva * curva, fator * curva);
+        v.y = T.MathUtils.lerp(b, palma - curva * 0.058, fator);
+        v.x = T.MathUtils.lerp(v.x, Math.min(a, -0.185) + 0.006 * curva * curva, fator * curva);
         v.applyMatrix4(temp.copy(mundo).invert());
         atual.setXYZ(i, v.x, v.y, v.z);
         continue;
       }
-      if (janela) v.set(0.024 + 0.145 * lado, 0.152, 0.447);
+      if (janela) v.set(0.024 + 0.153 * lado, 0.154, 0.437);
       else v.set(0.13, -0.034, 0.278 * lado);
       v.set(
         T.MathUtils.lerp(a, v.x, fator),

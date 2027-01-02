@@ -386,21 +386,25 @@ const BASE = [240, 167, 134],
       c = [velha.d[j], velha.d[j + 1], velha.d[j + 2]];
     }
     const grao = 12 * (ale(i) - 0.5);
-    const cor = corPele(c, p).map((v) => v + grao);
+    const cor = corPele(c, p).map((v, k) => {
+      const dorso =
+        S(0.237, 0.281, p[2]) * S(0.061, 0.026, ax) * S(1.324, 1.36, p[1]) * S(1.488, 1.425, p[1]);
+      return mix(v, [243, 159, 129][k], 0.65 * dorso) + grao;
+    });
     const altura = p[1],
       lateral = Math.abs(p[0]);
     const asa = Math.exp(-(((lateral - 0.045) / 0.019) ** 2 + ((altura - 1.305) / 0.012) ** 2));
     const oclusao =
       0.085 * asa + 0.112 * S(1.33, 1.299, altura) * S(1.277, 1.298, altura) * S(0.076, 0.031, lateral);
     const orbita =
-      0.18 * Math.exp(-(((lateral - 0.032) / 0.018) ** 2 + ((altura - 1.46) / 0.031) ** 2)) +
+      0.125 * Math.exp(-(((lateral - 0.032) / 0.018) ** 2 + ((altura - 1.46) / 0.031) ** 2)) +
       0.25 * Math.exp(-(((lateral - 0.107) / 0.073) ** 2 + ((altura - 1.445) / 0.039) ** 2));
     const sombra = (a, b, l, h) => Math.exp(-(((lateral - a) / l) ** 2 + ((altura - b) / h) ** 2));
     const relevo =
-      0.19 * sombra(0.018, 1.469, 0.011, 0.036) +
-      0.095 * sombra(0.12, 1.298, 0.044, 0.019) -
+      0.04 * sombra(0.018, 1.469, 0.011, 0.036) +
+      0.042 * sombra(0.12, 1.298, 0.044, 0.019) -
       0.088 * sombra(0.149, 1.347, 0.059, 0.037) -
-      0.074 * sombra(0.005, 1.332, 0.029, 0.026) +
+      0.036 * sombra(0.005, 1.332, 0.029, 0.026) +
       0.18 * sombra(0.041, 1.306, 0.018, 0.012) +
       0.11 * sombra(0.114, 1.406, 0.064, 0.018);
     T.set(
@@ -894,10 +898,10 @@ const marfim = material('dentesR49', null, [232, 226, 219]);
     const interno = S(0.83, 0.99, j / H) * divisao;
     const penumbra = 1 - 0.09 * interno;
     const fase = (y - 0.54 * x) * 4200 + 3 * Math.sin(26 * y + 32 * x);
-    const fios = 1 + 0.04 * Math.sin(fase) + 0.036 * Math.sin(0.43 * fase + 19 * x);
+    const fios = 1 + 0.072 * Math.sin(fase) + 0.062 * Math.sin(0.43 * fase + 19 * x);
     const pele = S(157, 217, r) * S(95, 141, g) * divisao * S(1.743, 1.681, y);
     for (let l = 0; l < 3; l++) {
-      const cor = mix(atlas[a + l] * (1 - 0.45 * costeleta), expressoes.d[off + l], peso);
+      const cor = mix(atlas[a + l] * (1 - 0.36 * costeleta), expressoes.d[off + l], peso);
       const raiz = S(296, 319, (i * cb.N) / W) * S(370, 345, (i * cb.N) / W) * S(0.974, 0.996, j / H);
       const fundo = [78, 42, 25][l] * fios;
       atlas[a + l] = mix(
@@ -915,7 +919,7 @@ const marfim = material('dentesR49', null, [232, 226, 219]);
         0.064 * Math.sin(930 * eixo + 8 * z) +
         0.052 * Math.sin(1415 * eixo + 4 * y);
       const base = [111, 65, 41][l] * fios * ondas * (1 + 0.32 * S(1.51, 1.729, y));
-      atlas[a + l] = mix(atlas[a + l], base, uniao * 0.65);
+      atlas[a + l] = mix(atlas[a + l], base, uniao * 0.77);
     }
   });
   for (let j = 0; j < H; j++)
@@ -992,7 +996,7 @@ import { franja } from './mechas.mjs';
         z = P[i + 2];
       const barra = S(0.203, 0.136, y - 0.168 * z);
       P[i] -= 0.072 * barra * (x - 0.147 * Math.sign(x));
-      P[i + 2] -= 0.114 * barra * (z + 0.005);
+      P[i + 2] -= 0.147 * barra * (z + 0.005);
       P[i + 1] -= 0.012 * barra;
       P[i + 2] -= 0.03 * S(-0.045, -0.141, z) * Math.exp(-(((y - 0.474) / 0.081) ** 2));
       P[i] *= 1 - 0.061 * S(0.431, 0.519, y) * S(0.62, 0.52, y) * S(0.135, 0.224, Math.abs(x));
@@ -1123,6 +1127,10 @@ import { franja } from './mechas.mjs';
         y = P[i + 1],
         z = P[i + 2];
       let k = 1;
+      if (n.startsWith('braco')) {
+        const sulcos = [-0.006, 0.033, 0.072].reduce((v, t) => v + g(z - t, 0.006), 0);
+        k -= 0.24 * sulcos * S(0.537, 0.472, y) * S(0.405, 0.436, y);
+      }
       if (n === 'calca')
         k -=
           0.39 * g(a, 0.006) * S(-0.03, -0.11, z) * S(0.437, 0.511, y) +
@@ -1137,7 +1145,7 @@ import { franja } from './mechas.mjs';
           0.125 * g(y - 0.044, 0.007) + 0.09 * g(a - 0.184, 0.045) * g(z - 0.132, 0.066) * S(0.06, 0.096, y);
       if (n.startsWith('braco'))
         k -=
-          0.105 * g(y - 0.564, 0.027) +
+          0.04 * g(y - 0.564, 0.031) +
           0.3 * g(y - 0.83, 0.045) +
           0.12 * g(a - 0.195, 0.015) * g(y - 0.519, 0.017);
       if (n.startsWith('braco')) {

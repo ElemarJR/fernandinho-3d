@@ -385,7 +385,7 @@ export const EXPRESSOES = {
     mouthFrown: 0.9,
     mouthLowerDown: 0.42,
     mouthUpperUp: 0.17,
-    olhar: [0, -9],
+    olhar: [0, -16],
     sobr: [0.081, 0.012],
     canto: -0.019,
     arcada: [0.86, -0.017],

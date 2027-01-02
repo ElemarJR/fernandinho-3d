@@ -192,6 +192,46 @@ function expressao(A, I, n, e) {
     A[i + 1] += 0.051 * (z - 0.073) * giro;
     A[i + 2] -= 0.051 * (y - 1.366) * giro;
   }
+  // A borda da boca acompanha o arco da bochecha, sem projetar os
+  // molares através da pele. A compressão é diferente em cada reação.
+  for (let i = 0; i < A.length; i += 3) {
+    const a = Math.abs(A[i]),
+      s = Math.sign(A[i]),
+      y = A[i + 1],
+      z = A[i + 2],
+      frente = S(0.094, 0.21, z);
+    if (riso && pele) {
+      const canto = g(a - 0.094, 0.032) * g(y - 1.262, 0.038) * S(0.138, 0.231, z);
+      const meio = 1.226 + 3.12 * a * a;
+      A[i + 1] += 0.01 * Math.tanh((y - meio) / 0.011) * canto;
+      A[i + 2] -= 0.009 * canto;
+      A[i + 1] += 0.013 * g(a - 0.144, 0.048) * g(y - 1.345, 0.056) * frente;
+      A[i + 2] += 0.013 * g(a - 0.147, 0.047) * g(y - 1.355, 0.052) * frente;
+      A[i + 2] -= 0.008 * g(a, 0.049) * g(y - 1.254, 0.015) * S(0.217, 0.288, z);
+    }
+    if (riso && dente) A[i] += s * 0.005 * S(0.068, 0.116, a) * S(0.253, 0.194, z);
+    if (e === 'susto' && pele) {
+      A[i] += s * 0.014 * g(a - 0.084, 0.05) * g(y - 1.083, 0.059) * frente;
+      A[i + 1] -= 0.019 * g(a - 0.108, 0.026) * g(y - 1.186, 0.052) * frente;
+      A[i + 1] += 0.011 * g(a - 0.06, 0.029) * g(y - 1.235, 0.039) * frente;
+    }
+    if (e === 'carregar' && pele) {
+      A[i + 2] += 0.008 * g(y - 1.248, 0.033) * g(a, 0.071) * frente;
+      A[i + 2] -= 0.008 * g(y - 1.215, 0.016) * g(a, 0.045) * frente;
+      A[i + 1] += 0.011 * g(y - 1.41, 0.032) * g(a - 0.107, 0.052) * frente * Math.tanh((y - 1.431) / 0.016);
+    }
+    if (e === 'choque' && pele) {
+      A[i + 2] += 0.012 * g(y - 1.064, 0.041) * g(a, 0.106) * frente;
+      A[i + 1] += 0.011 * g(y - 1.035, 0.052) * g(a, 0.153) * frente;
+      A[i + 1] += 0.021 * g(y - 1.354, 0.051) * g(a - 0.125, 0.052) * frente;
+      A[i + 2] += 0.012 * g(y - 1.161, 0.048) * g(a - 0.084, 0.034) * frente;
+    }
+    if (e === 'choque' && n === 'dentes_cima') A[i + 1] -= 0.012 * g(a, 0.074);
+    if (e === 'neutro' && pele) {
+      A[i + 1] -= 0.008 * g(a - 0.071, 0.067) * g(y - 1.134, 0.042) * frente;
+      A[i + 2] += 0.008 * g(a - 0.081, 0.048) * g(y - 1.137, 0.056) * frente;
+    }
+  }
   if (pele && e === 'choque')
     alisar(A, I, (i) => 0.95 * S(1.17, 1.1, A[3 * i + 1]) * S(0.062, 0.177, A[3 * i + 2]), 39, 0);
   if (pele && e === 'susto')
@@ -227,7 +267,7 @@ function expressao(A, I, n, e) {
         y = A[i + 1],
         z = A[i + 2];
       const w = S(0.217, 0.281, z) * S(1.235, 1.26, y) * S(1.466, 1.428, y) * S(0.084, 0.059, a);
-      if (w > 0) A[i + 2] += w * (profundidade(a, y) - z + 0.014 * g(y - 1.337, 0.024) * g(a - 0.051, 0.019));
+      if (w > 0) A[i + 2] += w * (profundidade(a, y) - z + 0.018 * g(y - 1.337, 0.029) * g(a - 0.051, 0.019));
       A[i + 2] += 0.024 * g(y - 1.354, 0.051) * g(a - 0.151, 0.056) * S(0.083, 0.191, z);
       A[i + 2] -= 0.018 * g(y - 1.19, 0.032) * g(a, 0.067) * S(0.214, 0.29, z);
       A[i + 1] -= (e === 'janelas' ? 0.003 : 0.015) * g(y - 1.215, 0.028) * g(a, 0.113) * S(0.22, 0.29, z);
@@ -242,6 +282,26 @@ function expressao(A, I, n, e) {
       42,
       -0.04,
     );
+  // Arredonda a borda livre do lábio sem alisar a superfície dos dentes.
+  if (pele && (riso || e === 'carregar')) {
+    const nivel = riso ? 1.254 : 1.226;
+    alisar(
+      A,
+      I,
+      (i) => 0.89 * g(A[3 * i + 1] - nivel, 0.024) * g(A[3 * i], 0.063) * S(0.21, 0.284, A[3 * i + 2]),
+      28,
+      0,
+    );
+    for (let i = 0; i < A.length; i += 3) {
+      const a = Math.abs(A[i]),
+        y = A[i + 1],
+        z = A[i + 2];
+      const w = S(0.201, 0.291, z) * g(a, 0.062);
+      A[i + 2] -= (riso ? 0.006 : 0.017) * w * g(y - nivel, 0.013);
+      A[i + 2] += 0.006 * w * g(y - nivel - 0.021, 0.016);
+      A[i + 1] += 0.005 * w * g(y - nivel, 0.014);
+    }
+  }
   if (riso)
     for (let i = 0; i < A.length; i += 3) {
       const y = A[i + 1],
