@@ -4,7 +4,7 @@ import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
 // A revisão do Fight que o site mostra. Trocar de versão começa por aqui.
-export const REVISAO = 'R47';
+export const REVISAO = 'R48';
 export const PASTA = `modelo/fight/${REVISAO.toLowerCase()}/`;
 
 // As cores vêm pintadas pela ficha. A luz da página dá volume sem lavar o tom.
@@ -33,15 +33,17 @@ export async function modelo(fight) {
   if (g.scene.userData.revisao !== REVISAO || g.scene.userData.luz !== 'Cycles')
     throw Error('Versão da arena incorreta');
   g.animations = await movimentos;
+  g.repouso=new Map();
   g.scene.traverse((o) => {
     if (o.isMesh) vestir(o.material);
+    if(o.isBone)g.repouso.set(o,[o.position.clone(),o.quaternion.clone()]);
   });
   return g;
 }
 
 export function expressao43(malhas, movimento, escolha, tempo) {
   const daPose = {
-    Carregar: 'susto',
+    Carregar: 'carregar',
     Atordoado: 'susto',
     Cair: 'choque',
     Janelas: 'janelas',
@@ -57,16 +59,19 @@ export function expressao43(malhas, movimento, escolha, tempo) {
       sorriso: escolha === 'sorriso' && movimento === 'Parado' ? { desafio: 1 } : {},
       neutra: { neutro: 1 },
       susto: { susto: 1 },
+      carregar: { carregar: 1 },
       surpresa: { susto: 1 },
       choque: { choque: 1, arrepio: 1 },
       piscar: { piscar: 1 },
-      defesa: { defesa: 0.38 },
-      bravo: { janelas: 0.56 },
-      janelas: { janelas: 0.56 },
+      defesa: { defesa: .93 },
+      bravo: { janelas: .86 },
+      janelas: { janelas: .86 },
       boca: { choque: 0.82 },
       o: { susto: 0.68 },
       falar: { susto: 0.24 + 0.22 * Math.sin(tempo * 19) },
     }[nome] || {};
-  for (const o of malhas)
+  for (const o of malhas) {
+    if(o.material?.name==='cabecaR48') o.material.map.offset.x=nome==='neutra'?.5:0;
     for (const [k, i] of Object.entries(o.morphTargetDictionary)) o.morphTargetInfluences[i] = pesos[k] || 0;
+  }
 }

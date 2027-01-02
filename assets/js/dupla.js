@@ -1,6 +1,7 @@
-import { notebookAnimado, defesa43 } from '../../modelo/fight/r43/notebook.js?v=estudio43f';
+import { contatos } from './contato.js?v=r48';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r48/notebook.js?v=r48';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r47';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r48';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -26,13 +27,13 @@ const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.01, 20);
 // A escultura e a Arena usam as mesmas luzes.
 function luzes(fight) {
   const luz = new T.DirectionalLight(0xfff0dc, fight ? 2.33 : 1.55);
-  luz.position.set(fight ? -2.3 : -2, 4, 4);
+  luz.position.set(fight ? 2.25 : -2, 4, 4);
   const recorte = new T.DirectionalLight(0xa6cfff, 2.1);
   recorte.position.set(2, 3, -3);
   const lista = [luz, recorte, new T.AmbientLight(0xffffff, fight ? 1.85 : 2.28)];
   if (fight) {
     const lateral = new T.DirectionalLight(0xf9e2d7, 0.72);
-    lateral.position.set(4, 1.2, 1.8);
+    lateral.position.set(-4, 1.2, 1.8);
     lista.push(lateral);
   }
   return lista;
@@ -68,11 +69,13 @@ async function carregar(fight) {
   });
   mao.add(arma.scene);
   const pegada = fight && defesa43(T, g, arma.scene.getObjectByName('laptop'));
+  const apoio=fight ? contatos(g,arma.scene.getObjectByName('laptop')):null;
   const corpo = new T.AnimationMixer(g.scene),
     acessorio = new T.AnimationMixer(arma.scene);
   const repouso = rostos.map((o) => o.morphTargetInfluences.slice());
   let acao, objeto;
   function pose(n = controle('gesto').value) {
+    apoio?.restaurar();
     corpo.stopAllAction();
     acessorio.stopAllAction();
     // Os clipes sem curvas faciais também precisam descartar a expressão anterior.
@@ -91,6 +94,7 @@ async function carregar(fight) {
   const baseCabeca = new T.Quaternion();
   let inclinada = false;
   function quadro(t) {
+    apoio?.restaurar();
     if (inclinada) cabeca.quaternion.copy(baseCabeca);
     inclinada = false;
     const fase = t % 1;
@@ -100,6 +104,7 @@ async function carregar(fight) {
       objeto.time = fase * objeto.getClip().duration;
       acessorio.update(0);
     }
+    apoio?.aplicar(controle('gesto').value,fase);
     if (pegada) pegada(controle('gesto').value === 'Defender');
     const expr = estudio ? '' : controle('humor').value;
     if (cabeca && fight && ['susto', 'choque', 'sorriso'].includes(expr) && controle('gesto').value === 'Parado') {
@@ -107,7 +112,7 @@ async function carregar(fight) {
       if (expr === 'sorriso') {
         cabeca.rotateX(0.196);
         cabeca.rotateZ(0.065);
-      } else cabeca.rotateX(expr === 'choque' ? -0.556 : -0.166);
+      } else cabeca.rotateX(expr === 'choque' ? -0.659 : -0.263);
       inclinada = true;
     }
     if (fight) return expressao43(rostos, controle('gesto').value, expr, acao.time);
@@ -336,7 +341,8 @@ function pintar(agora) {
     const v = rosto
       ? Math.max(0.565, (0.55 * h) / w) * (choque ? 1.21 : 1)
       : Math.max(salto ? 1.78 : 1.16, (0.68 * h) / w);
-    camera.top = (v * k) / zoom;
+    const retratoNeutro = rosto && d === dados[1] && !estudio && controle('humor').value === 'neutra';
+    camera.top = (v * k) / (zoom * (retratoNeutro ? 0.93 : 1));
     camera.bottom = -camera.top;
     camera.right = (camera.top * w) / h;
     camera.left = -camera.right;
@@ -362,7 +368,7 @@ controle('pausa').onclick = () => {
 controle('gesto').onchange = () => {
   tempo = 0;
   dados.forEach((d) => d.pose());
-  rodando = true;
+  rodando = controle('gesto').value !== 'Parado';
   pausar();
 };
 controle('humor').onchange = () => {

@@ -79,31 +79,31 @@ export function raio(d) {
 }
 // linha do cabelo, do meio da franja para a esquerda dele (x+), por trás, e de volta. [x, y, z, rente]: rente = 1 cola na pele, 0 fica solto
 const LADO = [
-  [0.216, 1.688, 0.05, 0.9],
-  [0.222, 1.625, 0.049, 1],
-  [0.226, 1.545, 0.05, 1],
-  [0.228, 1.465, 0.036, 1],
-  [0.228, 1.368, 0.036, 1],
-  [0.217, 1.378, 0.023, 1],
-  [0.224, 1.407, -0.026, 1],
+  [0.211, 1.631, 0.124, 0.9],
+  [0.215, 1.605, 0.145, 1],
+  [0.225, 1.562, 0.149, 1],
+  [0.235, 1.47, 0.128, 1],
+  [0.238, 1.366, 0.132, 1],
+  [0.237, 1.37, 0.02, 1],
+  [0.228, 1.392, -0.016, 1],
   [0.226, 1.42, -0.066, 1],
   [0.222, 1.443, -0.108, 1],
   [0.214, 1.4, -0.118, 1],
   [0.205, 1.33, -0.122, 1],
   [0.185, 1.27, -0.122, 0.7],
   [0.15, 1.225, -0.122, 0.45],
-  [0.075, 1.19, -0.128, 0.35],
+  [0.075, 1.149, -0.123, 0.71],
 ];
 const BORDA = [
   [0, 1.624, 0.3, 0],
   [0.045, 1.607, 0.3, 0],
   [0.085, 1.601, 0.29, 0],
-  [0.12, 1.612, 0.27, 0],
-  [0.152, 1.649, 0.24, 0],
-  [0.184, 1.678, 0.17, 0.2],
-  [0.206, 1.694, 0.105, 0.6],
+  [0.12, 1.615, 0.286, 0],
+  [0.152, 1.639, 0.263, 0],
+  [0.184, 1.644, 0.206, 0.2],
+  [0.201, 1.643, 0.152, 0.6],
   ...LADO,
-  [0, 1.18, -0.13, 0.3],
+  [0, 1.132, -0.123, 0.86],
   ...LADO.slice()
     .reverse()
     .map(([x, y, z, r]) => [-x, y, z, r]),
@@ -204,40 +204,40 @@ export function chamas(pele) {
     A = [],
     UV = [],
     I = [],
-    NS = 18,
-    L = 10,
+    NS = 32,
+    L = 16,
     alea = (n) => {
       const x = Math.sin(n * 127.1 + 3.7) * 43758.5453;
       return x - Math.floor(x);
     };
   let c = 0;
-  for (let i = 0; i < 88; i++) {
-    const y = 1 - ((i + 0.5) / 88) * 1.78,
+  for (let i = 0; i < 118; i++) {
+    const y = 1 - ((i + 0.5) / 118) * 1.78,
       h = Math.sqrt(1 - y * y),
       a = i * 2.39996 + alea(i) * 0.3,
       d = uni([Math.sin(a) * h, y, Math.cos(a) * h]),
       z = (Math.abs(Math.atan2(d[0], d[2])) * 180) / Math.PI,
       e = (Math.asin(d[1]) * 180) / Math.PI;
-    if ((z < 62 && e < 33 - (z > 45 ? 6 : 0)) || (z < 118 && e < -2 + (z < 78 ? 12 : 0)) || e < -50) continue; // nem na testa, nem na orelha
+    if ((z < 62 && e < 33 - (z > 45 ? 6 : 0)) || (z < 118 && e < -2 + (z < 78 ? 12 : 0)) || e < -15) continue; // nem na testa, nem na orelha
     const r = Math.max(pele(d) + 0.01, raio(d) * 0.9),
       raizP = som(C, d, r),
-      sai = uni([d[0] * 1.0, d[1] * 0.95 + 0.2, d[2] * 0.9 - 0.3 + (z < 40 ? 0.12 : 0)]),
+      sai = uni([d[0] * 1.0, d[1] * 0.95 + 0.31, d[2] * 0.9 - 0.3 + (z < 40 ? 0.12 : 0)]),
       lado = uni([sai[2], 0.25 * (alea(i + 9) - 0.5), -sai[0]]),
       up = uni([
         sai[1] * lado[2] - sai[2] * lado[1],
         sai[2] * lado[0] - sai[0] * lado[2],
         sai[0] * lado[1] - sai[1] * lado[0],
       ]);
-    const comp = 0.235 + 0.1 * alea(i + 1) + 0.05 * Math.max(0, d[1]),
-      onda = (0.036 + 0.02 * alea(i + 2)) * (alea(i + 3) > 0.5 ? 1 : -1),
+    const comp = 0.147 + 0.117 * alea(i + 1) + 0.05 * Math.max(0, d[1]),
+      onda = (0.024 + 0.017 * alea(i + 2)) * (alea(i + 3) > 0.5 ? 1 : -1),
       f0 = alea(i + 4) * 1.4,
-      larg = 0.064 + 0.022 * alea(i + 5),
+      larg = 0.045 + 0.026 * alea(i + 5),
       base = P.length / 3,
       u0 = (((Math.atan2(d[0], d[2]) / (2 * Math.PI)) % 1) + 1) % 1,
       eixo = (t) => {
-        const w = onda * Math.sin(f0 + t * 6.6) * S(0, 0.45, t) * (0.7 + 0.6 * t),
+        const w = onda * Math.sin(f0 + t * 7.96) * S(0, 0.45, t) * (0.7 + 0.6 * t),
           q = onda * 0.7 * Math.cos(f0 + t * 5.2) * S(0, 0.5, t);
-        return som(som(som(raizP, sai, comp * t), lado, w), up, q + 0.05 * t * t);
+        return som(som(som(raizP, sai, comp * t), lado, w), up, q + 0.028 * t * t);
       };
     for (let s = 0; s <= NS; s++) {
       const t = s / NS,
@@ -247,20 +247,20 @@ export function chamas(pele) {
         n2 = [T[1] * n1[2] - T[2] * n1[1], T[2] * n1[0] - T[0] * n1[2], T[0] * n1[1] - T[1] * n1[0]],
         g =
           larg *
-            mix(0.55, 1, S(0, 0.34, t)) *
-            (0.95 + 0.25 * Math.sin(Math.min(1, t * 1.7) * Math.PI)) *
-            (1 - t ** 1.7) ** 0.9 *
+            mix(1.22, .85, S(0, 0.63, t)) *
+            (0.95 + 0.315 * Math.sin(Math.min(1, t * 1.7) * Math.PI)) *
+            (1 - t ** 1.41) ** 0.9 *
             (1 - 0.3 * S(0.5, 1, t)) +
           0.0006;
       for (let k = 0; k <= L; k++) {
         const w = (k / L) * 2 * Math.PI,
-          o = som(som(p, n1, Math.cos(w) * g), n2, Math.sin(w) * g * 0.62),
+          o = som(som(p, n1, Math.cos(w) * g), n2, Math.sin(w) * g * .33*(.91+.09*Math.cos(7*w))),
           dentro = som(C, d, r * 0.8);
         P.push(...som(dentro, sub(o, dentro), 0.02));
         A.push(...o);
         UV.push(
-          u0 + 0.018 * Math.cos(w) + (0.004 * k) / L,
-          limita(0.62 - 0.44 * t + 0.03 * Math.sin(w), 0.02, 0.98),
+          u0 + 0.045 * Math.cos(w) + (0.004 * k) / L,
+          limita(0.63 - 0.49 * t + 0.03 * Math.sin(w), 0.02, 0.98),
         );
       }
     }
@@ -286,7 +286,7 @@ export function risca(P) {
     const t = S(-0.12, 0.06, z);
     const raiz = g(x + 0.132, 0.048) * S(1.66, 1.82, y);
     const lateral = g(x + 0.206, 0.062) * g(y - 1.761, 0.083);
-    P[i + 1] -= t * (0.027 * raiz + 0.015 * lateral);
+    P[i + 1] -= t * (0.052 * raiz + 0.036 * lateral);
     P[i + 1] += 0.014 * t * g(x - 0.149, 0.039) * g(y - 1.625, 0.031);
     P[i + 1] -= 0.015 * g(y - 1.704, 0.047) * g(x + 0.192, 0.044) * S(0.067, 0.153, z);
     const curva = x + 0.141 - 0.21 * (y - 1.717);
@@ -299,6 +299,8 @@ export function risca(P) {
     const fim = S(1.49, 1.39, y) * S(0.15, 0.202, a);
     P[i + 1] += fim * 0.016 * S(0.225, 0.253, a);
     P[i + 2] -= fim * 0.024 * S(1.435, 1.39, y);
+    P[i]*=1+.066*S(.036,-.21,z)*S(1.349,1.54,y)-.049*g(y-1.76,.084)*S(-.09,-.213,x);
+    P[i+2]+=.038*g(y-1.17,.044)*g(z+.16,.096);
     P[i] *= 1 - 0.021 * g(y - 1.616, 0.104) * S(0.178, 0.27, a);
   }
 }

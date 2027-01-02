@@ -31,7 +31,7 @@ export function forma(P, estado) {
       P[i + 2] += S(0.047, 0.116, z) * S(1.099, 1.029, y) * (0.019 - 0.031 * S(0.01, 0.092, a));
     }
     if (z < -0.06) continue;
-    if (a > 0.038 && a < 0.19 && y > 1.36 && y < 1.52 && !['piscar', 'choque', 'susto'].includes(estado)) {
+    if (a > 0.038 && a < 0.19 && y > 1.36 && y < 1.52 && !['piscar', 'choque', 'susto','carregar'].includes(estado)) {
       const t = (a - 0.075) * 100,
         inf = linha(neutra ? infRep : borda, t),
         sup = linha(neutra ? supRep : superior, t);
@@ -44,7 +44,7 @@ export function forma(P, estado) {
       const w = S(inf + 0.0005, sup - 0.0005, y);
       const dy = mix(alvoInf - inf, alvoSup - sup, w);
       P[i + 1] += dy * k * S(0.044, 0.006, Math.abs(y - mix(inf, sup, w)));
-      P[i + 2] += k * (0.0035 * bell(y - inf + 0.009, 0.008) - 0.002 * bell(y - inf + 0.019, 0.005));
+      P[i + 2] += k * (0.0012 * bell(y - inf + 0.009, 0.008) - 0.0005 * bell(y - inf + 0.019, 0.005));
     }
 
     // Arredondar o queixo e unir a transição com a mandíbula.
@@ -63,7 +63,7 @@ export function forma(P, estado) {
     P[i + 2] +=
       0.002 * bell(a, 0.035) * bell(y - 1.323, 0.023) * nariz +
       nariz * (0.008 * bell(a - 0.05, 0.021) * bell(y - 1.335, 0.024) + 0.0005 * bell(a, 0.028));
-    P[i + 2] += 0.013 * bell(a - 0.145, 0.043) * bell(y - 1.347 + 0.36 * (a - 0.109), 0.019) * S(0.156, 0.219, z);
+    P[i + 2] += 0.006 * bell(a - 0.145, 0.043) * bell(y - 1.347 + 0.36 * (a - 0.109), 0.019) * S(0.156, 0.219, z);
     P[i + 2] -= 0.011 * bell(a, 0.126) * bell(y - 1.125, 0.055) * S(0.174, 0.252, z) * S(1.195, 1.147, y);
     if (neutra) {
       const zona = S(0.163, 0.245, z) * S(0.183, 0.088, a) * S(1.16, 1.212, y) * S(1.38, 1.302, y);
@@ -150,8 +150,8 @@ export function expressar(cab, DX, I) {
         const t = S(0.18, 0.235, z) * S(0.156, 0.102, a) * S(1.326, 1.273, y) * S(1.166, 1.21, y);
         const linea = 1.244 + 0.94 * a * a,
           dist = y - linea;
-        Q[j + 1] -= 0.61 * t * dist * bell(dist, 0.012);
-        Q[j + 2] = mix(z, 0.287 - 3.4 * a * a + 0.003 * bell(dist, 0.011), 0.71 * t);
+        Q[j + 1] -= 0.82 * t * dist * bell(dist, 0.012);
+        Q[j + 2] = mix(z, 0.287 - 3.4 * a * a + 0.003 * bell(dist, 0.011), 0.91 * t);
       }
     }
     for (let i = 0; i < D.length; i++) D[i] = Q[i] - P[i];
@@ -170,44 +170,44 @@ export function pele(c, p) {
   const oclusao = bell(y - 1.44 - 0.29 * a, 0.019) * bell(a - 0.075, 0.077);
   const janela = S(1.36, 1.403, y) * S(1.45, 1.43, y) * olho;
   const sombra =
-    0.31 * raiz +
-    0.065 * entre +
-    0.3 * oclusao +
-    olho * (0.17 * bell(d + 0.017, 0.0035) - 0.074 * bell(d + 0.008, 0.006) + 0.12 * bell(d, 0.004));
+    0.12 * raiz +
+    0.005 * entre +
+    0.18 * oclusao +
+    olho * (0.05 * bell(d + 0.017, 0.0035) - 0.074 * bell(d + 0.008, 0.006) + 0.07 * bell(d, 0.004));
   const ponta = bell(a - 0.052, 0.022) * bell(y - 1.325, 0.012);
   const asa = bell(a - 0.062, 0.011) * bell(y - 1.343, 0.017);
   const sulco = bell(a - 0.128, 0.011) * bell(y - 1.296, 0.011);
   const bordaLabio = 1.252 + 2.48 * a * a;
   const lab = linha(inferior, a * 100) + 0.003;
   const peso = S(0.144, 0.122, a) * S(0.161, 0.219, z);
-  const dente = peso * (0.48 * bell(y - bordaLabio, 0.005) + 0.24 * bell(y - lab, 0.004));
+  const dente = peso * (0.69 * bell(y - bordaLabio, 0.005) + 0.24 * bell(y - lab, 0.004));
   const labioInf = peso * bell(y - lab + 0.01, 0.009);
   const tom = [240, 168, 141];
   const maça = bell(a - 0.131, 0.052) * bell(y - 1.326, 0.046);
   return c.map((v, j) => {
-    const cor = mix(v, tom[j], 0.88 * maça + 0.24 * bell(a, 0.05) * bell(y - 1.276, 0.032));
+    const cor = mix(v, tom[j], 0.35 * maça + 0.24 * bell(a, 0.05) * bell(y - 1.276, 0.032));
     const ruga = bell(y - 1.412 + 0.15 * (a - 0.16), 0.003) * bell(a - 0.173, 0.018);
     const grad =
       0.045 * bell(y - 1.325 + 3.6 * (a - 0.094) ** 2, 0.01) * bell(a - 0.115, 0.026) +
-      0.093 * ruga +
-      0.38 * bell(a - 0.04, 0.014) * bell(y - 1.309, 0.007) +
+      0.182 * ruga +
+      0.56 * bell(a - 0.041, 0.014) * bell(y - 1.309, 0.006) +
       0.025 * ponta +
       0.05 * asa +
-      0.084 * bell(y - 1.3, 0.018) * bell(a, 0.046) +
-      0.39 * sulco +
+      0.024 * bell(y - 1.3, 0.018) * bell(a, 0.046) +
+      0.23 * sulco +
       0.09 * peso * bell(y - lab + 0.029, 0.01);
-    const valor = mix(cor, [228, 126, 108][j], 0.49 * labioInf);
+    const valor = mix(cor, [228, 126, 108][j], 0.26 * labioInf);
     const luz =
       S(0.03, 0.18, z) *
       (0.052 * bell(y - 1.303, 0.012) * bell(a, 0.024) +
-        0.115 * bell(y - 1.289, 0.015) * bell(a, 0.05) +
+        -0.063 * bell(y - 1.289, 0.015) * bell(a, 0.05) +
         0.16 * bell(y - 1.6 - 1.95 * (x - 0.07) ** 2, 0.019) * bell(x - 0.069, 0.096) +
-        0.091 * bell(y - 1.082, 0.069));
+        -0.033 * bell(y - 1.082, 0.069));
     return (
       (1 - luz) *
       mix(valor, [245, 170, 138][j], janela * 0.45) *
       (1 - (sombra + grad + dente) * [0.78, 1.13, 1.2][j]) *
-      [0.982, 0.993, 1.035][j]
+      [0.997, 0.991, 0.987][j]
     );
   });
 }

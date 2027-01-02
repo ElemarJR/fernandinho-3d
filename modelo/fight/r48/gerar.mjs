@@ -1,5 +1,5 @@
-// Gera a R47: o modelo Original levado às proporções e ao rosto da ficha Fight. Não precisa do Blender.
-// Uso, na raiz do eximia-fight: node personagens/fernandinho-3d/modelo/fight/r47/gerar.mjs
+// Gera a R48: o modelo Original levado às proporções e ao rosto da ficha Fight. Não precisa do Blender.
+// Uso, na raiz do eximia-fight: node personagens/fernandinho-3d/modelo/fight/r48/gerar.mjs
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -8,7 +8,8 @@ import { alisar, mirar } from './deforma.mjs';
 import { moldar, SORRISO, EXPRESSOES } from './rosto.mjs';
 import { foto, pontos, vazar, mistura, VISTA } from './pintura.mjs';
 import { SOBR, sobrancelha, dentes, lingua, pintaOlho, OLHO } from './pecas.mjs';
-import { curva, uni, sub, tam } from './base.mjs';
+import { tingir } from "./repouso.mjs";
+import { ale, curva, uni, sub, tam } from './base.mjs';
 import * as cb from './cabelo.mjs';
 import * as cp from './corpo.mjs';
 const aqui = path.dirname(fileURLToPath(import.meta.url)),
@@ -100,7 +101,7 @@ const nova = (nome, g, mat, joint = 'Head') => {
     .setAttribute('NORMAL', dado('VEC3', g.N ?? normais(g.P, g.I)))
     .setAttribute('JOINTS_0', dado('VEC4', J))
     .setAttribute('WEIGHTS_0', dado('VEC4', W));
-  if (g.C) p.setAttribute('COLOR_0', dado('VEC3', g.C));
+  if (g.C) p.setAttribute('COLOR_0', dado(g.C.length===g.P.length/3*4?'VEC4':'VEC3', g.C));
   if (g.UV) p.setAttribute('TEXCOORD_0', dado('VEC2', g.UV));
   if (g.alvos) porAlvos(p, g.alvos);
   const q = doc.createNode(nome).setMesh(doc.createMesh(nome).addPrimitive(p)).setSkin(pele);
@@ -251,23 +252,10 @@ comAlvos('cabeca', DX.cabeca, true);
 for (const n of ['olho_D', 'olho_E']) {
   for (const e of ['choque', 'piscar']) {
     const d = DX[n][e];
-    for (let i = 2; i < d.length; i += 3) d[i] -= 0.009;
+    for (let i = 2; i < d.length; i += 3) d[i] -= 0.029;
   }
   trocar(n, passar(misto(n, SORRISO)));
   comAlvos(n, DX[n]);
-}
-for (const n of ['orelha_D', 'orelha_E']) {
-  const s = n === 'orelha_E' ? 1 : -1,
-    P = misto(n, {});
-  for (let i = 0; i < P.length; i += 3) {
-    const x = P[i] * s,
-      y = P[i + 1],
-      z = P[i + 2];
-    P[i] = s * (mix(0.196, 0.276, (x - 0.126) / 0.086) - 0.007 * S(1.38, 1.29, y) + 0.003 * S(1.401, 1.443, y));
-    P[i + 1] = mix(1.271, 1.44, (y - 1.29) / 0.146);
-    P[i + 2] = mix(-0.141, -0.014, (z + 0.116) / 0.106);
-  }
-  trocar(n, P);
 }
 for (const n of ['dentes', 'gengiva']) no(n).dispose();
 const vista = mirar(cab, Icab),
@@ -300,11 +288,6 @@ const lado = foto(ficha, 'lado', (z, v, c) => {
   if (z > 0.17 && v > 1.205 && v < 1.315) return false;
   return !((v > 1.33 && z < 0.08) || v > 1.5) || !castanho(c);
 });
-const orelha = foto(
-  ficha,
-  'lado',
-  (z, v, c) => !fundo(c) && z < -0.03 && z > -0.17 && v > 1.24 && v < 1.442 && !(castanho(c) && c[0] < 135),
-);
 const BASE = [240, 167, 134],
   n1024 = 1536;
 {
@@ -315,6 +298,11 @@ const BASE = [240, 167, 134],
     UV = prim('cabeca').getAttribute('TEXCOORD_0').getArray(),
     N = prim('cabeca').getAttribute('NORMAL').getArray(),
     velha = await bruto(path.join(aqui, '../../montagem/tex_head.png'));
+  // O segundo quadrante UV guarda a pele em repouso, sem os vincos de ataque.
+  const ref=await bruto(path.join(aqui,'../expressoes.png'));
+  const R=cab.map((v,i)=>v+DX.cabeca.neutro[i]);
+  ajustar(R,'cabeca','neutro');
+  const repouso=new Float32Array(T.length);
   // mapa do que se vê de frente, para separar o que está atrás do lábio e dentro do nariz
   const G = 400,
     Z = new Float32Array(G * G).fill(-9),
@@ -348,18 +336,21 @@ const BASE = [240, 167, 134],
     let c = l;
     if (p[2] < -0.02) c = mistura(c, [226, 150, 116], S(-0.02, -0.12, p[2]));
     if (fr) c = mistura(c, fr, kf);
-    c = mistura(c, BASE, 0.23);
+    c = mistura(c, BASE, 0.17);
+    if(p[2]>.17 && p[1]<1.34 && p[1]>1.24)
+      c=mistura(c,[242,164,134],.62*S(.235,.31,p[2])*S(1.335,1.29,p[1])*S(1.247,1.273,p[1]));
+
     c = mistura(
       c,
       [172, 94, 77],
-      0.68 * S(0.246, 0.283, p[2]) * Math.exp(-(((p[1] - 1.3 - 3.8 * ax * ax) / 0.01) ** 2 + (ax / 0.047) ** 2)),
+      0.16 * S(0.246, 0.283, p[2]) * Math.exp(-(((p[1] - 1.3 - 3.8 * ax * ax) / 0.01) ** 2 + (ax / 0.047) ** 2)),
     );
     c = mistura(
       c,
       [232, 155, 131],
       0.7 * S(0.066, 0.14, ax) * S(1.268, 1.172, p[1]) * S(1.085, 1.136, p[1]) * S(0.05, 0.19, p[2]),
     );
-    if (p[1] < 1.16) c = mistura(c, [168, 98, 78], S(1.16, 1.048, p[1]) * S(0.306, 0.108, p[2])); // pescoço na sombra do queixo
+    if (p[1] < 1.16) c = mistura(c, [214, 137, 97], S(1.16, 1.048, p[1]) * S(0.306, 0.108, p[2])); // pescoço na sombra do queixo
     if (ax < 0.13 && p[2] > 0.17) {
       const q = boca(ax),
         d = p[1] > (q[0] + q[1]) / 2 ? p[1] - q[1] : q[0] - p[1];
@@ -373,65 +364,43 @@ const BASE = [240, 167, 134],
     if (b && p[1] > b[0] - 0.02 && p[1] < b[1] + 0.012 && p[2] > 0.13)
       c = mistura(c, [96, 30, 30], S(0.01, 0.03, tapado));
     if (ax < 0.07 && p[1] > 1.295 && p[1] < 1.345 && p[2] > 0.25)
-      c = mistura(c, [112, 52, 38], 0.04 * S(0.006, 0.024, tapado)); // narina
+      c = mistura(c, [112, 52, 38], 0.53 * S(0.002, 0.019, tapado)); // narina
     const ui = x / W,
       vi = y / H;
     if (ui > 0.622 && vi < 0.31 && ui < 0.73) {
       const j = 3 * (Math.floor(vi * velha.H) * velha.W + Math.floor(ui * velha.W));
       c = [velha.d[j], velha.d[j + 1], velha.d[j + 2]];
     }
-    T.set(corPele(c, p), 3 * i);
+    const grao=9*(ale(i)-.5);
+    const cor=corPele(c,p).map(v=>v+grao);
+    T.set(cor,3*i);
+    repouso.set(tingir(ref,cor,de(R),grao),3*i);
   });
+  vazar(repouso,cheio.slice(),W,H);
   vazar(T, cheio, W, H);
+  const atlas=new Uint8Array(2*T.length);
+  for(let i=0;i<T.length;i++){
+   const j=i+Math.floor(i/(W*3))*W*3;
+   atlas[j]=limita(T[i],0,255);
+   atlas[j+W*3]=limita(repouso[i],0,255);
+  }
+  for(let i=0;i<UV.length;i+=2)UV[i]*=.5;
   prim('cabeca').setMaterial(
     material(
-      'cabecaR47',
+      'cabecaR48',
       await textura(
-        'Pele',
-        T.map((v) => limita(v, 0, 255)),
-        W,
-        H,
+        'Pele',atlas,2*W,H,94,
       ),
     ),
   );
 }
-for (const n of ['orelha_D', 'orelha_E']) {
-  const W = 256,
-    H = 256,
-    T = new Float32Array(W * H * 3),
-    cheio = new Uint8Array(W * H),
-    p = prim(n),
-    UV = p.getAttribute('TEXCOORD_0').getArray(),
-    P = p.getAttribute('POSITION').getArray(),
-    I = p.getIndices().getArray();
-  pontos(UV, I, W, H, (x, y, t, w) => {
-    const z = w.reduce((s, q, j) => s + q * P[3 * I[t + j] + 2], 0),
-      v = w.reduce((s, q, j) => s + q * P[3 * I[t + j] + 1], 0),
-      i = y * W + x;
-    cheio[i] = 1;
-    T.set(
-      mistura(orelha(z, v) || BASE, BASE, 0.33).map(
-        (a) => a * (1 - 0.34 * Math.exp(-(((v - 1.36) / 0.032) ** 2 + ((z + 0.049) / 0.018) ** 2))),
-      ),
-      3 * i,
-    );
-  });
-  vazar(T, cheio, W, H);
-  p.setMaterial(
-    material(
-      n + 'R47',
-      await textura(
-        n,
-        T.map((v) => limita(v, 0, 255)),
-        W,
-        H,
-      ),
-    ),
-  );
+import {auricula} from './orelha.mjs';
+for(const [n,s] of [['orelha_E',1],['orelha_D',-1]]){
+ no(n).dispose();
+ nova(n,auricula(s),material(n+'R48',null,[255,255,255]));
 }
-
 // ---------------------------------------------------------------- olhos, sobrancelhas e dentes
-const iris = material('olhoR47', await textura('Iris', pintaOlho(512), 512, 512, 92));
+const iris = material('olhoR48', await textura('Iris', pintaOlho(512), 512, 512, 92));
 for (const n of ['olho_D', 'olho_E']) {
   const s = n === 'olho_E' ? 1 : -1,
     p = prim(n),
@@ -446,7 +415,7 @@ for (const n of ['olho_D', 'olho_E']) {
 }
 import { palpebra } from './palpebras.mjs';
 no('cilios').dispose();
-const tomPalpebra = material('palpebraR47', null, [207, 134, 111]);
+const tomPalpebra = material('palpebraR48', null, [207, 134, 111]);
 for (const lado of ['D', 'E']) {
   const n = 'olho_' + lado;
   nova(
@@ -463,7 +432,7 @@ for (const lado of ['D', 'E']) {
     tomPalpebra,
   );
 }
-const pelo = material('sobrancelhaR47', null, [203, 146, 111]); // a sobrancelha é refeita sobre a pele de cada expressão
+const pelo = material('sobrancelhaR48', null, [203, 146, 111]).setAlphaMode("BLEND"); // a sobrancelha é refeita sobre a pele de cada expressão
 const junto = (lado) => {
   const g = sobrancelha(lado, toca),
     al = {};
@@ -479,7 +448,7 @@ const junto = (lado) => {
 };
 nova('sobrancelha_E', junto(1), pelo);
 nova('sobrancelha_D', junto(-1), pelo);
-const marfim = material('dentesR47', null, [232, 226, 219]);
+const marfim = material('dentesR48', null, [232, 226, 219]);
 // a fileira de baixo gira com a mandíbula: o ângulo vem do lábio de baixo. Com a boca quase fechada, as duas recuam
 {
   let li = 0,
@@ -493,7 +462,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
   }
   const eixo = [0, 1.33, -0.02],
     raioL = cab[li + 2] - eixo[2],
-    gira = (g, baixo) => {
+    gira = (g, baixo, lingua=false) => {
       const al = {};
       for (const [e, D] of Object.entries(DX.cabeca)) {
         const q = EXPRESSOES[e].jawOpen ?? 0,
@@ -507,7 +476,16 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
           const [lx, rz] = EXPRESSOES[e].arcada ?? [1, 0];
           P[i] = g.P[i] * (lx - 1);
           P[i + 2] += rz;
-          if (EXPRESSOES[e].canto) P[i + 1] -= 2.6 * g.P[i] ** 2;
+          if (e==='susto'||e==='carregar'){
+            const a=Math.abs(g.P[i]),b=e==='carregar';
+            P[i+1]+=(baixo?.034:-.003)-(baixo?2.8:3.3)*a*a;
+            if(baixo)P[i+2]+=b?.005:.022;
+            if(b) P[i+1]+=baixo?-.014:.003;
+          }
+          if(e==='choque'){
+            P[i+1]+=(baixo?.024:.003)-1.6*g.P[i]**2;
+            P[i+2]+=lingua?.092:baixo?.052:-.009;
+          }
         }
         al[e] = { P };
       }
@@ -515,7 +493,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     };
   nova('dentes_cima', gira(dentes(true), false), marfim);
   nova('dentes_baixo', gira(dentes(false), true), marfim);
-  nova('lingua', gira(lingua(), true), material('linguaR47', null, [196, 92, 88]));
+  nova('lingua', gira(lingua(), true,true), material('linguaR48', null, [196, 92, 88]));
 }
 // ---------------------------------------------------------------- cabelo
 {
@@ -586,7 +564,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
       (z, v, c) =>
         pelo(c) &&
         v > 1.15 &&
-        (z < 0.05 || v > 1.6) &&
+        (z < 0.14 || v > 1.58) &&
         (v > 1.44 || z < -0.17 || z > -0.02 || v < 1.24) &&
         (z < -0.125 || v > 1.35),
     ),
@@ -616,7 +594,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
         Math.abs(z) +
         45 *
           (1 - S(1.66, 1.73, p[1])) *
-          S(0.165, 0.205, Math.abs(p[0])) *
+          S(0.137, 0.236, Math.abs(p[0])) *
           (Math.abs(z) < 75 ? 1 : 0) *
           (1 - S(60, 75, Math.abs(z))),
       s = [0, 0, 0];
@@ -659,7 +637,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
         c = cor(pos);
       // A franja é uma superfície contínua. Usar a mesma projeção nos dois lados da risca.
       const [px, py, pz] = pos,
-        alpha = S(-0.091, 0.125, pz) * S(1.35, 1.48, py);
+        alpha = S(-0.039, 0.235, pz)*S(.293,.168,Math.abs(px)) * S(1.35, 1.48, py);
       const u = px * 0.989,
         v = py + 0.002;
       const f0 = vf(u, v),
@@ -683,6 +661,15 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
         for (let j = 0; j < 3; j++)
           c[j] = mix(c[j], cor[j] + fibra, 0.91 * peso * alpha * S(0.301, 0.211, Math.abs(px)));
       }
+      const lado=S(.11,-.071,pz),nuca=S(-.13,-.245,pz);
+      const caminho=py+.55*pz+.2*Math.sin(pz*5+py*3.5)+.1*Math.cos(px*12);
+      const ondaN=px+.17*Math.sin(py*6+px*3.7);
+      const luzFio=(q)=>.045*Math.sin(1640*q+2*Math.sin(195*q))+.05*Math.sin(721*q)+.036*Math.cos(382*q);
+      const t=py-.49*pz+.41*pz*pz;
+      const riscas=.115*Math.sin(115*t+1.02*Math.sin(t*29))+.041*Math.sin(291*t+4*Math.sin(15*t))+.054*Math.cos(745*t);
+      const brilho=S(.117,.232,Math.abs(px))*S(1.802,1.64,py)*S(.219,.107,pz);
+      const mult=1+.48*brilho*riscas+.67*lado*mix(luzFio(caminho),luzFio(ondaN),nuca)+.072*nuca*Math.sin(ondaN*173);
+      for(let j=0;j<3;j++) c[j]*=mult;
       c[1] = Math.max(c[1], c[0] * 0.565);
       c[2] = Math.min(Math.max(c[2], c[0] * 0.37), c[1] * 0.83);
       T.set(c, 3 * (y * W + x));
@@ -795,7 +782,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     'cabelo',
     { P: P2, I: I2, N: junta(NN, nCh), UV: junta(h.UV, ch.UV), alvos: { arrepio: { P: aP } } },
     material(
-      'cabeloR47',
+      'cabeloR48',
       await textura(
         'Cabelo',
         T.map((v) => limita(v, 0, 255)),
@@ -806,6 +793,8 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     ),
   );
 }
+import { mechas } from './mechas.mjs';
+nova('ondas',mechas(ficha), material('ondasR48',null,[255,255,255]));
 // ---------------------------------------------------------------- corpo
 {
   const pos = (n) => pele.listJoints()[osso(n)].getWorldTranslation(),
@@ -833,6 +822,8 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
       P = p.getAttribute('POSITION').getArray().slice();
     cp.barra(P, p.getAttribute('NORMAL').getArray());
     for (let i = 0; i < P.length; i += 3) {
+      const x=P[i],y=P[i+1],z=P[i+2];
+      P[i+2]-=.054*S(-.062,-.135,z)*S(.337,.5,y)*S(.59,.532,y);
       const k = 1 - 0.09 * S(0.565, 0.6, P[i + 1]);
       P[i] *= k;
       P[i + 2] = 0.03 + (P[i + 2] - 0.03) * k;
@@ -845,10 +836,10 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     ['braco_D', -1],
   ])
     forma(n, cp.braco(pos, s));
-  for (const l of ['_E', '_D']) prim('cadarco' + l).setMaterial(material('cadarcoR47', null, [182, 178, 183]));
-  const vivo = material('decoteR47', null, [41, 42, 62]);
+  for (const l of ['_E', '_D']) prim('cadarco' + l).setMaterial(material('cadarcoR48', null, [201, 195, 194]));
+  const vivo = material('decoteR48', null, [41, 42, 62]);
   for (const s of [-1, 1]) nova('vivo_' + s, cp.decote(s), vivo, 'Spine2');
-  const barra = material('barraR47', null, [202, 172, 139]);
+  const barra = material('barraR48', null, [202, 172, 139]);
   for (const [lado, osso] of [
     [1, 'LeftLeg'],
     [-1, 'RightLeg'],
@@ -898,14 +889,17 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
         const nome = pele.listJoints()[ids[k]].getName(),
           f = Number(nome.slice(-1));
         if (nome.includes('HandMiddle') || nome.includes('HandRing')) {
-          A[i] += s * pesos[k] * [0, 0.001, 0.001, 0.003][f];
+          A[i] += s * pesos[k] * [0, 0.001, 0.004, 0.009][f];
         }
         if (!nome.includes('HandIndex')) continue;
-        A[i] += s * pesos[k] * [0, 0.003, 0.011, 0.021][f];
-        A[i + 1] -= pesos[k] * [0, 0.002, 0.008, 0.016][f];
+        A[i] += s * pesos[k] * [0, 0.002, 0.006, 0.013][f];
+        const w=pesos[k]*[0,.08,.42,.78][f];
+        A[i+2]+=w*(.112-A[i+2])*.46;
+        A[i+1]-=w*(.006+.009*Math.exp(-(((A[i+2]-.117)/.022)**2)));
+        A[i]+=s*w*.011;
       }
     }
-    alisar(A, p.getIndices().getArray(), (i) => 0.83 * S(0.59, 0.45, A[3 * i + 1]), 6, -0.14);
+    alisar(A, p.getIndices().getArray(), (i) => 0.9 * S(0.68, 0.42, A[3 * i + 1]), 8, -0.14);
     trocar(n, A);
   }
   // Combinar a rotação do tornozelo e da canela na dobra inferior. Em
@@ -924,7 +918,7 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     }
   }
   // Sombras rasas de contato sob os cadarços, sola, punho e manga.
-  for (const n of ['sola_E', 'sola_D', 'tenis_E', 'tenis_D', 'braco_D', 'braco_E', 'botoes', 'camisa']) {
+  for (const n of ['calca', 'sola_E', 'sola_D', 'tenis_E', 'tenis_D', 'braco_D', 'braco_E', 'botoes', 'camisa']) {
     const p = prim(n),
       P = p.getAttribute('POSITION').getArray(),
       C = [];
@@ -934,14 +928,23 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
         y = P[i + 1],
         z = P[i + 2];
       let k = 1;
-      if (n.startsWith('sola')) k -= 0.46 * S(0.033, 0.043, y);
+      if(n==='calca') k-=.39*g(a,.006)*S(-.03,-.11,z)*S(.437,.511,y)+.068*g(y-.458-.28*a,.013)*S(-.03,-.125,z);
+      if (n.startsWith('sola')) k -= 0.23 * S(0.043, 0.054, y);
+      if(n.startsWith('tenis')){
+        const fora=S(.035,.075,Math.abs(a-.155));
+        k-=fora*(.36*g(z-.128+.31*(y-.053),.006)+.31*g(z-.016+.69*(y-.06),.005)+.27*g(y-.061,.003));
+      }
       if (n.startsWith('tenis'))
-        k -= 0.48 * g(y - 0.043, 0.008) + 0.39 * g(a - 0.184, 0.045) * g(z - 0.132, 0.066) * S(0.06, 0.096, y);
+        k -= 0.48 * g(y - 0.049, 0.008) + 0.09 * g(a - 0.184, 0.045) * g(z - 0.132, 0.066) * S(0.06, 0.096, y);
       if (n.startsWith('braco'))
         k -=
-          0.21 * g(y - 0.564, 0.019) + 0.3 * g(y - 0.83, 0.045) + 0.24 * g(a - 0.195, 0.015) * g(y - 0.519, 0.017);
+          0.21 * g(y - 0.564, 0.019) + 0.3 * g(y - 0.83, 0.045) + 0.12 * g(a - 0.195, 0.015) * g(y - 0.519, 0.017);
+      if(n.startsWith('braco')){
+        const unha=Math.hypot((y-.419)/.018,(z-.119)/.013);
+        k+=S(.235,.256,a)*(.13*S(1,.68,unha)-.12*g(unha-1,.19));
+      }
       if (n === 'camisa') k -= 0.4 * g(y - 0.813 + 0.4 * (a - 0.29), 0.005) * S(0.193, 0.225, a);
-      if (n === 'botoes') k = y > 0.961 ? 0.41 : 1.34;
+      if (n === 'botoes') k = y > 0.961 ? 0.68 : 5.4;
       C.push(k, k, k);
     }
     p.setAttribute('COLOR_0', dado('VEC3', Float32Array.from(C)));
@@ -964,12 +967,12 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     );
   // tecido e pele com as cores da ficha: guarda a trama e as costuras, troca o tom médio
   const tons = {
-      camisa: [[39, 40, 60], 1024, 0.35],
+      camisa: [[44, 43, 61], 1024, 0.58],
       gola: [[36, 37, 56], 512, 0.22],
-      calca: [[211, 181, 151], 1024, 0.41],
-      braco_D: [[235, 158, 124], 512, 0.99],
-      tenis_D: [[210, 206, 212], 512, 1.58],
-      sola_D: [[205, 200, 205], 512, 1.2],
+      calca: [[226, 188, 146], 1024, 0.58],
+      braco_D: [[235, 158, 124], 512, 0.68],
+      tenis_D: [[222, 219, 224], 512, 1.12],
+      sola_D: [[224, 216, 215], 512, 1.2],
     },
     feito = new Map();
   for (const [n, [tom, lado2, forca]] of Object.entries(tons)) {
@@ -987,10 +990,11 @@ const marfim = material('dentesR47', null, [232, 226, 219]);
     const o = new Uint8Array(g.length);
     for (let i = 0; i < g.length; i++) {
       const med = s[i % 3] / c;
-      o[i] = limita(tom[i % 3] * Math.max(0.12, 1 + forca * (g[i] / med - 1)), 0, 255);
+      const fio=(ale(Math.floor(i/3))-.5)*(n==='camisa'?17:n==='braco_D'?9:4);
+      o[i] = limita(fio+tom[i % 3] * Math.max(0.12, 1 + forca * (g[i] / med - 1)), 0, 255);
     }
     m.setBaseColorTexture(await textura(n.replace(/_.$/, ''), o, lado2, lado2, 86)).setName(
-      n.replace(/_.$/, '') + 'R47',
+      n.replace(/_.$/, '') + 'R48',
     );
   }
 }
@@ -1008,11 +1012,11 @@ const cena = raiz.getDefaultScene() ?? raiz.listScenes()[0];
   velho.getRoot().getDefaultScene().dispose();
   void cenas;
   mergeDocuments(doc, velho);
-  for (const m of raiz.listMaterials()) if (/R44$/.test(m.getName())) m.setName(m.getName().replace(/R44$/, 'R47'));
+  for (const m of raiz.listMaterials()) if (/R44$/.test(m.getName())) m.setName(m.getName().replace(/R44$/, 'R48'));
   raiz.setDefaultScene(cena);
   cena.setExtras({
     variante: 'fight',
-    revisao: 'R47',
+    revisao: 'R48',
     base: 'Original',
     luz: 'Cycles',
     blendSha256: info.blendSha256,
@@ -1030,8 +1034,10 @@ for (const n of raiz.listNodes()) if (n.getMesh()) n.getMesh().setName(n.getName
 for (const m of raiz.listMeshes())
   for (const p of m.listPrimitives()) {
     const M2 = p.getMaterial();
-    if (m.getName() === 'botoes' && M2) M2.setName('botoesR47');
+    if (m.getName() === 'botoes' && M2) M2.setName('botoesR48');
   }
+import { ajustar, proporcoes } from "./proporcoes.mjs";
+proporcoes(raiz,dado,doc);
 await doc.transform(
   dedup({ propertyTypes: ['Accessor', 'Texture'] }),
   prune({ keepExtras: true, keepLeaves: true, keepAttributes: true }),

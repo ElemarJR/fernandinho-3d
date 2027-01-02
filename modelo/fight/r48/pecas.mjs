@@ -2,14 +2,14 @@
 import { S, mix, limita, curva, normais, uni, cruz, sub, som } from './base.mjs';
 export const SOBR = {
   eixo: [
-    [0.014, 1.443],
+    [0.012, 1.445],
     [0.055, 1.451],
     [0.108, 1.474],
-    [0.145, 1.488],
+    [0.144, 1.491],
     [0.176, 1.482],
-    [0.194, 1.462],
+    [0.185, 1.465],
   ],
-  meia: [[0.0085], [0.0125], [0.0143], [0.0115], [0.0055], [0.0008]],
+  meia: [[0.0115], [0.0145], [0.0145], [0.0115], [0.0075], [0.0008]],
 };
 // faixa que segue a testa, grossa no meio e fina na ponta. toca(x, y) devolve a altura da pele
 export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
@@ -21,7 +21,7 @@ export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
         0.0015 +
         lado * (0.002 + 0.004 * t) +
         mix(dentro, fora, S(0, 0.95, t)) +
-        0.16 * Math.abs(dentro) * Math.sin(Math.PI * t) * (dentro > 0.01 ? 1 : 0),
+        0.025 * Math.abs(dentro) * Math.sin(Math.PI * t) * (dentro > 0.01 ? 1 : 0),
     ];
   });
   const N = 120,
@@ -34,7 +34,7 @@ export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
       a = curva(eixo, t),
       b = curva(eixo, Math.min(1, t + 0.01)),
       c0 = curva(eixo, Math.max(0, t - 0.01)),
-      l = Math.max(0.0006, curva(SOBR.meia, t)[0] * Math.sqrt(S(-0.004, 0.094, t))),
+      l = Math.max(0.0006, curva(SOBR.meia, t)[0] * Math.sqrt(S(-0.001, 0.053, t))),
       dx = b[0] - c0[0],
       dy = b[1] - c0[1],
       q = Math.hypot(dx, dy),
@@ -45,22 +45,23 @@ export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
         y = a[1] + n[1] * l * v,
         alto =
           0.0016 * Math.min(1, l / 0.01) * Math.sqrt(Math.max(0, 1 - v * v)) +
-          0.0019 +
-          0.0026 * Math.exp(-(((t - 0.44) / 0.24) ** 2 + ((v + 0.54) / 0.42) ** 2)),
-        fio = 0.00018 * Math.sin(v * 13 + t * 9 + Math.sin(t * 31) * 0.8);
-      P.push(lado * x, y, toca(lado * x, y) + alto + fio * (1 - v * v));
+          0.00365 + .004*S(.75,.32,t) +
+          0.0020 * Math.exp(-(((t - 0.44) / 0.24) ** 2 + ((v + 0.54) / 0.42) ** 2)),
+        fio = 0.00007 * Math.sin(v * 13 + t * 9 + Math.sin(t * 31) * 0.8);
+      P.push(lado * x, y, (toca(lado*x,y)*2+toca(lado*x,y+.004)+toca(lado*x,y-.004))*.25 + alto + fio * (1 - v * v));
       const k =
         1.16 +
         0.26 * v +
-        0.27 * Math.sin(v * 12 - t * 42 + Math.cos(t * 13 + v * 3)) +
-        0.09 * Math.cos(t * 75 - v * 14);
-      const ponta = S(0.66, 1, t) + S(0.24, 0, t),
+        0.46 * Math.sin(v * 34 - t * (123-81*t) + Math.cos(t * 23 + v * 3)) +
+        0.25 * Math.cos(t * 139 - v * 48);
+      const ponta = S(0.71, 1, t) + S(0.24, 0, t),
         borda = S(0.47, 1, Math.abs(v));
       const pele = S(0.0, 1, Math.max(borda, ponta) + 0.085 * Math.cos(29 * v + 83 * t));
       C.push(
-        mix(k * 0.25, 0.58, pele * (0.55 + 0.45 * v)),
-        mix(k * 0.25, 0.59, pele * (0.55 + 0.45 * v)),
-        mix(k * 0.25, 0.59, pele * (0.55 + 0.45 * v)),
+        mix(k * 0.217, 1.05, pele * (0.84 + 0.16 * v)),
+        mix(k * 0.18, .91, pele * (0.84 + 0.16 * v)),
+        mix(k * 0.18, .91, pele * (0.84 + 0.16 * v)),
+        S(1,.29,Math.abs(v)+.083*Math.sin(93*t+v*17))*S(0,.11,t)*S(1,.64,t),
       );
     }
   }
@@ -72,8 +73,8 @@ export function sobrancelha(lado, toca, [dentro, fora] = [0, 0]) {
     }
   return { P: Float32Array.from(P), I: Uint32Array.from(I), C: Float32Array.from(C) };
 }
-const arco = (x, a = 0.127) => 0.134 + 0.15 * Math.sqrt(Math.max(0, 1 - (x / a) ** 2)) - 0.006 * S(0.06, 0.1, x); // profundidade da arcada
-export const corte = (x) => 1.223 + 3.2 * x * x; // onde as duas fileiras se encontram
+const arco = (x, a = 0.127) => 0.113 + 0.18 * Math.sqrt(Math.max(0, 1 - (x / a) ** 2)) - 0.004 * S(0.06, 0.1, x); // profundidade da arcada
+export const corte = (x) => 1.226 + 2.48 * x * x + .006*S(.076,.117,x); // onde as duas fileiras se encontram
 export function dentes(cima) {
   const lado = 7,
     A = [],
@@ -119,9 +120,9 @@ export function dentes(cima) {
             canto = 0.00085 * eu ** 6,
             y = corte(mix(xm, x, 0.85)) + (cima ? 1 : -1) * (-0.00035 + canto + v * alt),
             rec = -0.0016 * eu ** 5 - 0.0016 * (1 - v) ** 6 - (cima ? 0 : 0.001); // a de baixo fica um pouco atrás
-          P.push(s * (x + nx[0] * fora * rec), y, z + nx[2] * fora * rec);
-          const k = (1 - 0.24 * eu ** 10) * (1 - 0.28 * (1 - v) ** 10) * (1 - 0.55 * S(0.068, 0.127, x));
-          const luminosidade = k * (cima ? 1 - 0.32 * S(0.14, 0.79, v) : 0.78);
+          P.push(s * (x + nx[0] * fora * rec), y, z + nx[2] * fora * rec -.004*v*v-.009*S(.072,.115,x));
+          const k = (1 - 0.13 * eu ** 10) * (1 - 0.5 * (1 - v) ** 10) * (1 - 0.87 * S(0.054, 0.12, x));
+          const luminosidade = k * (cima ? 1 - 0.53 * S(0.29, 0.83, v) : 0.78);
           C.push(luminosidade, luminosidade * 0.98, luminosidade * 0.95);
         }
       for (let j = 0; j < NY; j++)
@@ -137,7 +138,7 @@ export function dentes(cima) {
   return { P: Float32Array.from(P), I: Uint32Array.from(I), C: Float32Array.from(C) };
 }
 // íris vista de frente, num quadrado de lado 2 (raio 1 = OLHO.quadro metros)
-export const OLHO = { x: 0.108, y: 1.4375, quadro: 0.07, iris: 0.0245, pupila: 0.0108 };
+export const OLHO = { x: 0.108, y: 1.4375, quadro: 0.07, iris: 0.024, pupila: 0.0117 };
 export function pintaOlho(n) {
   const T = Buffer.alloc(n * n * 3);
   for (let y = 0; y < n; y++)
@@ -148,19 +149,19 @@ export function pintaOlho(n) {
         a = Math.atan2(v, u),
         R = OLHO.iris,
         q = r / R;
-      let c = [214, 209, 207].map((x) => x * (1 - 0.47 * S(-0.014, 0.024, v * OLHO.quadro)));
+      let c = [227, 219, 218].map((x) => x * (1 - 0.38 * S(-0.014, 0.024, v * OLHO.quadro)));
       c = c.map((k, i) => k * (1 - [0.1, 0.14, 0.14][i] * S(1.0, 2.6, q)));
       const fio = 0.5 + 0.5 * Math.sin(a * 46 + 2.4 * Math.sin(a * 7)) * Math.sin(a * 29 + 1.3),
         baixo = 0.5 - 0.5 * Math.sin(a);
-      let ir = [96, 91, 90].map(
+      let ir = [89, 79, 75].map(
         (k, i) => k * (0.8 + 0.22 * fio * S(0.4, 0.8, q)) * (0.78 + 0.62 * baixo * S(0.42, 0.75, q)),
       );
-      ir = ir.map((k, i) => mix(k, [42, 35, 34][i], S(0.8, 0.98, q))); // aro escuro
+      ir = ir.map((k, i) => mix(k, [57, 42, 40][i], S(0.9, 1.01, q))); // aro escuro
       c = c.map((k, i) => mix(ir[i], k, S(0.985, 1.05, q)));
       c = c.map((k, i) => mix([10, 10, 13][i], k, S(OLHO.pupila * 0.94, OLHO.pupila * 1.1, r)));
       for (const [bx, by, br, f] of [
-        [0.0065, 0.0075, 0.0039, 1],
-        [-0.008, -0.009, 0.0022, 0.35],
+        [0.0065, 0.0075, 0.0033, .72],
+        [-0.008, -0.009, 0.0016, 0.1],
       ]) {
         const d = Math.hypot(u * OLHO.quadro - bx, v * OLHO.quadro - by);
         c = c.map((k) => mix(k, 255, f * (1 - S(br * 0.75, br, d))));

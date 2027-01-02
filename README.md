@@ -12,20 +12,20 @@ Ele é o adversário do [Elemarzinho](https://elemarjr.github.io/elemarzinho-3d/
 
 ## Duas versões
 
-A [página do personagem](https://elemarjr.github.io/fernandinho-3d/) reúne a escultura da R47, a animação da Arena e os arquivos dos dois modelos. O [laboratório](laboratorio.html) preserva os controles avançados. Os atalhos antigos para as fichas, as poses e o laboratório continuam disponíveis.
+A [página do personagem](https://elemarjr.github.io/fernandinho-3d/) reúne a escultura da R48, a animação da Arena e os arquivos dos dois modelos. O [laboratório](laboratorio.html) preserva os controles avançados. Os atalhos antigos para as fichas, as poses e o laboratório continuam disponíveis.
 
-Na [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla), escolha Original, Lado a lado ou Fight R47. Arraste para girar. Use os botões de zoom ou Ctrl com a roda do mouse. Em tela cheia também é possível usar a pinça. O botão direito ou dois dedos deslocam a câmera. Use as setas, +, − e Home com o quadro em foco.
+Na [comparação interativa](https://elemarjr.github.io/fernandinho-3d/#dupla), escolha Original, Lado a lado ou Fight R48. Arraste para girar. Use os botões de zoom ou Ctrl com a roda do mouse. Em tela cheia também é possível usar a pinça. O botão direito ou dois dedos deslocam a câmera. Use as setas, +, − e Home com o quadro em foco.
 
-O [Estúdio 3D](modelo/fight/r47/) abre uma escultura em repouso, feita da mesma malha da Arena R47. Em [Arena animada](https://elemarjr.github.io/fernandinho-3d/?fonte=arena#dupla) e no laboratório Fight, as expressões usam a malha articulada da R47. Os 20 movimentos do catálogo Fight vêm de [um GLB separado sem malhas](modelo/fight/r43/movimentos.glb). Para regenerá-lo com o eximia-fight ao lado e suas dependências instaladas, execute `node modelo/fight/r43/movimentos.mjs`.
+O [Estúdio 3D](modelo/fight/r48/) abre uma escultura em repouso, feita da mesma malha da Arena R48. Em [Arena animada](https://elemarjr.github.io/fernandinho-3d/?fonte=arena#dupla) e no laboratório Fight, as expressões usam a malha articulada da R48. Os 20 movimentos do catálogo Fight vêm de [um GLB separado sem malhas](modelo/fight/r43/movimentos.glb). Para regenerá-lo com o eximia-fight ao lado e suas dependências instaladas, execute `node modelo/fight/r43/movimentos.mjs`.
 
 - **Original** segue a ficha inicial. Os caminhos dos arquivos originais continuam disponíveis.
-- **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. O [GLB da arena R47](modelo/fight/r47/animado.glb) parte do modelo Original, deformado até a ficha, e recebe as poses do jogo em tempo real. Confira [20 vistas e poses](modelo/fight/r47/poses.jpg). Para a R34 animada, veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
+- **[Fight](modelo/fight/)** adapta o personagem às proporções do vídeo. O [GLB da arena R48](modelo/fight/r48/animado.glb) parte do modelo Original, deformado até a ficha, e recebe as poses do jogo em tempo real. Confira [20 vistas e poses](modelo/fight/r48/poses.jpg). Para a R34 animada, veja a [ficha de estudo](modelo/fight/ficha.png), as [poses no jogo](modelo/fight/bancada.jpg) e os arquivos de [jogo](modelo/fight/fernandinho_jogo.glb), [alta resolução](modelo/fight/fernandinho_alta.glb) e [Blender](modelo/fight/fernandinho.blend).
 
 A [galeria Fight](https://elemarjr.github.io/fernandinho-3d/#fight) reúne oito poses da R43 no Blender. O [estudo com as malhas, scripts e comparativos](https://github.com/ElemarJR/fernandinho-3d/tree/fight-blender/modelo/r43) fica na branch `fight-blender`. O GLB da arena contém 54 ossos e expressões faciais, sem clipes de animação. A propriedade `blendSha256` nos metadados da cena identifica o [Blender de origem](https://github.com/ElemarJR/fernandinho-3d/tree/6e95849f88721df4bed1992fec180dccb81d250c/modelo/r43).
 
 ## Revisão frontal da Fight
 
-Confira a [expressão neutra](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=neutra#dupla), o [sorriso com a cabeça inclinada](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=sorriso#dupla) e os [comparativos da revisão](modelo/fight/r47/README.md). A atualização do jogo é independente da publicação do personagem.
+Confira a [expressão neutra](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=neutra#dupla), o [sorriso com a cabeça inclinada](https://elemarjr.github.io/fernandinho-3d/?modelo=fight&fonte=arena&vista=rosto&expressao=sorriso#dupla) e os [comparativos da revisão](modelo/fight/r48/README.md). A atualização do jogo é independente da publicação do personagem.
 
 ## O modelo Original
 
