@@ -1,0 +1,45 @@
+name: Publicar modelos 3D no Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: modelos-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          lfs: true
+          persist-credentials: false
+      - run: git lfs fsck && git lfs ls-files | awk '$2 == "-" {exit 1}'
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - name: Aguardar a publicação automática da branch
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in {1..30}; do
+            estado=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" --jq '.workflow_runs[] | select(.name == "pages build and deployment") | .status')
+            if [ "$estado" = completed ]; then break; fi
+            sleep 5
+          done
+      - id: deploy
+        uses: actions/deploy-pages@v5

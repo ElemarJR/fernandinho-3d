@@ -112,3 +112,18 @@ A página mostra a ficha e a [lista do que ainda não bate com ela](https://elem
 ## Sobre o projeto
 
 Um experimento de [Elemar Jr](https://elemarjr.com/), feito com o Claude. Para levar IA à engenharia de software da sua empresa, [conheça a eximia.co](https://eximia.co/).
+
+## Clonar e abrir os modelos
+
+Instale o [Git LFS](https://git-lfs.com/) e execute uma vez por computador:
+
+```sh
+git lfs install
+git clone https://github.com/ElemarJR/fernandinho-3d.git
+cd fernandinho-3d
+git lfs fsck
+```
+
+O Git LFS baixa os arquivos `.blend`, `.glb` e `.npz` da versão aberta. Para baixar só o código e as imagens, use `GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/ElemarJR/fernandinho-3d.git`. Dentro do clone, execute `git lfs pull` antes de abrir os modelos ou testar o site.
+
+O histórico foi migrado para o LFS. Se você tem um clone anterior, preserve seu trabalho local e faça um clone novo em outra pasta. Evite mesclar o histórico antigo de volta à main.
