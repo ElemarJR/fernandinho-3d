@@ -978,10 +978,10 @@ import { franja } from './mechas.mjs';
       (i) => {
         const x = Math.abs(a[i * 3]),
           y = a[i * 3 + 1];
-        return S(0.132, 0.185, x) * S(0.281, 0.234, x) * S(0.774, 0.831, y) * S(0.972, 0.9, y);
+        return S(0.128, 0.164, x) * S(0.277, 0.219, x) * S(0.738, 0.79, y) * S(0.972, 0.9, y);
       },
-      16,
-      -0.06,
+      45,
+      -0.045,
     );
     trocar('camisa', a);
   }
@@ -1021,6 +1021,22 @@ import { franja } from './mechas.mjs';
     forma(n, cp.braco(pos, s));
   for (const l of ['_E', '_D'])
     prim('cadarco' + l).setMaterial(material('cadarcoR49', null, [201, 195, 194]));
+  // A parte interna da manga fecha o vão quando o braço se afasta.
+  const cava = material('cavaR49', null, [42, 41, 60]).setDoubleSided(true);
+  for (const [s, lado] of [
+    [1, 'Left'],
+    [-1, 'Right'],
+  ]) {
+    const n = 'cava_' + lado;
+    nova(n, cp.cava(s), cava, 'Spine2');
+    const pr = prim(n),
+      posicao = pr.getAttribute('POSITION').getArray();
+    for (let i = 0; i < posicao.length; i += 3) {
+      const peso = 0.13 + 0.66 * S(0.151, 0.252, s * posicao[i]);
+      pr.getAttribute('JOINTS_0').setElement(i / 3, [osso('Spine2'), osso(lado + 'Arm'), 0, 0]);
+      pr.getAttribute('WEIGHTS_0').setElement(i / 3, [1 - peso, peso, 0, 0]);
+    }
+  }
   const vivo = material('decoteR49', null, [41, 42, 62]);
   for (const s of [-1, 1]) nova('vivo_' + s, cp.decote(s), vivo, 'Spine2');
   const barra = material('barraR49', null, [211, 177, 142]).setDoubleSided(true);
@@ -1075,7 +1091,12 @@ import { franja } from './mechas.mjs';
         if (nome.includes('HandMiddle') || nome.includes('HandRing')) {
           A[i] += s * pesos[k] * [0, 0.001, 0.004, 0.009][f];
         }
-        if (nome.includes('HandThumb')) A[i + 2] += pesos[k] * [0, 0.004, 0.01, 0.012][f];
+        if (nome.includes('HandThumb')) {
+          const curva = pesos[k] * [0, 0.1, 0.56, 1][f];
+          A[i + 2] -= 0.013 * curva;
+          A[i + 1] -= 0.017 * curva;
+          A[i] += s * 0.009 * curva;
+        }
         if (nome.includes('HandPinky')) A[i + 2] -= pesos[k] * [0, 0.002, 0.005, 0.008][f];
         if (nome.includes('HandRing')) A[i + 2] -= pesos[k] * [0, 0.001, 0.003, 0.004][f];
         if (!nome.includes('HandIndex')) continue;

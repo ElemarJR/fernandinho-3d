@@ -221,10 +221,8 @@ export function chamas(pele) {
     [0, 48, 181, 7],
     [0.44, 49, 184, 7],
     [-0.44, 49, 184, 7],
-    [0.78, 61, 167, 5],
-    [-0.78, 61, 167, 5],
-    [0.952, 95, 151, 2],
-    [-0.952, 95, 151, 2],
+    [0.744, 78, 168, 4],
+    [-0.744, 78, 168, 4],
   ]) {
     for (let k = 0; k < n; k++) fileiras.push([x, mix(comeco, fim, k / (n - 1))]);
   }
@@ -232,22 +230,22 @@ export function chamas(pele) {
     const a = ((grau + (alea(i) - 0.5) * 6) * Math.PI) / 180,
       h = Math.sqrt(1 - x * x),
       d = [x, h * Math.sin(a), h * Math.cos(a)],
-      r = Math.max(pele(d) - 0.036, raio(d) * 0.76),
+      r = Math.max(pele(d) - 0.052, raio(d) * 0.71),
       raizP = som(C, d, r),
       b = a + 0.082 + 0.18 * Math.abs(x) + 0.09 * (alea(i + 26) - 0.5),
-      sai = uni([x * 0.46, Math.sin(b), Math.cos(b)]),
+      sai = uni([x * 0.38, Math.sin(b), Math.cos(b)]),
       lado = uni([1, -sai[0] * Math.sin(b), -sai[0] * Math.cos(b)]),
       up = [0, Math.cos(b), -Math.sin(b)];
     for (const faixa of grau > 126 || Math.abs(x) > 0.87 ? [0] : [0, i % 2 ? 1 : -1]) {
       const comp =
-          0.244 +
+          0.266 +
           0.084 * alea(i + 1) -
-          0.084 * Math.abs(x) -
+          0.098 * Math.abs(x) -
           0.111 * S(116, 188, grau) -
           Math.abs(faixa) * 0.058,
         onda = 0.026 + 0.011 * alea(i + 2),
         f0 = alea(i + 4) * 1.13,
-        larg = 0.054 + 0.013 * alea(i + 5),
+        larg = 0.051 + 0.012 * alea(i + 5),
         base = P.length / 3,
         u0 = (((Math.atan2(d[0], d[2]) / (2 * Math.PI)) % 1) + 1) % 1,
         eixo = (t) => {

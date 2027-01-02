@@ -236,7 +236,7 @@ export function braco(ossos, s) {
     q[1] += 0.013 * pol;
     const dentro = S(0.728, 0.844, v[1]);
     q[0] = mix(q[0], s * 0.227 + 0.73 * (q[0] - s * 0.227), dentro);
-    q[0] -= 0.012 * s * S(0.62, 0.773, v[1]) * S(0.844, 0.788, v[1]);
+    q[0] -= 0.009 * s * S(0.64, 0.783, v[1]) * S(0.844, 0.788, v[1]);
     q[0] += 0.052 * mao * (q[0] - p[0]);
     q[2] += 0.08 * mao * (q[2] - p[2]);
     const curva = Math.exp(-(((q[1] - 0.674) / 0.078) ** 2));
@@ -250,6 +250,8 @@ export function braco(ossos, s) {
     q[0] += s * 0.008 * S(0.52, 0.443, q[1]) * S(0.026, -0.009, q[2]);
     q[0] -= s * 0.012 * S(0.497, 0.416, q[1]) * S(0.128, 0.06, q[2]);
     q[2] += 0.008 * S(0.51, 0.398, q[1]) * S(0.081, 0.002, q[2]);
+    // Completar a face interna do bíceps na saída da manga.
+    q[0] -= s * 0.025 * S(0.253, 0.183, s * q[0]) * S(0.696, 0.804, v[1]) * S(0.893, 0.827, v[1]);
     return q;
   };
 }
@@ -262,9 +264,9 @@ export function ajustarPolo([x, y, z], nome) {
     x -= Math.sign(x) * 0.013 * manga;
     const axila = S(0.158, 0.199, a) * S(0.282, 0.224, a) * S(0.784, 0.851, y) * S(0.97, 0.88, y);
     x -= Math.sign(x) * 0.01 * axila;
-    y -= 0.013 * axila * S(0.856, 0.924, y);
+    y -= 0.024 * axila * S(0.781, 0.865, y);
     x +=
-      Math.sign(x) * 0.018 * S(0.117, 0.169, a) * S(0.222, 0.179, a) * S(0.746, 0.84, y) * S(0.952, 0.889, y);
+      Math.sign(x) * 0.024 * S(0.117, 0.169, a) * S(0.222, 0.179, a) * S(0.746, 0.84, y) * S(0.952, 0.889, y);
     y += 0.004 * S(0.9, 0.855, y) * S(0.74, 0.84, y) * S(0.154, 0.204, a) * S(0.27, 0.23, a);
     const decote = S(0.124, 0.165, z) * S(0.082, 0.054, a) * S(0.951, 0.985, y);
     y += decote * (-0.009 - 0.092 * a);
@@ -394,4 +396,30 @@ export function decote(lado) {
       else I.push(a, b, a + 1, b, b + 1, a + 1);
     }
   return { P: Float32Array.from(P), I: Uint32Array.from(I), C: Float32Array.from(C) };
+}
+
+// Reforço arredondado por dentro da costura entre a manga e o tronco.
+export function cava(lado) {
+  const P = [],
+    I = [],
+    n = 48,
+    m = 32;
+  for (let j = 0; j <= m; j++) {
+    const t = (0.0001 + (0.9998 * j) / m) * Math.PI;
+    for (let k = 0; k < n; k++) {
+      const v = (k * Math.PI * 2) / n;
+      const x = 0.182 + 0.05 * Math.cos(v) * Math.sin(t);
+      P.push(
+        lado * x,
+        0.896 + 0.054 * Math.cos(t) + 0.36 * (x - 0.19),
+        -0.012 + 0.039 * Math.sin(v) * Math.sin(t),
+      );
+      if (j === m) continue;
+      const a = n * j + k,
+        b = n * j + ((k + 1) % n);
+      if (lado > 0) I.push(a, b, a + n, b, b + n, a + n);
+      else I.push(a, a + n, b, b, a + n, b + n);
+    }
+  }
+  return { P: Float32Array.from(P), I: Uint32Array.from(I) };
 }

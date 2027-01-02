@@ -25,9 +25,9 @@ As pranchas mostram as 14 referências em três colunas. À esquerda está a fic
 
 ### Vistas de controle
 
-- [Dedos em repouso](dedos.png) · [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
+- [Ombros](axilas.png) · [Dedos em repouso](dedos.png) · [Giro do sorriso dos dois lados](giro.png) · [Giro em repouso](volta.png) · [Luz e material](materiais.png)
 - [Escultura e Arena](comparacao.jpg) · [21 poses e movimentos](poses.jpg) · [Barra e calcanhar](pes.png)
-- [Defender em seis ângulos](defesas.png) · [Transporte e volta ao repouso](transporte.png) · [Ângulos inversos em movimento](inversos.png)
+- [Defender em seis ângulos](defesas.png) · [12 instantes de Defender](fases.png) · [Transporte e volta ao repouso](transporte.png) · [Ângulos inversos em movimento](inversos.png)
 
 ## Reproduzir os arquivos
 
@@ -49,6 +49,6 @@ Se o personagem estiver no submódulo, use `FERNANDINHO=personagens/fernandinho-
 - `rosto.mjs`, `deforma.mjs` e `expressao.mjs` definem as proporções, o relevo e os deslocamentos faciais.
 - `palpebras.mjs` ajusta os anéis de pele às superfícies do globo e da face em cada expressão. `pecas.mjs` gera íris, sobrancelhas, dentes e língua.
 - `cabelo.mjs` define o volume, a risca e as mechas do choque. `pintura.mjs` fornece as amostras das vistas da ficha.
-- `corpo.mjs` define as proporções da roupa, dos braços, das mãos e dos tênis. A barra acompanha a canela e o tornozelo.
+- `corpo.mjs` define as proporções da roupa, dos braços, das mãos e dos tênis. A barra acompanha a canela e o tornozelo. A parte interna da cava acompanha o tronco e o braço com pesos graduais. Em Defender, cada manga se orienta pelo eixo do braço que sustenta o notebook.
 - `animado.glb` contém a malha, o esqueleto e as expressões. O visualizador carrega os [clipes da R43](../r43/movimentos.glb) em separado. O gerador usa a pegada da R44 para Defender. O campo blendSha256 é herdado dessa origem.
 - `estudio/Livre.glb` é a versão estática para exploração livre.

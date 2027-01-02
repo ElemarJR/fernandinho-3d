@@ -18,7 +18,7 @@ export function contatos(g, base) {
     if (!salvo.has(o)) salvo.set(o, [o.position.clone(), o.quaternion.clone(), o.scale.clone()]);
   };
   const palmas = [1, -1].map((s) => apoioDaMao(raiz, base, s));
-  const mangas = [1, -1].map((s) => {
+  const mangas = [1, -1].map(() => {
     const perfil = [
       [0, -0.095],
       [0.066, -0.078],
@@ -41,10 +41,6 @@ export function contatos(g, base) {
     );
     const mat = new T.MeshStandardMaterial({ color: 0x29283c, roughness: 0.95, side: T.DoubleSide });
     const m = new T.Mesh(geo, mat);
-    const ombro = new T.Mesh(new T.SphereGeometry(1, 32, 24), mat);
-    ombro.scale.set(0.141, 0.102, 0.114);
-    ombro.position.set(-s * 0.061, -0.039, 0);
-    m.add(ombro);
     m.visible = false;
     raiz.add(m);
     return m;
@@ -209,12 +205,12 @@ export function contatos(g, base) {
           o = ossos.get(pe),
           r = rot(o);
         orientar(c, j, V(s > 0 ? 0.277 : -0.162, s > 0 ? 0.29 : 0.366, 0.175), w);
-        orientar(j, pe, V(s > 0 ? 0.258 : -0.132, 0.092, s > 0 ? 0.072 : -0.111), w);
+        orientar(j, pe, V(s > 0 ? 0.265 : -0.105, 0.092, s > 0 ? 0.044 : 0.106), w);
         colocar(
           o,
           null,
           Q()
-            .setFromEuler(new T.Euler(s > 0 ? -0.05 : 0, s > 0 ? -0.96 : 0, 0))
+            .setFromEuler(new T.Euler(s > 0 ? -0.05 : 0, s > 0 ? -0.96 : 0.29, 0))
             .multiply(r),
           w,
         );
@@ -225,11 +221,11 @@ export function contatos(g, base) {
         ['Left', 1],
         ['Right', -1],
       ]) {
-        mover(l + 'ForeArm', V(0.018 + 0.173 * s, 0.375, 0.331), w);
+        mover(l + 'ForeArm', V(0.019 + 0.17 * s, 0.369, 0.305), w);
         const mao = ossos.get(l + 'Hand');
         colocar(
           mao,
-          V(0.023 + s * 0.132, 0.139, 0.425),
+          V(0.024 + s * 0.148, 0.149, 0.438),
           Q()
             .setFromEuler(new T.Euler(-0.14, -0.14 * s, -s * 0.34))
             .multiply(Q().setFromEuler(new T.Euler(-Math.PI / 2, (-s * Math.PI) / 2, Math.PI))),
@@ -246,18 +242,6 @@ export function contatos(g, base) {
       }
       colocar(base, V(0.024, 0.034, 0.576), Q().setFromAxisAngle(V(0, 1, 0), -Math.PI / 2), w);
     } else if (defesa) {
-      for (const [i, m] of mangas.entries()) {
-        const lado = i ? 'Right' : 'Left';
-        const a = pos(ossos.get(lado + 'Arm')),
-          b = pos(ossos.get(lado + 'ForeArm'));
-        m.visible = w > 0.1;
-        m.position.copy(a).add(V(0, 0.021 * w, 0.059));
-        m.quaternion.setFromUnitVectors(V(0, 1, 0), b.sub(a).normalize());
-        m.scale.setScalar(1.115 * suave(w, 0.1, 0.8));
-        const centro = pos(ossos.get(lado + 'Shoulder')).lerp(pos(ossos.get(lado + 'Arm')), 0.65);
-        centro.add(V(0, -0.039, 0.099));
-        m.children[0].position.copy(centro.sub(m.position).applyQuaternion(m.quaternion.clone().invert()));
-      }
       girar('Spine2', -0.075, 0, 0, w);
       const pp = pos(ossos.get('Hips'));
       mover('Hips', pp.add(V(0, 0.086, 0)), w);
@@ -266,8 +250,30 @@ export function contatos(g, base) {
       girar('LeftFoot', -0.09, 0, 0, w);
       mover('RightLeg', V(-0.104, 0.382, 0.304), w);
       mover('RightFoot', V(-0.077, 0.086, 0.328), w);
+      // Na volta ao repouso a tampa já abriu e os braços originais voltam a segurar a base.
+      const fechado = Math.abs(base.getObjectByName('tampa').quaternion.z) > 0.69;
+      if (fechado)
+        for (const [i, m] of mangas.entries()) {
+          const lado = i ? 'Right' : 'Left';
+          const local = pos(ossos.get(lado + 'Arm'));
+          mover(lado + 'Arm', local.add(V(0, -0.053, 0.007)), w);
+          const a = pos(ossos.get(lado + 'Arm'));
+          const eixo = i ? V(-0.115, 0.145, 0.235) : V(0.126, 0.036, 0.235);
+          orientar(lado + 'Arm', lado + 'ForeArm', a.clone().addScaledVector(eixo, 0.63), w);
+          // Recolhe a manga de repouso por dentro da bainha durante a troca de braços.
+          const fator = 1 - 0.34 * w;
+          ossos.get(lado + 'Arm').scale.multiplyScalar(fator);
+          // Preserva a transformação global do antebraço e do notebook, filho da mão.
+          const antebraco = ossos.get(lado + 'ForeArm');
+          antebraco.scale.divideScalar(fator);
+          antebraco.position.divideScalar(fator);
+          m.visible = w > 0.1;
+          m.position.copy(a).addScaledVector(eixo, 0.065);
+          m.quaternion.setFromUnitVectors(V(0, 1, 0), eixo.normalize());
+          m.scale.setScalar(0.98 * suave(w, 0.1, 0.8));
+        }
       girar('Head', 0.075, 0, 0, w);
-      colocar(base, p.add(V(0, 0.037, -0.018)), q, w);
+      if (fechado) colocar(base, p.add(V(0, 0.037, -0.018)), q, w);
     } else {
       const quadril = ossos.get('Hips');
       mover('Hips', pos(quadril).add(V(0, 0.055, 0)), w);
@@ -276,14 +282,15 @@ export function contatos(g, base) {
           o = ossos.get(k),
           u = pos(o);
         u.y += l === 'Left' ? -0.003 : 0.003;
-        u.z *= 0.621;
+        u.z *= 0.788;
         const joelho = pos(ossos.get(l + 'Leg'));
-        joelho.z *= 0.724;
+        joelho.z *= 0.749;
         mover(l + 'Leg', joelho, w);
         mover(k, u, w);
       }
-      girar('Spine2', -0.172, 0, 0, w);
-      girar('Head', 0.169, 0.032, 0, w);
+      girar('Spine', -0.155, 0, 0, w);
+      girar('Spine2', -0.105, 0, 0, w);
+      girar('Head', 0.245, 0.032, 0, w);
       colocar(
         base,
         p.add(V(0.008, 0.098, -0.027)),
@@ -302,9 +309,9 @@ export function contatos(g, base) {
         ['Right', -1],
         ['Left', 1],
       ]) {
-        const pulso = raiz.worldToLocal(base.localToWorld(V(0.119, -0.038, 0.276 * s)));
+        const pulso = raiz.worldToLocal(base.localToWorld(V(0.109, -0.039, 0.28 * s)));
         const ombro = pos(ossos.get(lado + 'Arm'));
-        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.027, -0.018, 0));
+        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.018, -0.014, 0));
         orientar(lado + 'Arm', lado + 'ForeArm', meio, w);
         orientar(lado + 'ForeArm', lado + 'Hand', pulso, w);
       }

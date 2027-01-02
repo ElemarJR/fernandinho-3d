@@ -22,7 +22,8 @@ export function apoioDaMao(raiz, base, lado) {
   for (let i = 0; i < position.count; i++) {
     v.fromBufferAttribute(position, i);
     inicial.setXYZ(i, v.x, v.y, v.z);
-    let total = 0;
+    let total = 0,
+      antebraco = 0;
     const juntas = [];
     for (let k = 0; k < 4; k++) {
       const w = skinWeight.getComponent(i, k);
@@ -30,8 +31,9 @@ export function apoioDaMao(raiz, base, lado) {
       const j = skinIndex.getComponent(i, k);
       juntas.push([j, w]);
       if (mesh.skeleton.bones[j].name.includes('Hand')) total += w;
+      if (mesh.skeleton.bones[j].name.endsWith('ForeArm')) antebraco += w;
     }
-    if (total > 0.001) pontos.push({ i, juntas, total });
+    if (total + antebraco > 0.001) pontos.push({ i, juntas, total, antebraco });
   }
   // Sombra de contato sobre o metal no apoio de Janelas.
   const lona = document.createElement('canvas');
@@ -110,7 +112,8 @@ export function apoioDaMao(raiz, base, lado) {
       (janela ? 0.437 : lado * 0.281) * (1 - k),
     );
     const ss = mesh.skeleton.boneMatrices;
-    for (const { i, juntas, total } of pontos) {
+    for (const { i, juntas, total, antebraco } of pontos) {
+      if (transporte && total <= 0.001) continue;
       mat.elements.fill(0);
       for (const [j, peso] of juntas) {
         for (let k = 0; k < 16; k++) mat.elements[k] += ss[16 * j + k] * peso;
@@ -135,12 +138,19 @@ export function apoioDaMao(raiz, base, lado) {
         atual.setXYZ(i, v.x, v.y, v.z);
         continue;
       }
-      if (janela) v.set(0.024 + 0.153 * lado, 0.154, 0.437);
-      else v.set(0.13, -0.034, 0.278 * lado);
+      // O punho afunila na direção da palma já posicionada.
+      const avancar = janela ? (0.31 - b) * 0.87 + 0.13 * (c - 0.36) : 0.323 - a;
+      const uniao = k * T.MathUtils.smoothstep(avancar, 0.018, 0.137) * antebraco;
+
+      const x = janela ? 0.024 + 0.153 * lado : a;
+      const y = janela ? b : -0.043 - 0.423 * (a - 0.14);
+      const z = janela ? 0.426 - 0.57 * (b - 0.183) : 0.271 * lado;
+      if (janela) v.set(0.024 + 0.149 * lado, 0.172, 0.428);
+      else v.set(0.119, -0.039, 0.277 * lado);
       v.set(
-        T.MathUtils.lerp(a, v.x, fator),
-        T.MathUtils.lerp(b, v.y, fator),
-        T.MathUtils.lerp(c, v.z, fator),
+        T.MathUtils.lerp(T.MathUtils.lerp(a, x, uniao * 0.74), v.x, fator),
+        T.MathUtils.lerp(T.MathUtils.lerp(b, y, uniao * 0.67), v.y, fator),
+        T.MathUtils.lerp(T.MathUtils.lerp(c, z, uniao * 0.74), v.z, fator),
       );
       v.applyMatrix4(temp.copy(mundo).invert());
       atual.setXYZ(i, v.x, v.y, v.z);

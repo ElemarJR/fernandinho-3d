@@ -216,6 +216,9 @@ function expressao(A, I, n, e) {
       A[i + 1] += 0.011 * g(a - 0.06, 0.029) * g(y - 1.235, 0.039) * frente;
     }
     if (e === 'carregar' && pele) {
+      A[i + 2] -= 0.018 * g(y - 1.178, 0.019) * g(a, 0.089) * frente;
+      A[i + 2] += 0.015 * g(y - 1.122, 0.047) * g(a, 0.091) * frente;
+      A[i + 1] -= 0.007 * g(y - 1.179, 0.024) * g(a, 0.071) * frente;
       A[i + 2] += 0.008 * g(y - 1.248, 0.033) * g(a, 0.071) * frente;
       A[i + 2] -= 0.008 * g(y - 1.215, 0.016) * g(a, 0.045) * frente;
       A[i + 1] += 0.011 * g(y - 1.41, 0.032) * g(a - 0.107, 0.052) * frente * Math.tanh((y - 1.431) / 0.016);
@@ -236,6 +239,8 @@ function expressao(A, I, n, e) {
     alisar(A, I, (i) => 0.95 * S(1.17, 1.1, A[3 * i + 1]) * S(0.062, 0.177, A[3 * i + 2]), 39, 0);
   if (pele && e === 'susto')
     alisar(A, I, (i) => 0.78 * g(A[3 * i + 1] - 1.158, 0.089) * S(0.138, 0.233, A[3 * i + 2]), 13, 0);
+  if (pele && e === 'carregar')
+    alisar(A, I, (i) => 0.88 * g(A[3 * i + 1] - 1.157, 0.047) * S(0.144, 0.218, A[3 * i + 2]), 32, 0);
   if (pele && e === 'carregar')
     alisar(
       A,
