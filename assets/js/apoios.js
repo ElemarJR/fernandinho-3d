@@ -32,7 +32,7 @@ export function apoio(carga) {
           .addScaledVector(b, y * r.z);
         p.push(pos.x * 0.001, pos.y * 0.001, pos.z * 0.001);
         const face = T.MathUtils.smoothstep(x, -0.65, 0.86);
-        const sulco = 0.235 * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
+        const sulco = 0.152 * Math.exp(-(((u - 0.36) / 0.12) ** 2)) * (1 - x * x);
         const clara = unha
           ? 0.108 * T.MathUtils.smoothstep(x, 0.48, 0.88) * Math.exp(-(((u - 0.765) / 0.108) ** 4))
           : 0;
@@ -44,7 +44,12 @@ export function apoio(carga) {
           0.43 * clara +
           0.017 * Math.sin(32 * i + 18 * j);
         if (carga === 'defesa') cores.push(0.93 * l, 0.35 * l + 0.11 * clara, 0.164 * l + 0.12 * clara);
-        else cores.push(0.849 * l, 0.362 * l + 0.21 * clara, 0.217 * l + 0.27 * clara);
+        else
+          cores.push(
+            (0.86 + 0.042 * u) * l,
+            (0.367 - 0.012 * u) * l + 0.21 * clara,
+            0.217 * l + 0.27 * clara,
+          );
         if (i === n) continue;
         const k = inicio + i * m + j,
           h = inicio + i * m + ((j + 1) % m);
@@ -118,16 +123,16 @@ export function apoio(carga) {
       up,
     );
     for (const [x, dx, z, r] of [
-      [83, -20, 632, 19],
-      [120, -7, 649, 20],
-      [159, 8, 638, 18.7],
-      [194, 27, 611, 16],
+      [86, -11, 632, 19],
+      [121, -4, 647, 20],
+      [158, 6, 637, 18.7],
+      [192, 16, 611, 16],
     ]) {
       parte(
         [
           [x, 117, 508, 3],
-          [x, 117, 535, r + 5],
-          [x + dx * 0.33, 119, 563, r + 2],
+          [x, 113, 535, r + 5],
+          [x + dx * 0.33, 115, 563, r + 2],
           [x + dx * 0.68, 105, z - 31, r - 0.5],
           [x + dx, 74 + r, z - 14, r],
           [x + dx, 74 + r, z - 6, r * 0.86],
@@ -156,8 +161,8 @@ export function apoio(carga) {
     parte(
       [
         [308, -113, 253, 10],
-        [272, -101, 257, 43, 41],
-        [239, -85, 263, 47, 45],
+        [268, -97, 256, 32, 34],
+        [237, -84, 263, 41, 43],
         [198, -67, 270, 48, 47],
         [148, -45, 274, 43, 44],
         [99, -35, 278, 39, 40],
@@ -208,7 +213,7 @@ export function apoio(carga) {
   mat.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace(
       '#include <opaque_fragment>',
-      `outgoingLight=mix(diffuseColor.rgb,outgoingLight,${carga === 'defesa' ? '.54' : '.63'});\n#include <opaque_fragment>`,
+      `outgoingLight=mix(diffuseColor.rgb,outgoingLight,${carga === 'defesa' ? '.65' : '.68'});\n#include <opaque_fragment>`,
     );
   };
   return new T.Mesh(geo, mat);

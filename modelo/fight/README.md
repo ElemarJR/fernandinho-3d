@@ -1,6 +1,6 @@
 # Variante Fight
 
-A versão atual do site é a [R49](r49/README.md). Abaixo estão a documentação da primeira montagem e os arquivos de referência.
+A versão neste branch é a [R50](r50/README.md). Abaixo estão a documentação da primeira montagem e os arquivos de referência.
 
 ## Montagem inicial
 

@@ -1,5 +1,5 @@
 // As correções de contato são relativas ao personagem, inclusive no laboratório.
-import { apoioDaMao } from './palmas.js?v=r49';
+import { apoioDaMao } from './palmas.js?v=r50';
 import * as T from 'three';
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const Q = () => new T.Quaternion();
@@ -159,10 +159,10 @@ export function contatos(g, base) {
         salvar(tampa);
         tampa.rotation.set(0, 0, Math.PI / 2);
         tampa.scale.setScalar(1);
-        const alvo = V(0.202, 0.648, 0.176);
+        const alvo = V(0.202, 0.684, 0.176);
         for (const [nome, cotovelo, punho, direcao] of [
-          ['Right', V(-0.168, 0.827, 0.182), V(-0.007, 0.826, 0.355), V(0.69, -0.62, -0.43)],
-          ['Left', V(0.404, 0.863, 0.157), V(0.345, 0.659, 0.154), V(-0.219, -0.91, 0.066)],
+          ['Right', V(-0.168, 0.827, 0.182), V(-0.007, 0.862, 0.355), V(0.69, -0.62, -0.43)],
+          ['Left', V(0.398, 0.862, 0.157), V(0.351, 0.681, 0.154), V(-0.24, -0.91, 0.066)],
         ]) {
           const mao = ossos.get(nome + 'Hand'),
             s = nome === 'Left' ? 1 : -1;
@@ -176,7 +176,7 @@ export function contatos(g, base) {
           colocar(mao, punho, giro.multiply(repouso), 1);
         }
         colocar(base, alvo, Q().setFromRotationMatrix(m), 1);
-        base.scale.setScalar(1.13);
+        base.scale.setScalar(1.067);
         for (const a of palmas) a.moldar(false, 1, true);
         assentar(1);
       }
@@ -216,12 +216,12 @@ export function contatos(g, base) {
         );
       }
       mover('Spine2', V(0.02, 0.635, 0.188), w);
-      girar('Head', -0.06, 0, 0, w);
+      girar('Head', 0.01, -0.12, 0.05, w);
       for (const [l, s] of [
         ['Left', 1],
         ['Right', -1],
       ]) {
-        mover(l + 'ForeArm', V(0.019 + 0.17 * s, 0.369, 0.305), w);
+        mover(l + 'ForeArm', V(0.019 + 0.178 * s, 0.369, 0.305), w);
         const mao = ossos.get(l + 'Hand');
         colocar(
           mao,
@@ -245,8 +245,11 @@ export function contatos(g, base) {
       girar('Spine2', -0.075, 0, 0, w);
       const pp = pos(ossos.get('Hips'));
       mover('Hips', pp.add(V(0, 0.086, 0)), w);
-      mover('LeftLeg', V(0.051, 0.302, -0.189), w);
-      mover('LeftFoot', V(-0.024, 0.096, -0.55), w);
+      const apoio = ossos.get('LeftFoot'),
+        anterior = rot(apoio);
+      orientar('LeftUpLeg', 'LeftLeg', V(0.055, 0.321, -0.265), w);
+      orientar('LeftLeg', 'LeftFoot', V(-0.024, 0.096, -0.524), w);
+      colocar(apoio, null, anterior, w);
       girar('LeftFoot', -0.09, 0, 0, w);
       mover('RightLeg', V(-0.104, 0.382, 0.304), w);
       mover('RightFoot', V(-0.077, 0.086, 0.328), w);
@@ -270,7 +273,7 @@ export function contatos(g, base) {
           m.visible = w > 0.1;
           m.position.copy(a).addScaledVector(eixo, 0.065);
           m.quaternion.setFromUnitVectors(V(0, 1, 0), eixo.normalize());
-          m.scale.setScalar(0.98 * suave(w, 0.1, 0.8));
+          m.scale.setScalar(0.924 * suave(w, 0.1, 0.8));
         }
       girar('Head', 0.075, 0, 0, w);
       if (fechado) colocar(base, p.add(V(0, 0.037, -0.018)), q, w);
@@ -290,7 +293,7 @@ export function contatos(g, base) {
       }
       girar('Spine', -0.155, 0, 0, w);
       girar('Spine2', -0.105, 0, 0, w);
-      girar('Head', 0.245, 0.032, 0, w);
+      girar('Head', 0.187, 0.032, 0, w);
       colocar(
         base,
         p.add(V(0.008, 0.098, -0.027)),
@@ -311,7 +314,7 @@ export function contatos(g, base) {
       ]) {
         const pulso = raiz.worldToLocal(base.localToWorld(V(0.109, -0.039, 0.28 * s)));
         const ombro = pos(ossos.get(lado + 'Arm'));
-        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.018, -0.014, 0));
+        const meio = ombro.lerp(pulso, 0.52).add(V(s * 0.018, -0.05, 0));
         orientar(lado + 'Arm', lado + 'ForeArm', meio, w);
         orientar(lado + 'ForeArm', lado + 'Hand', pulso, w);
       }

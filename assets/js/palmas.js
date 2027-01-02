@@ -1,4 +1,4 @@
-import { apoio } from './apoios.js?v=r49';
+import { apoio } from './apoios.js?v=r50';
 import * as T from 'three';
 // A tampa é rígida. O contato é calculado nas coordenadas da tampa
 // depois da animação dos ossos e volta ao espaço de repouso da pele.
@@ -51,7 +51,7 @@ export function apoioDaMao(raiz, base, lado) {
     ctx.fillRect(-1, -1, 2, 2);
     ctx.restore();
   }
-  mancha(142, 100, 118, 81, 0.47);
+  mancha(142, 100, 126, 87, 0.65);
   for (const [x, z] of [
     [62, 94],
     [119, 71],
@@ -59,7 +59,7 @@ export function apoioDaMao(raiz, base, lado) {
     [211, 109],
     [34, 132],
   ])
-    mancha(x, z, 31, 39, 0.64);
+    mancha(x, z, 34, 44, 0.78);
   const sombra = new T.Mesh(
     new T.PlaneGeometry(0.272, 0.216),
     new T.MeshBasicMaterial({
@@ -128,12 +128,12 @@ export function apoioDaMao(raiz, base, lado) {
       const fator = k * T.MathUtils.smoothstep(total, 0.12, 0.83);
       if (transporte) {
         // A espessura do tampo e a volta na borda são medidas no espaço do laptop.
-        const curva = lado === 1 ? T.MathUtils.smoothstep(-a, 0.162, 0.202) : 0;
+        const curva = lado === 1 ? T.MathUtils.smoothstep(-a, 0.157, 0.204) : 0;
         if (lado < 0) v.x -= 0.017 * fator * T.MathUtils.smoothstep(a, 0.132, 0.174);
         const encosto = lado === 1 ? 0.073 : 0.056;
         const palma = Math.max(0.031, 0.049 + 0.013 * Math.tanh((b - encosto) / 0.028) + 0.2 * (b - encosto));
-        v.y = T.MathUtils.lerp(b, palma - curva * 0.058, fator);
-        v.x = T.MathUtils.lerp(v.x, Math.min(a, -0.185) + 0.006 * curva * curva, fator * curva);
+        v.y = T.MathUtils.lerp(b, palma - curva * 0.059, fator);
+        v.x = T.MathUtils.lerp(v.x, Math.min(a, -0.198) + 0.005 * curva * curva, fator * curva);
         v.applyMatrix4(temp.copy(mundo).invert());
         atual.setXYZ(i, v.x, v.y, v.z);
         continue;

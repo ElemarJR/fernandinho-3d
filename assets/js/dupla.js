@@ -1,7 +1,7 @@
-import { contatos } from './contato.js?v=r49';
-import { notebookAnimado, defesa43 } from '../../modelo/fight/r49/notebook.js?v=r49';
+import { contatos } from './contato.js?v=r50';
+import { notebookAnimado, defesa43 } from '../../modelo/fight/r50/notebook.js?v=r50';
 import * as T from 'three';
-import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r49';
+import { modelo, expressao43, vestir, REVISAO, PASTA } from './arena.js?v=r50';
 import { GLTFLoader } from './lib/GLTFLoader.js';
 import { MeshoptDecoder } from './lib/meshopt_decoder.module.js';
 
@@ -120,9 +120,9 @@ async function carregar(fight) {
     ) {
       baseCabeca.copy(cabeca.quaternion);
       if (expr === 'sorriso') {
-        cabeca.rotateX(0.196);
-        cabeca.rotateZ(0.065);
-      } else cabeca.rotateX(expr === 'choque' ? -0.465 : -0.29);
+        cabeca.rotateX(0.204);
+        cabeca.rotateZ(0.051);
+      } else cabeca.rotateX(expr === 'choque' ? -0.52 : -0.315);
       inclinada = true;
     }
     if (fight) return expressao43(rostos, controle('gesto').value, expr, acao.time);
